@@ -161,8 +161,23 @@ export interface CoinMetadata {
 const metaLimiter = new RateLimiter(300);
 
 /** Social links from the coin's metadata JSON (usually on IPFS). */
+/** ipfs.io and dweb.link no longer serve plain HTTP requests (429), so try a public gateway that does first. */
+const IPFS_GATEWAYS = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/'];
+
 export async function coinMetadata(uri: string): Promise<CoinMetadata> {
-  const m = await fetchJson<Record<string, unknown>>(uri, { limiter: metaLimiter, retries: 1, timeoutMs: 10_000 });
+  const cid = uri.match(/\/ipfs\/([^/?#]+)/)?.[1];
+  const urls = cid ? IPFS_GATEWAYS.map((g) => g + cid) : [uri];
+  let m: Record<string, unknown> | null = null;
+  let lastErr: unknown = null;
+  for (const u of urls) {
+    try {
+      m = await fetchJson<Record<string, unknown>>(u, { limiter: metaLimiter, retries: 0, timeoutMs: 12_000 });
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (!m) throw lastErr;
   const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
   return { website: s(m.website), telegram: s(m.telegram), twitter: s(m.twitter) };
 }
