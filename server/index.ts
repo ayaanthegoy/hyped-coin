@@ -1,0 +1,172 @@
+/**
+ * Backend entry point: wires sources, providers, worker and API together.
+ *
+ *   npm run backend     scan loop + API server
+ *   npm run scan:once   run a single scan cycle, print the top tokens, exit
+ */
+import { config } from './config.js';
+import { JsonDb } from './db/jsonDb.js';
+import { DexScreenerProvider, MockMetadataProvider, type MetadataProvider } from './enrichment/metadata.js';
+import { IngestionService } from './ingestion/ingestionService.js';
+import { MockXSource } from './ingestion/sources/mockXSource.js';
+import type { XSource } from './ingestion/sources/XSource.js';
+import { ApifyXSource } from './ingestion/sources/apifyXSource.js';
+import { XApiClient } from './ingestion/xApiClient.js';
+import { PumpfunTracker } from './launch/pumpfun.js';
+import { TokenSalesTracker } from './launch/tokenSales.js';
+import { LAUNCH_QUERIES, XLaunchTracker } from './launch/xLaunches.js';
+import { MockLaunchXSource } from './mock/launches.js';
+import { createLogger } from './lib/logger.js';
+import { MOCK_ALPHA_CALLERS, MockUniverse } from './mock/universe.js';
+import { createApi } from './api.js';
+import { TelegramBot } from './alerts/channels.js';
+import { AlertEngine } from './alerts/engine.js';
+import { LiveSecurityProvider } from './security/providers/liveSecurityProvider.js';
+import { MockSecurityProvider } from './security/providers/mockSecurityProvider.js';
+import type { SecurityProvider } from './security/providers/SecurityProvider.js';
+import { ScannerWorker } from './worker.js';
+import { canAlert } from './plans.js';
+import type { ScanMode } from '../shared/types.js';
+import { KIND_MODE } from '../shared/types.js';
+
+const log = createLogger('main');
+
+function bootstrap() {
+  const db = new JsonDb(config.dataFile);
+  const xClient = config.xBearerToken ? new XApiClient(config.xBearerToken) : null;
+  // The universe is only needed for mock sources/providers.
+  const universe = config.ingestionMode === 'mock' || config.securityMode === 'mock' ? new MockUniverse() : null;
+
+  const apify =
+    config.ingestionMode === 'live'
+      ? new ApifyXSource({
+          token: config.apify.token,
+          actorId: config.apify.actorId,
+          hashtags: config.hashtags,
+          alphaCallers: config.alphaCallers,
+          extraQueries: config.apify.extraQueries,
+          pollIntervalMs: config.apify.pollIntervalMs,
+          maxItems: config.apify.maxItemsPerRun,
+          maxChargeUsd: config.apify.maxChargeUsdPerRun,
+        })
+      : null;
+  const sources: XSource[] = apify ? [apify] : [new MockXSource(universe!)];
+
+  const metadata: MetadataProvider = config.ingestionMode === 'live' ? new DexScreenerProvider() : new MockMetadataProvider(universe!);
+
+  const security: SecurityProvider =
+    config.securityMode === 'live' ? new LiveSecurityProvider(xClient, config.goplusApiKey) : new MockSecurityProvider(universe!);
+
+  // In mock mode the simulated influencers count as alpha callers.
+  const alphaCallers = new Set(config.ingestionMode === 'mock' ? MOCK_ALPHA_CALLERS.map((a) => a.handle.toLowerCase()) : config.alphaCallers);
+
+  const ingestion = new IngestionService(sources, db, alphaCallers, config.hype.mentionRetentionMin * 60_000);
+
+  // Launch Radar. RugCheck / GoPlus are free, so launches always get real on-chain checks.
+  const launchSecurity = new LiveSecurityProvider(xClient, config.goplusApiKey);
+  const mockLaunches = apify ? null : new MockLaunchXSource();
+  const worker = new ScannerWorker(db, ingestion, metadata, security, config, {
+    x: new XLaunchTracker(db, launchSecurity),
+    pumpfun: new PumpfunTracker(db, launchSecurity, config.launch.pumpfunGraduatingPct),
+    sales: new TokenSalesTracker(db),
+    fetchLaunchTweets: (prefetched) => (mockLaunches ? mockLaunches.fetchLatest() : prefetched ? Promise.resolve(prefetched) : ingestion.collect()),
+    xError: () => ingestion.getSourceStatus()[0]?.lastError ?? null,
+  });
+
+  // The dashboard's interval choice (e.g. Paused) wins over .env after a restart.
+  if (apify && db.apifyIntervalSec !== undefined) apify.setIntervalMs(db.apifyIntervalSec * 1000);
+
+  // The Apify run searches for whatever the watched modes need (both query sets when Hype and Launches are both open).
+  const launchQueries = config.launch.xQueries.length ? config.launch.xQueries.map((q) => `${q} -filter:retweets`) : LAUNCH_QUERIES;
+  worker.on('modes', (modes: Set<ScanMode>) => {
+    if (!apify) return;
+    const hype = modes.has('hype') || !modes.has('x-launches');
+    apify.setSearchTerms([...(hype ? apify.defaultSearchTerms() : []), ...(modes.has('x-launches') ? launchQueries : [])]);
+  });
+
+  // Elite users' alerts need their watchlisted coins scanned even when no dashboard is open.
+  worker.setBackgroundModes(() => {
+    const modes = new Set<ScanMode>();
+    for (const u of db.listUsers()) {
+      const prefs = db.getAlertPrefs(u.id);
+      if (!canAlert(u) || !prefs || (!prefs.telegramChatId && !prefs.discordWebhook)) continue;
+      for (const id of u.watchlist ?? []) {
+        const launch = db.getLaunch(id);
+        if (launch) modes.add(KIND_MODE[launch.kind]);
+        else if (db.getToken(id)) modes.add('hype');
+      }
+    }
+    return modes;
+  });
+
+  log.info(`ingestion: ${config.ingestionMode} · security: ${config.securityMode} · scan every ${config.scanIntervalMs / 1000}s · default plan: ${config.plans.defaultPlan}`);
+  if (config.ingestionMode === 'live' && config.securityMode === 'mock') {
+    log.warn('live tweets with MOCK safety data: safety scores will not reflect real contracts');
+  }
+  // Alerts for watchlisted coins: checked after every scan cycle.
+  let engine: AlertEngine | null = null;
+  const telegram = config.alerts.telegramBotToken
+    ? new TelegramBot(
+        config.alerts.telegramBotToken,
+        (userId, chatId) => engine?.linkTelegram(userId, chatId),
+        (chatId) => engine?.unlinkTelegramChat(chatId),
+      )
+    : null;
+  engine = new AlertEngine(db, telegram, config.alerts.publicUrl, canAlert);
+  const alerts = engine;
+  let alerting = false;
+  worker.on('update', () => {
+    if (alerting) return;
+    alerting = true;
+    void alerts
+      .run()
+      .catch((err) => log.error(`alerts: ${(err as Error).message}`))
+      .finally(() => (alerting = false));
+  });
+
+  return { db, worker, apify, alerts, telegram };
+}
+
+async function main() {
+  const { db, worker, apify, alerts, telegram } = bootstrap();
+
+  if (process.argv.includes('--once')) {
+    worker.watch('hype');
+    await worker.tick();
+    const { stats, tokens } = worker.snapshot('hype');
+    console.log(`\n${stats.trackedTokens} tokens · ${stats.highHypeTokens} high hype · ${stats.tweetsPerMinute} tweets/min\n`);
+    console.table(
+      tokens.slice(0, 15).map((t) => ({
+        ticker: t.symbol ?? '?',
+        chain: t.chain,
+        'tw/min': t.hype.velocity,
+        hype: t.hype.hypeScore,
+        high: t.hype.isHighHype ? 'YES' : '',
+        bots: `${Math.round(t.hype.botRatio * 100)}%`,
+        safety: t.safety ? `${t.safety.score} (${t.safety.grade})` : '-',
+      })),
+    );
+    return;
+  }
+
+  void telegram?.start();
+  const app = createApi(db, worker, apify, alerts, telegram);
+  const server = app.listen(config.port, () => log.info(`API listening on http://localhost:${config.port}`));
+  worker.start();
+
+  const shutdown = () => {
+    log.info('shutting down…');
+    worker.stop();
+    telegram?.stop();
+    db.save();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3_000).unref();
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+main().catch((err) => {
+  log.error(err.stack ?? String(err));
+  process.exit(1);
+});
