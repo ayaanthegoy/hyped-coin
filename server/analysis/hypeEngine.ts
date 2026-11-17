@@ -20,6 +20,8 @@ export interface HypeConfig {
   highHypeMaxBotRatio: number;
 }
 
+/** Bump whenever the formula or its weights change, so recorded scores stay comparable. */
+export const X_HYPE_VERSION = 'x-hype-1';
 const VELOCITY_CAP = 20;
 const REACH_CAP_LOG10 = 7;
 const round = (n: number, dp = 2) => Math.round(n * 10 ** dp) / 10 ** dp;
@@ -91,7 +93,8 @@ export function computeHype(mentions: Mention[], cfg: HypeConfig, now = Date.now
   const sN = (sentiment + 1) / 2;
   const aN = Math.min(1, alpha / 3);
   const raw = 0.45 * vN + 0.3 * rN + 0.15 * sN + 0.1 * aN;
-  const hypeScore = Math.round(100 * raw * (1 - 0.6 * botRatio));
+  const botMultiplier = 1 - 0.6 * botRatio;
+  const hypeScore = Math.round(100 * raw * botMultiplier);
 
   const isHighHype =
     velocity >= cfg.highHypeMinVelocity &&
@@ -111,6 +114,14 @@ export function computeHype(mentions: Mention[], cfg: HypeConfig, now = Date.now
     totalMentions: mentions.length,
     hypeScore,
     isHighHype,
+    components: {
+      version: X_HYPE_VERSION,
+      velocity: round(vN, 3),
+      reach: round(rN, 3),
+      sentiment: round(sN, 3),
+      alpha: round(aN, 3),
+      botMultiplier: round(botMultiplier, 3),
+    },
   };
 }
 

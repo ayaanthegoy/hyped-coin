@@ -25,6 +25,7 @@ import { LiveSecurityProvider } from './security/providers/liveSecurityProvider.
 import { MockSecurityProvider } from './security/providers/mockSecurityProvider.js';
 import type { SecurityProvider } from './security/providers/SecurityProvider.js';
 import { ScannerWorker } from './worker.js';
+import { ResearchRecorder } from './research/recorder.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -48,6 +49,7 @@ function bootstrap() {
           pollIntervalMs: config.apify.pollIntervalMs,
           maxItems: config.apify.maxItemsPerRun,
           maxChargeUsd: config.apify.maxChargeUsdPerRun,
+          reserveUsd: config.apify.reserveUsd,
         })
       : null;
   const sources: XSource[] = apify ? [apify] : [new MockXSource(universe!)];
@@ -76,6 +78,20 @@ function bootstrap() {
   // The dashboard's interval choice (e.g. Paused) wins over .env after a restart.
   if (apify && db.apifyIntervalSec !== undefined) apify.setIntervalMs(db.apifyIntervalSec * 1000);
 
+  // Research recorder (backtest evidence). X is only recorded from real scans, never the simulator.
+  const recordX = config.research.enabled && Boolean(apify) && config.research.xIntervalSec > 0;
+  const recorder = config.research.enabled
+    ? new ResearchRecorder(db, launchSecurity, {
+        dir: config.research.dir,
+        rpcUrl: config.research.solanaRpcUrl,
+        pumpfunSampleRate: config.research.pumpfunSampleRate,
+        pumpfunMaxTracked: config.research.pumpfunMaxTracked,
+        recordX,
+      })
+    : null;
+  // The API's interval logic keeps X scanning at least every RESEARCH_X_INTERVAL_SEC while recording.
+  if (recordX) log.info(`research: X scanned at least every ${config.research.xIntervalSec}s for the study (credit guard: stops below $${config.apify.reserveUsd})`);
+
   // The Apify run searches for whatever the watched modes need (both query sets when Hype and Launches are both open).
   const launchQueries = config.launch.xQueries.length ? config.launch.xQueries.map((q) => `${q} -filter:retweets`) : LAUNCH_QUERIES;
   worker.on('modes', (modes: Set<ScanMode>) => {
@@ -87,6 +103,7 @@ function bootstrap() {
   // Elite users' alerts need their watchlisted coins scanned even when no dashboard is open.
   worker.setBackgroundModes(() => {
     const modes = new Set<ScanMode>();
+    if (recordX) modes.add('hype');
     for (const u of db.listUsers()) {
       const prefs = db.getAlertPrefs(u.id);
       if (!canAlert(u) || !prefs || (!prefs.telegramChatId && !prefs.discordWebhook)) continue;
@@ -124,11 +141,13 @@ function bootstrap() {
       .finally(() => (alerting = false));
   });
 
-  return { db, worker, apify, alerts, telegram };
+  if (recorder) worker.on('update', () => recorder.onScan());
+
+  return { db, worker, apify, alerts, telegram, recorder };
 }
 
 async function main() {
-  const { db, worker, apify, alerts, telegram } = bootstrap();
+  const { db, worker, apify, alerts, telegram, recorder } = bootstrap();
 
   if (process.argv.includes('--once')) {
     worker.watch('hype');
@@ -150,6 +169,7 @@ async function main() {
   }
 
   void telegram?.start();
+  recorder?.start();
   const app = createApi(db, worker, apify, alerts, telegram);
   const server = app.listen(config.port, () => log.info(`API listening on http://localhost:${config.port}`));
   worker.start();
@@ -158,6 +178,7 @@ async function main() {
     log.info('shutting down…');
     worker.stop();
     telegram?.stop();
+    recorder?.stop();
     db.save();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 3_000).unref();

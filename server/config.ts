@@ -56,6 +56,8 @@ export const config = {
     pollIntervalMs: Math.max(MIN_APIFY_INTERVAL_SECONDS, num('APIFY_SCAN_INTERVAL', num('APIFY_POLL_INTERVAL_SECONDS', 300))) * 1000,
     maxItemsPerRun: num('APIFY_MAX_ITEMS_PER_RUN', 200),
     maxChargeUsdPerRun: num('APIFY_MAX_CHARGE_USD_PER_RUN', 0.1),
+    /** X scans stop when the month's remaining Apify credit falls below this (USD). 0 = no guard. */
+    reserveUsd: Math.max(0, num('APIFY_RESERVE_USD', 0.5)),
     /** Keyword queries (advanced-search syntax), separated by ";" since queries contain commas. */
     extraQueries: (process.env.APIFY_SEARCH_QUERIES ?? '').split(';').map((q) => q.trim()).filter(Boolean),
   },
@@ -108,6 +110,22 @@ export const config = {
     stripePlanLinks: str('STRIPE_PLAN_LINKS'),
     /** Seconds between one user's "Scan now" presses (each starts a paid X scan). */
     scanNowCooldownSec: Math.max(0, num('SCAN_NOW_COOLDOWN_SECONDS', 120)),
+  },
+
+  research: {
+    /** Record evidence for the backtest (docs/study-protocol.md). */
+    enabled: str('RESEARCH_ENABLED', 'true') !== 'false',
+    dir: str('RESEARCH_DIR', 'data/research'),
+    /** Solana JSON-RPC used to read pump.fun bonding curves (the free public endpoint works). */
+    solanaRpcUrl: str('SOLANA_RPC_URL', 'https://api.mainnet-beta.solana.com'),
+    /** Share of new pump.fun coins to follow (1 = all). */
+    pumpfunSampleRate: Math.min(1, Math.max(0, num('RESEARCH_PUMPFUN_SAMPLE', 1))),
+    pumpfunMaxTracked: num('RESEARCH_PUMPFUN_MAX_TRACKED', 20_000),
+    /**
+     * Seconds between X scans while recording (each scan costs Apify credit). Applies when the
+     * dashboard setting is paused or slower. 0 = don't scan X for the study.
+     */
+    xIntervalSec: Math.max(0, num('RESEARCH_X_INTERVAL_SEC', 3600)),
   },
 
   tokens: {

@@ -126,6 +126,14 @@ export class LiveSecurityProvider implements SecurityProvider {
       top10HolderPct: onChain?.top10HolderPct ?? null,
       projectAccount,
       traps: onChain?.traps,
+      evidence: {
+        onChain: onChain
+          ? token.chain === 'solana'
+            ? { label: 'RugCheck report', url: `https://rugcheck.xyz/tokens/${token.address}` }
+            : { label: 'GoPlus security report', url: `https://gopluslabs.io/token-security/${EVM_CHAIN_IDS[token.chain as 'ethereum' | 'base']}/${token.address}` }
+          : undefined,
+        projectAccount: projectAccount.handle ? { label: `@${projectAccount.handle} on X`, url: `https://x.com/${projectAccount.handle}` } : undefined,
+      },
     };
   }
 

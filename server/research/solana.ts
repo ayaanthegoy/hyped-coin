@@ -1,0 +1,168 @@
+/**
+ * Minimal clients for free public data used by the research recorder:
+ *   - Solana JSON-RPC (bonding-curve accounts, recent transaction counts)
+ *   - DexScreener batch token lookups (graduated coins, SOL price)
+ *   - pump.fun coin metadata JSON (social links)
+ */
+import { fetchJson, RateLimiter } from '../lib/http.js';
+
+/** pump.fun bonding curve: 8-byte discriminator then u64 reserves, supply, complete flag. */
+export interface CurveState {
+  virtualTokenReserves: number;
+  virtualSolReserves: number;
+  realTokenReserves: number;
+  realSolReserves: number;
+  tokenTotalSupply: number;
+  complete: boolean;
+}
+
+/** Tokens sellable along the curve (6 decimals): pump.fun's standard curve. */
+export const CURVE_TOKENS = 793_100_000_000_000;
+const LAMPORTS = 1e9;
+
+export function decodeCurve(base64: string): CurveState | null {
+  const b = Buffer.from(base64, 'base64');
+  if (b.length < 49) return null;
+  const u64 = (o: number) => Number(b.readBigUInt64LE(o));
+  return {
+    virtualTokenReserves: u64(8),
+    virtualSolReserves: u64(16),
+    realTokenReserves: u64(24),
+    realSolReserves: u64(32),
+    tokenTotalSupply: u64(40),
+    complete: b[48] === 1,
+  };
+}
+
+/** Market cap in SOL implied by the curve's virtual reserves. */
+export function curveMcapSol(c: CurveState): number | null {
+  if (c.virtualTokenReserves <= 0) return null;
+  return ((c.virtualSolReserves / LAMPORTS) * c.tokenTotalSupply) / c.virtualTokenReserves;
+}
+
+/**
+ * Share of the curve's sellable tokens already bought. With the starting virtual reserves known
+ * (from the creation event) this works for any curve settings, including "mayhem mode";
+ * otherwise it falls back to pump.fun's standard 793.1M-token curve.
+ */
+export function curveProgressPct(c: CurveState, vTok0: number | null = null): number {
+  if (c.complete) return 100;
+  if (vTok0 && vTok0 > c.virtualTokenReserves) {
+    const sold = vTok0 - c.virtualTokenReserves;
+    const total = sold + c.realTokenReserves;
+    return total > 0 ? Math.max(0, Math.min(100, (100 * sold) / total)) : 0;
+  }
+  return Math.max(0, Math.min(100, 100 - (c.realTokenReserves * 100) / CURVE_TOKENS));
+}
+
+export const realSol = (c: CurveState) => c.realSolReserves / LAMPORTS;
+
+export class SolanaRpc {
+  /** The public endpoint allows roughly 40 calls / 10 s per method; stay well under it. */
+  private readonly accountsLimiter = new RateLimiter(350);
+  private readonly sigLimiter = new RateLimiter(450);
+
+  constructor(private readonly url: string) {}
+
+  private async call<T>(method: string, params: unknown[], limiter: RateLimiter): Promise<T> {
+    await limiter.acquire();
+    const res = await fetch(this.url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.status === 429) {
+      limiter.pauseUntil(Date.now() + 10_000);
+      throw new Error(`RPC rate limited (${method})`);
+    }
+    if (!res.ok) throw new Error(`RPC HTTP ${res.status} (${method})`);
+    const body = (await res.json()) as { result?: T; error?: { message: string } };
+    if (body.error) throw new Error(`RPC ${method}: ${body.error.message}`);
+    return body.result as T;
+  }
+
+  /** Up to 100 accounts per call. Missing accounts come back as null. */
+  async curves(keys: string[]): Promise<(CurveState | null)[]> {
+    const r = await this.call<{ value: ({ data: [string, string] } | null)[] }>(
+      'getMultipleAccounts',
+      [keys, { encoding: 'base64', commitment: 'confirmed' }],
+      this.accountsLimiter,
+    );
+    return r.value.map((v) => (v ? decodeCurve(v.data[0]) : null));
+  }
+
+  /** Transactions on an account within the last `windowSec` (capped at 1000 per call). */
+  async recentTxCount(account: string, windowSec: number): Promise<number> {
+    const sigs = await this.call<{ blockTime: number | null }[]>('getSignaturesForAddress', [account, { limit: 1000 }], this.sigLimiter);
+    const cutoff = Date.now() / 1000 - windowSec;
+    return sigs.filter((s) => (s.blockTime ?? 0) >= cutoff).length;
+  }
+}
+
+interface DexPair {
+  chainId: string;
+  baseToken: { address: string };
+  priceUsd?: string;
+  marketCap?: number;
+  fdv?: number;
+  liquidity?: { usd?: number };
+  url?: string;
+}
+
+export interface DexQuote {
+  priceUsd: number | null;
+  marketCapUsd: number | null;
+  liquidityUsd: number | null;
+  pairUrl: string | null;
+}
+
+const dexLimiter = new RateLimiter(400);
+
+/** Best (most liquid) pair per token, up to 30 addresses per call. */
+export async function dexQuotes(chainId: string, addresses: string[]): Promise<Map<string, DexQuote>> {
+  const out = new Map<string, DexQuote>();
+  if (!addresses.length) return out;
+  const pairs = await fetchJson<DexPair[]>(`https://api.dexscreener.com/tokens/v1/${chainId}/${addresses.join(',')}`, { limiter: dexLimiter, retries: 2 });
+  const want = new Set(addresses.map((a) => a.toLowerCase()));
+  const best = new Map<string, DexPair>();
+  for (const p of pairs ?? []) {
+    const key = p.baseToken?.address?.toLowerCase();
+    if (!key || !want.has(key)) continue;
+    const cur = best.get(key);
+    if (!cur || (p.liquidity?.usd ?? 0) > (cur.liquidity?.usd ?? 0)) best.set(key, p);
+  }
+  for (const a of addresses) {
+    const p = best.get(a.toLowerCase());
+    if (!p) continue;
+    out.set(a, {
+      priceUsd: p.priceUsd ? Number(p.priceUsd) : null,
+      marketCapUsd: p.marketCap ?? p.fdv ?? null,
+      liquidityUsd: p.liquidity?.usd ?? null,
+      pairUrl: p.url ?? null,
+    });
+  }
+  return out;
+}
+
+const WSOL = 'So11111111111111111111111111111111111111112';
+
+export async function solUsd(): Promise<number | null> {
+  const q = await dexQuotes('solana', [WSOL]);
+  return q.get(WSOL)?.priceUsd ?? null;
+}
+
+export interface CoinMetadata {
+  website: string | null;
+  telegram: string | null;
+  twitter: string | null;
+}
+
+const metaLimiter = new RateLimiter(300);
+
+/** Social links from the coin's metadata JSON (usually on IPFS). */
+export async function coinMetadata(uri: string): Promise<CoinMetadata> {
+  const m = await fetchJson<Record<string, unknown>>(uri, { limiter: metaLimiter, retries: 1, timeoutMs: 10_000 });
+  const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  return { website: s(m.website), telegram: s(m.telegram), twitter: s(m.twitter) };
+}

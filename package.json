@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Real-time X (Twitter) crypto hype scanner with automated safety scoring and a live dashboard.",
+  "description": "Crypto hype scanner (X now, Telegram next) with automated safety scoring, research recorder and a live dashboard.",
   "scripts": {
     "backend": "tsx server/index.ts",
     "backend:watch": "tsx watch server/index.ts",
@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "start": "NODE_ENV=production tsx server/index.ts",
-    "set-plan": "tsx scripts/set-plan.ts"
+    "set-plan": "tsx scripts/set-plan.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "research:status": "tsx scripts/research-status.ts"
   },
   "dependencies": {
     "@noble/curves": "^1.9.7",
@@ -21,13 +23,15 @@
     "@scure/base": "^1.2.6",
     "apify-client": "^2.25.0",
     "dotenv": "^16.4.5",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^20.17.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
+    "@types/ws": "^8.5.12",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.1.0",

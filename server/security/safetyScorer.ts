@@ -154,12 +154,14 @@ export const TRAP_CAP = 20;
 export const isTrapped = (factors: { key: string; status: string }[]) => factors.some((f) => f.key === 'traps' && f.status === 'fail');
 
 export function scoreSafety(facts: SafetyFacts, source: 'live' | 'mock'): SafetyReport {
+  const onChainSrc = facts.evidence?.onChain;
+  const withSource = (f: SafetyFactor, src: SafetyFactor['source']): SafetyFactor => (src && f.status !== 'unknown' ? { ...f, source: src } : f);
   const factors = [
-    liquidityFactor(facts.lp),
-    mintFactor(facts.mintAuthority, facts.freezeAuthority),
-    holdersFactor(facts.top10HolderPct),
-    socialFactor(facts.projectAccount),
-    trapsFactor(facts.traps),
+    withSource(liquidityFactor(facts.lp), onChainSrc),
+    withSource(mintFactor(facts.mintAuthority, facts.freezeAuthority), onChainSrc),
+    withSource(holdersFactor(facts.top10HolderPct), onChainSrc),
+    withSource(socialFactor(facts.projectAccount), facts.evidence?.projectAccount),
+    withSource(trapsFactor(facts.traps), onChainSrc),
   ];
 
   const max = factors.reduce((sum, f) => sum + f.maxPoints, 0);

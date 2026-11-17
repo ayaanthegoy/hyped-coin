@@ -1,0 +1,60 @@
+# HypedCoin backtest: study protocol (frozen 2026-11-17)
+
+This file was written **before any recorded data was looked at**. The analysis in Phase 3 must follow it exactly. Any change gets a new dated section below, with the reason, and is reported as a deviation.
+
+## Questions
+1. **Pump.fun hype (`pf-hype-0`):** do coins with a high live score explode more often than pump.fun coins in general?
+2. **X hype (`x-hype-1`):** same question for tokens found on X.
+3. **Safety Score (`pf-safety-1`, the Pump.fun Radar score):** do red coins rug more often than green ones, and how often is a green coin wrong?
+
+## Data
+- **Recorder:** `server/research/`. Files are in `data/research/`, one NDJSON file per day per stream. Downtime is in `gaps.ndjson`.
+- **Pump.fun cohort:**
+  - Every new coin from the pump.fun creation feed (sample rate 1 = all) is followed for 24 h. Discovery is not based on any "top" list, so no survivorship filter is applied.
+  - Price comes from the bonding-curve account on Solana. After graduation it comes from DexScreener.
+  - A coin with no further trades keeps its last value (carried forward), so dead coins count as losses.
+- **X cohort:** every token the live hype engine scores, followed 24 h from first sight. Prices come from DexScreener.
+- **Scores:** every score is computed live from data available at that moment and stored with its version. Scores are never recomputed afterwards.
+- **Units:** market cap is in SOL for pump.fun (so SOL's own price doesn't count) and in USD for X tokens.
+
+## Definitions
+- **Signal:** the first snapshot where a coin's live score is at or above the threshold. Thresholds are 60, 70 and 80. Each coin counts once per threshold.
+- **Entry:** the first snapshot at least 60 s after the signal. If there is none, the carried-forward value at signal + 60 s.
+- **Outcomes, measured from entry:**
+  - multiple at 1 h, 6 h and 24 h
+  - maximum multiple within 24 h (snapshot resolution, so conservative)
+  - whether it hit 2x, 5x or 10x
+  - graduation (pump.fun)
+- **Tradable rule:** exit at the first snapshot at or above +100% or at or below -50%, otherwise at 24 h. Costs are 2% per side. Report the mean, median and win rate.
+- **Rug** (safety question): any of the following within 24 h:
+  - (a) on-chain liquidity removed. After graduation, DexScreener liquidity falls by more than 90% from its peak.
+  - (b) a red contract finding (honeypot, can't sell, active mint authority) at the time of a check.
+  - (c) price falls more than 90% within 1 h of the peak while the coin is still on the curve. This is labelled "dev/holder dump (inferred)", because the recorder does not see individual wallets.
+- **Dead:** no curve activity for 6 h with market cap still below 2x the launch level. Counted separately from rugs, because an 80% drop is normal for memecoins.
+
+## Comparisons (a score must beat all of these to be called useful)
+1. **Base rate:** all coins in the cohort, entering at age 5 min, with the same outcomes.
+2. **Each single input on its own,** at matched signal counts: pump.fun SOL inflow and tx/min; X velocity and reach.
+3. **Lift:** score hit rate ÷ base hit rate. It is only claimed when the 95% Wilson intervals don't overlap.
+
+## Sample and split
+- **Tuning:** recording days 1–4. Any weight changes for Scoring v2 are made only on these days.
+- **Reporting:** recording days 5–7, held out and touched once at the end. Only these numbers go on the website.
+- **Minimum size:** no cell with fewer than 100 signals is reported as a rate. Smaller cells are shown as "n too small".
+- **Coverage:** coins whose 24 h window overlaps a logged gap are excluded and counted. Coverage % is reported.
+
+## Decision gate (written in advance)
+If `pf-hype-0` (or its tuned v1) shows no significant lift on the held-out days, the product does not market hype prediction. The pitch moves to safety and legitimacy, which also means Telegram scam detection.
+
+## Known limitations (to state in every report)
+- **Short and one period:** 7 days is short and covers one market period. Results can change.
+- **Snapshot spacing:** 1 min, then 5 min, can miss very fast spikes. Maximum multiples are understated.
+- **X sample:** the X cohort is small, because scans are limited by Apify credit, and it only contains coins someone was already posting about.
+- **Free data sources:** the public RPC and the pump.fun creation feed are free third-party services. Their outages appear as gaps.
+- **Not financial advice:** past results do not predict future results.
+
+## Amendment 1 (2026-11-17, before any outcome data existed)
+- **Why:** a test run showed most new pump.fun coins (about 6 in 7) are "mayhem mode" coins. Their curve settings are different and they keep almost no SOL in the curve account, so the SOL-inflow input is close to zero for them.
+- **Change 1:** every result is reported separately for **standard** and **mayhem** coins (field `mh`), as well as combined.
+- **Change 2:** coins qualify for activity, metadata and safety lookups by market cap as well as by SOL in the curve.
+- **Effect:** no scoring formula changed.

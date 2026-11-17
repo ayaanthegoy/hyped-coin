@@ -131,6 +131,7 @@ export class IngestionService {
           isAlphaCaller,
           engagement: tweet.metrics ? tweet.metrics.likes + tweet.metrics.reposts + tweet.metrics.replies : 0,
           views: tweet.metrics?.views ?? null,
+          botSignals: coordinated ? [...analysis.botSignals, 'same text posted by other accounts'] : analysis.botSignals,
         });
       }
     }

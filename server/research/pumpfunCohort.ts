@@ -1,0 +1,492 @@
+/**
+ * pump.fun research cohort: every new pump.fun coin is followed for 24 hours,
+ * whether anyone has the dashboard open or not.
+ *
+ *   discovery   PumpPortal's free websocket (token creations + migrations)
+ *   price       the coin's bonding-curve account, read from Solana RPC
+ *               (after graduation: DexScreener)
+ *   activity    recent transactions on the curve (Solana RPC)
+ *   socials     the coin's metadata JSON
+ *   safety      RugCheck through the existing provider, scored exactly like
+ *               the dashboard's Pump.fun Radar (scorePumpfun)
+ *
+ * Snapshot cadence: every 60 s for the first hour, then every 5 min to 24 h.
+ * A row is written when anything changed, plus fixed checkpoints, so dead
+ * coins stay in the data (as losses) instead of disappearing.
+ */
+import { createHash } from 'node:crypto';
+import WebSocket from 'ws';
+import type { LaunchSafety } from '../../shared/types.js';
+import { createLogger } from '../lib/logger.js';
+import { scorePumpfun } from '../security/launchSafety.js';
+import type { SecurityProvider } from '../security/providers/SecurityProvider.js';
+import { scoreSafety } from '../security/safetyScorer.js';
+import { PF_HYPE_VERSION, pfHypeV0 } from './pfHypeV0.js';
+import { coinMetadata, curveMcapSol, curveProgressPct, dexQuotes, realSol, solUsd, type CoinMetadata, type SolanaRpc } from './solana.js';
+import type { ResearchStore } from './store.js';
+
+const log = createLogger('research:pumpfun');
+
+const FEED_URL = 'wss://pumpportal.fun/api/data';
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const TRACK_MS = 24 * HOUR;
+const TICK_MS = 5_000;
+const CHECKPOINTS = [5 * MIN, 15 * MIN, 30 * MIN, HOUR, 6 * HOUR, 24 * HOUR];
+/**
+ * Coins below these are not worth an activity / metadata / safety lookup yet. Market cap is checked too
+ * because "mayhem mode" coins keep almost no SOL in the curve account.
+ */
+const ACTIVE_SOL = 0.5;
+const ACTIVE_MCAP_SOL = 40;
+const SAFETY_MIN_SOL = 2;
+const SAFETY_MIN_MCAP_SOL = 60;
+export const PF_SAFETY_VERSION = 'pf-safety-1';
+
+interface Sample {
+  t: number;
+  rs: number;
+  mc: number;
+}
+
+interface Coin {
+  mint: string;
+  curve: string;
+  creator: string;
+  uri: string | null;
+  createdAt: number;
+  /** pump.fun "mayhem mode" coin (different curve settings; reported as its own group). */
+  mayhem: boolean;
+  /** Virtual token reserves before any buy (raw units), to measure curve progress for any curve settings. */
+  vTok0: number | null;
+  base: Sample;
+  hist: Sample[];
+  peak: number;
+  last: { mc: number; rs: number; st: string; sf: number | null } | null;
+  status: 'curve' | 'amm' | 'gone';
+  progress: number;
+  nextSnapAt: number;
+  checkpoints: number;
+  tx: { t: number; perMin: number } | null;
+  txCheckedRs: number | null;
+  nextTxAt: number;
+  meta: CoinMetadata | null;
+  metaTried: boolean;
+  safety: LaunchSafety | null;
+  safetyChecks: number;
+  liquidityUsd: number | null;
+}
+
+export interface PumpfunCohortOptions {
+  /** 0–1 share of new coins to follow (hash-based, so the sample is unbiased). 1 = all. */
+  sampleRate: number;
+  maxTracked: number;
+}
+
+export class PumpfunCohort {
+  private readonly coins = new Map<string, Coin>();
+  private ws: WebSocket | null = null;
+  private wsDownSince: number | null = null;
+  private reconnectDelay = 2_000;
+  private timer: NodeJS.Timeout | null = null;
+  private saveTimer: NodeJS.Timeout | null = null;
+  private busy = false;
+  private stopped = false;
+  private sol: { usd: number; at: number } | null = null;
+  private readonly creators = new Map<string, number>();
+  private readonly txQueue: string[] = [];
+  private readonly metaQueue: string[] = [];
+  private readonly safetyQueue: string[] = [];
+  readonly stats = { created: 0, followed: 0, skipped: 0, rows: 0, migrated: 0, errors: 0, lastError: null as string | null };
+
+  constructor(
+    private readonly store: ResearchStore,
+    private readonly rpc: SolanaRpc,
+    private readonly security: SecurityProvider | null,
+    private readonly opts: PumpfunCohortOptions,
+  ) {}
+
+  tracked(): number {
+    return this.coins.size;
+  }
+
+  start(): void {
+    this.stopped = false;
+    this.restore();
+    this.connect();
+    this.timer = setInterval(() => void this.tick(), TICK_MS);
+    this.saveTimer = setInterval(() => this.persist(), 5 * MIN);
+    void this.drain(this.txQueue, (m) => this.checkTx(m));
+    void this.drain(this.metaQueue, (m) => this.loadMeta(m));
+    void this.drain(this.safetyQueue, (m) => this.checkSafety(m));
+  }
+
+  stop(): void {
+    this.stopped = true;
+    if (this.timer) clearInterval(this.timer);
+    if (this.saveTimer) clearInterval(this.saveTimer);
+    this.ws?.close();
+    this.persist();
+  }
+
+  // ── Discovery ─────────────────────────────────────────────
+
+  private connect(): void {
+    if (this.stopped) return;
+    const ws = new WebSocket(FEED_URL);
+    this.ws = ws;
+    ws.on('open', () => {
+      if (this.wsDownSince) {
+        const now = Date.now();
+        this.store.gap({ kind: 'feed-down', source: 'pumpportal', from: new Date(this.wsDownSince).toISOString(), to: new Date(now).toISOString(), seconds: Math.round((now - this.wsDownSince) / 1000) });
+        this.wsDownSince = null;
+      }
+      this.reconnectDelay = 2_000;
+      ws.send(JSON.stringify({ method: 'subscribeNewToken' }));
+      ws.send(JSON.stringify({ method: 'subscribeMigration' }));
+      log.info('new-coin feed connected');
+    });
+    ws.on('message', (data) => {
+      try {
+        this.onMessage(JSON.parse(String(data)));
+      } catch {
+        /* ignore malformed frames */
+      }
+    });
+    ws.on('error', (err) => log.warn(`feed error: ${err.message}`));
+    ws.on('close', () => {
+      if (this.stopped) return;
+      this.wsDownSince ??= Date.now();
+      log.warn(`feed closed; reconnecting in ${this.reconnectDelay / 1000}s`);
+      setTimeout(() => this.connect(), this.reconnectDelay);
+      this.reconnectDelay = Math.min(60_000, this.reconnectDelay * 2);
+    });
+  }
+
+  private onMessage(m: Record<string, unknown>): void {
+    if (m.txType === 'create' && typeof m.mint === 'string' && typeof m.bondingCurveKey === 'string') {
+      // Only pump.fun's own launchpad (the feed can also carry other launchpads with other account layouts).
+      if (m.pool !== undefined && m.pool !== 'pump') return;
+      this.stats.created++;
+      if (!sampled(m.mint, this.opts.sampleRate) || this.coins.size >= this.opts.maxTracked) {
+        this.stats.skipped++;
+        return;
+      }
+      const now = Date.now();
+      const mc = Number(m.marketCapSol) || 0;
+      const rs = Number(m.solAmount) || 0;
+      const creator = String(m.traderPublicKey ?? '');
+      this.creators.set(creator, (this.creators.get(creator) ?? 0) + 1);
+      const coin: Coin = {
+        mint: m.mint,
+        curve: m.bondingCurveKey,
+        creator,
+        uri: typeof m.uri === 'string' ? m.uri : null,
+        createdAt: now,
+        mayhem: Boolean(m.is_mayhem_mode),
+        vTok0: Number.isFinite(Number(m.vTokensInBondingCurve)) ? (Number(m.vTokensInBondingCurve) + (Number(m.initialBuy) || 0)) * 1e6 : null,
+        base: { t: now, rs, mc },
+        hist: [{ t: now, rs, mc }],
+        peak: mc,
+        last: null,
+        status: 'curve',
+        progress: 0,
+        nextSnapAt: now + MIN,
+        checkpoints: 0,
+        tx: null,
+        txCheckedRs: null,
+        nextTxAt: now + 2 * MIN,
+        meta: null,
+        metaTried: false,
+        safety: null,
+        safetyChecks: 0,
+        liquidityUsd: null,
+      };
+      this.coins.set(m.mint, coin);
+      this.stats.followed++;
+      this.store.append('pumpfun', {
+        ev: 'create',
+        t: new Date(now).toISOString(),
+        mint: m.mint,
+        name: m.name ?? null,
+        symbol: m.symbol ?? null,
+        creator,
+        creatorCoins: this.creators.get(creator),
+        curve: m.bondingCurveKey,
+        mc: round(mc, 4),
+        devBuySol: round(rs, 4),
+        mayhem: Boolean(m.is_mayhem_mode),
+      });
+    } else if (m.txType === 'migrate' && typeof m.mint === 'string') {
+      const c = this.coins.get(m.mint);
+      if (c && c.status === 'curve') {
+        c.status = 'amm';
+        c.progress = 100;
+        c.nextSnapAt = Date.now();
+        this.stats.migrated++;
+      }
+    }
+  }
+
+  // ── Snapshot loop ─────────────────────────────────────────
+
+  private async tick(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const now = Date.now();
+      await this.refreshSol(now);
+      const due = [...this.coins.values()].filter((c) => c.nextSnapAt <= now);
+      const onCurve = due.filter((c) => c.status !== 'amm');
+      const amm = due.filter((c) => c.status === 'amm');
+      for (let i = 0; i < onCurve.length && i < 1_000; i += 100) await this.snapCurves(onCurve.slice(i, i + 100), now);
+      for (let i = 0; i < amm.length && i < 300; i += 30) await this.snapAmm(amm.slice(i, i + 30), now);
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async refreshSol(now: number): Promise<void> {
+    if (this.sol && now - this.sol.at < 5 * MIN) return;
+    try {
+      const usd = await solUsd();
+      if (usd) this.sol = { usd, at: now };
+    } catch (err) {
+      this.fail(err);
+    }
+  }
+
+  private async snapCurves(batch: Coin[], now: number): Promise<void> {
+    let states;
+    try {
+      states = await this.rpc.curves(batch.map((c) => c.curve));
+    } catch (err) {
+      this.fail(err);
+      return;
+    }
+    batch.forEach((c, i) => {
+      const s = states[i];
+      if (!s) {
+        c.status = 'gone';
+        this.record(c, now, c.last?.mc ?? c.base.mc, c.last?.rs ?? c.base.rs);
+        return;
+      }
+      if (s.complete) {
+        c.status = 'amm';
+        c.progress = 100;
+        c.nextSnapAt = now; // price it from the DEX on the next tick
+        return;
+      }
+      const mc = curveMcapSol(s);
+      if (mc === null) return;
+      c.status = 'curve';
+      c.progress = curveProgressPct(s, c.vTok0);
+      this.record(c, now, mc, realSol(s));
+    });
+  }
+
+  private async snapAmm(batch: Coin[], now: number): Promise<void> {
+    let quotes;
+    try {
+      quotes = await dexQuotes('solana', batch.map((c) => c.mint));
+    } catch (err) {
+      this.fail(err);
+      return;
+    }
+    for (const c of batch) {
+      const q = quotes.get(c.mint);
+      const usd = this.sol?.usd;
+      if (q?.marketCapUsd && usd) {
+        c.liquidityUsd = q.liquidityUsd;
+        this.record(c, now, q.marketCapUsd / usd, c.last?.rs ?? 0);
+      } else {
+        // Not indexed yet: carry the last value forward and try again soon.
+        this.record(c, now, c.last?.mc ?? c.peak, c.last?.rs ?? 0);
+      }
+    }
+  }
+
+  /** Update a coin's state at `now`, score it, and write a row if anything changed or a checkpoint passed. */
+  private record(c: Coin, now: number, mc: number, rs: number): void {
+    const age = now - c.createdAt;
+    c.hist.push({ t: now, rs, mc });
+    c.hist = c.hist.filter((h) => now - h.t <= 6 * MIN);
+    c.peak = Math.max(c.peak, mc);
+
+    const ref = c.hist.find((h) => now - h.t >= 4 * MIN) ?? (age < 5 * MIN ? c.base : c.hist[0]);
+    const features = {
+      inflowSol5m: rs - ref.rs,
+      mcapRatio5m: ref.mc > 0 ? mc / ref.mc : 1,
+      bondingPctPerMin: c.status === 'curve' ? c.progress / Math.max(1, age / MIN) : 0,
+      txPerMin: c.tx && now - c.tx.t <= 15 * MIN ? c.tx.perMin : null,
+      socials: c.meta ? [c.meta.website, c.meta.telegram, c.meta.twitter].filter(Boolean).length : null,
+      drawdownFromPeak: c.peak > 0 ? 1 - mc / c.peak : 0,
+    };
+    const hype = pfHypeV0(features);
+
+    let checkpoint: string | null = null;
+    while (c.checkpoints < CHECKPOINTS.length && age >= CHECKPOINTS[c.checkpoints]) {
+      checkpoint = label(CHECKPOINTS[c.checkpoints]);
+      c.checkpoints++;
+    }
+    const sf = c.safety?.score ?? null;
+    const changed =
+      !c.last ||
+      Math.abs(mc - c.last.mc) / Math.max(c.last.mc, 1e-9) > 0.005 ||
+      Math.abs(rs - c.last.rs) > 0.001 ||
+      c.last.st !== c.status ||
+      c.last.sf !== sf;
+
+    if (changed || checkpoint) {
+      const usd = this.sol?.usd ?? null;
+      this.store.append('pumpfun', {
+        t: new Date(now).toISOString(),
+        mint: c.mint,
+        age: Math.round(age / 1000),
+        st: c.status,
+        mh: c.mayhem ? 1 : 0,
+        mc: round(mc, 4),
+        mcUsd: usd ? Math.round(mc * usd) : null,
+        solUsd: usd,
+        rs: round(rs, 4),
+        bp: round(c.progress, 1),
+        liq: c.liquidityUsd,
+        tx: features.txPerMin,
+        soc: features.socials,
+        hype: hype.score,
+        hc: hype.components,
+        hv: PF_HYPE_VERSION,
+        sf,
+        sg: c.safety?.grade ?? null,
+        sv: c.safety ? PF_SAFETY_VERSION : null,
+        ...(checkpoint ? { cp: checkpoint } : {}),
+      });
+      this.stats.rows++;
+      c.last = { mc, rs, st: c.status, sf };
+    }
+
+    // Queue enrichment for coins that show real activity.
+    if (rs >= ACTIVE_SOL || mc >= ACTIVE_MCAP_SOL) {
+      if (!c.metaTried && c.uri && !this.metaQueue.includes(c.mint)) this.metaQueue.push(c.mint);
+      if (now >= c.nextTxAt && (c.txCheckedRs !== rs || c.mayhem) && age < 6 * HOUR && !this.txQueue.includes(c.mint)) this.txQueue.push(c.mint);
+    }
+    const safetyDue = (c.safetyChecks === 0 && age >= 5 * MIN) || (c.safetyChecks === 1 && age >= 30 * MIN);
+    if (this.security && (rs >= SAFETY_MIN_SOL || mc >= SAFETY_MIN_MCAP_SOL) && safetyDue && !this.safetyQueue.includes(c.mint)) this.safetyQueue.push(c.mint);
+
+    if (age >= TRACK_MS) {
+      this.coins.delete(c.mint);
+      return;
+    }
+    c.nextSnapAt = now + (age < HOUR ? MIN : 5 * MIN);
+  }
+
+  // ── Enrichment queues ─────────────────────────────────────
+
+  private async drain(queue: string[], fn: (mint: string) => Promise<void>): Promise<void> {
+    while (!this.stopped) {
+      const mint = queue.shift();
+      if (!mint) {
+        await new Promise((r) => setTimeout(r, 1_000));
+        continue;
+      }
+      if (queue.length > 500) queue.splice(0, queue.length - 500); // keep the newest work if we fall behind
+      try {
+        await fn(mint);
+      } catch (err) {
+        this.fail(err);
+      }
+    }
+  }
+
+  private async checkTx(mint: string): Promise<void> {
+    const c = this.coins.get(mint);
+    if (!c) return;
+    const n = await this.rpc.recentTxCount(c.curve, 300);
+    const now = Date.now();
+    c.tx = { t: now, perMin: Math.round((n / 5) * 10) / 10 };
+    c.txCheckedRs = c.last?.rs ?? null;
+    c.nextTxAt = now + (now - c.createdAt < HOUR ? 2 * MIN : 10 * MIN);
+  }
+
+  private async loadMeta(mint: string): Promise<void> {
+    const c = this.coins.get(mint);
+    if (!c || c.metaTried || !c.uri) return;
+    c.metaTried = true;
+    try {
+      c.meta = await coinMetadata(c.uri);
+    } catch {
+      c.meta = null;
+    }
+  }
+
+  private async checkSafety(mint: string): Promise<void> {
+    const c = this.coins.get(mint);
+    if (!c || !this.security) return;
+    c.safetyChecks++;
+    const facts = await this.security.getFacts({ id: `pumpfun:${mint}`, chain: 'solana', address: mint, projectHandle: null, excludeHolders: [c.curve] });
+    const onChain = scoreSafety(facts, 'live');
+    const tw = c.meta?.twitter ?? null;
+    c.safety = scorePumpfun(
+      {
+        graduated: c.status === 'amm',
+        hasWebsite: Boolean(c.meta?.website),
+        hasTelegram: Boolean(c.meta?.telegram),
+        hasOwnX: Boolean(tw && !/\/status\//.test(tw)),
+        borrowedTweet: tw && /\/status\//.test(tw) ? tw : null,
+        coinsByCreator: this.creators.get(c.creator) ?? 1,
+      },
+      onChain,
+    );
+    c.nextSnapAt = Date.now(); // record the new score promptly
+  }
+
+  // ── Persistence ───────────────────────────────────────────
+
+  private persist(): void {
+    try {
+      this.store.writeState('pumpfun-cohort.json', { savedAt: Date.now(), coins: [...this.coins.values()], creators: [...this.creators] });
+    } catch (err) {
+      this.fail(err);
+    }
+  }
+
+  private restore(): void {
+    const s = this.store.readState<{ savedAt: number; coins: Coin[]; creators: [string, number][] }>('pumpfun-cohort.json');
+    if (!s) return;
+    const now = Date.now();
+    for (const [k, v] of s.creators ?? []) this.creators.set(k, v);
+    for (const c of s.coins ?? []) {
+      if (now - c.createdAt >= TRACK_MS) continue;
+      c.nextSnapAt = now;
+      c.hist = [];
+      c.mayhem ??= false;
+      c.vTok0 ??= null;
+      this.coins.set(c.mint, c);
+    }
+    log.info(`resumed ${this.coins.size} coins from the last run`);
+  }
+
+  private fail(err: unknown): void {
+    this.stats.errors++;
+    this.stats.lastError = (err as Error).message;
+    if (this.stats.errors % 20 === 1) log.warn(`(${this.stats.errors} errors so far) ${this.stats.lastError}`);
+  }
+}
+
+/** Deterministic, unbiased sampling by hashing the mint address. */
+export function sampled(mint: string, rate: number): boolean {
+  if (rate >= 1) return true;
+  if (rate <= 0) return false;
+  return createHash('sha1').update(mint).digest().readUInt32BE(0) / 0xffffffff < rate;
+}
+
+function label(ms: number): string {
+  return ms >= HOUR ? `${ms / HOUR}h` : `${ms / MIN}m`;
+}
+
+function round(n: number, dp: number): number {
+  const f = 10 ** dp;
+  return Math.round(n * f) / f;
+}

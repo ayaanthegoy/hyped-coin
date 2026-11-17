@@ -105,6 +105,8 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ApifyXSource
     const wants = [...xViewers.values()].map(prefOf);
     if (!wants.length) wants.push(defaultIntervalSec()); // X tabs scanned only for Elite alerts
     const on = wants.filter((sec) => sec > 0);
+    // The research recorder needs X scanned at least this often (credit-guarded in the source).
+    if (config.research.enabled && config.research.xIntervalSec > 0) on.push(config.research.xIntervalSec);
     return on.length ? Math.min(...on) : 0;
   };
   const applyInterval = () => {

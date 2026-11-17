@@ -41,6 +41,8 @@ export interface ApifySourceOptions {
   pollIntervalMs: number;
   maxItems: number;
   maxChargeUsd: number;
+  /** Skip runs once the month's remaining credit is below this (USD). 0 = no guard. */
+  reserveUsd?: number;
 }
 
 /** Contract-address "shill" phrasing that tends to accompany new launches. */
@@ -259,7 +261,34 @@ export class ApifyXSource implements XSource {
     await this.inFlight;
   }
 
+  private credit: { at: number; leftUsd: number } | null = null;
+
+  /** Remaining credit this billing month (cached 10 min). Null when it can't be read. */
+  async creditLeftUsd(): Promise<number | null> {
+    if (this.credit && Date.now() - this.credit.at < 10 * 60_000) return this.credit.leftUsd;
+    try {
+      const res = await fetch('https://api.apify.com/v2/users/me/limits', { headers: { authorization: `Bearer ${this.opts.token}` }, signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) return null;
+      const body = (await res.json()) as { data?: { limits?: { maxMonthlyUsageUsd?: number }; current?: { monthlyUsageUsd?: number } } };
+      const max = body.data?.limits?.maxMonthlyUsageUsd;
+      const used = body.data?.current?.monthlyUsageUsd;
+      if (typeof max !== 'number' || typeof used !== 'number') return null;
+      this.credit = { at: Date.now(), leftUsd: max - used };
+      return this.credit.leftUsd;
+    } catch {
+      return null;
+    }
+  }
+
   private async runActor(): Promise<RawTweet[]> {
+    const reserve = this.opts.reserveUsd ?? 0;
+    if (reserve > 0) {
+      const left = await this.creditLeftUsd();
+      if (left !== null && left - this.opts.maxChargeUsd < reserve) {
+        log.warn(`X scan skipped: $${left.toFixed(2)} credit left this month, reserve is $${reserve.toFixed(2)}`);
+        throw neutralLimit(Date.now() + 60 * 60_000, 'this month\'s scan budget is used up');
+      }
+    }
     try {
       const started = Date.now();
       const maxItems = effectiveMaxItems(this.opts.actorId, this.opts.maxItems);

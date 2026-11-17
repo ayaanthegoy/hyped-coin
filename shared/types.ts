@@ -69,6 +69,8 @@ export interface Mention {
   /** Likes + reposts + replies on the post (0 when unknown). */
   engagement?: number;
   views?: number | null;
+  /** Plain-words reasons the post looked bot-like (kept so scores can be explained). */
+  botSignals?: string[];
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -78,6 +80,17 @@ export interface Mention {
 export type Trend = 'rising' | 'falling' | 'flat';
 
 /** Aggregated social metrics, recomputed every scan cycle. */
+export interface HypeComponents {
+  /** Formula version, e.g. "x-hype-1". */
+  version: string;
+  velocity: number;
+  reach: number;
+  sentiment: number;
+  alpha: number;
+  /** Multiplier applied for bot share (1 = no penalty). */
+  botMultiplier: number;
+}
+
 export interface HypeMetrics {
   /** Tweets per minute over the short window (default 5 min). */
   velocity: number;
@@ -99,6 +112,8 @@ export interface HypeMetrics {
   totalMentions: number;
   /** Composite 0–100 hype score. */
   hypeScore: number;
+  /** Normalised inputs (0–1) behind the score, kept so it can be explained and audited. */
+  components?: HypeComponents;
   /** Passes every "High Hype" threshold (the noise filter). */
   isHighHype: boolean;
 }
@@ -142,6 +157,13 @@ export interface SafetyFacts {
   };
   /** Contract tricks that stop or punish selling (absent when not checked). */
   traps?: ContractTraps;
+  /** Public pages where each fact can be checked (RugCheck, GoPlus, X). */
+  evidence?: { onChain?: SourceLink; projectAccount?: SourceLink };
+}
+
+export interface SourceLink {
+  label: string;
+  url: string;
 }
 
 export interface ContractTraps {
@@ -169,6 +191,8 @@ export interface SafetyFactor {
   maxPoints: number;
   /** Human-readable explanation, e.g. "WARNING: Mint authority is not renounced…" */
   reasoning: string;
+  /** Where the underlying fact can be checked. */
+  source?: SourceLink;
 }
 
 /** Badge color: green = 80+, yellow = 50–79, red < 50. */
@@ -368,6 +392,8 @@ export interface LaunchFactor {
   points: number;
   maxPoints: number;
   reasoning: string;
+  /** Where the underlying fact can be checked. */
+  source?: SourceLink;
 }
 
 export interface LaunchSafety {
