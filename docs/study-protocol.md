@@ -66,3 +66,11 @@ If `pf-hype-0` (or its tuned v1) shows no significant lift on the held-out days,
 - **X source during this study:** unchanged from the 17 Nov design (Apify, scans about every hour within the free monthly credit). X results from this recording are labelled **"early, small sample"** whatever their n.
 - **X follow-up (planned, separate):** after the switch to TwitterAPIs (one search a minute, `X_PROVIDER=twitterapis`), an X-only follow-up recording of 7 days is run under these same rules. Its X numbers replace the "early" ones. It never mixes with this recording: different sampling means different cohorts.
 - **Effect:** no definition, threshold, outcome, comparison or scoring formula changed.
+
+## Amendment 3 (2026-12-08 23:40 UTC, before Day 1, no study data seen)
+**Launch market cap comes from the bonding curve on chain, not from the launch feed.**
+- The Step D spot-check found the launch feed (PumpPortal) reports every coin's launch market cap as if it used pump.fun's standard curve (30 virtual SOL). On chain, most coins now start with other virtual reserves: in the first hour 431 of 433 differed by more than 1%, typically far lower (median about 20 SOL; some about 1 SOL) and a few far higher (up to about 1,386 SOL). DexScreener prices agree with the on-chain curve.
+- Effect before the fix: the young-coin 5-minute ratio (a hype-score input) was measured against the wrong launch value, so it showed fake crashes or pumps and could fire false signals. Returns after a signal were unaffected, because they are measured from on-chain snapshots.
+- Fix (deployed 23:35 UTC): at the first on-chain read, the launch market cap is rebuilt exactly from the curve (constant product), and a `launch` row logs `feedMc`, `launchMc`, `vSol0` and `custom` for every coin.
+- Analysis: the starting reserves (`vSol0`) are reported as a coin attribute. Results are also shown split by standard versus custom start as a robustness check. This is not a new tuned parameter.
+- Pilot data (17 Nov) is affected and remains excluded (Amendment 2).

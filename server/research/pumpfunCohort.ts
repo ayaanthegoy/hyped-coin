@@ -306,9 +306,10 @@ export class PumpfunCohort {
   }
 
   /**
-   * First on-chain read: rebuild the launch market cap from the curve itself. Custom curves start
-   * at a higher price than the feed assumes, which would otherwise look like an instant pump
-   * (a fake jump in the 5-minute ratio, and a false hype signal).
+   * First on-chain read: rebuild the launch market cap from the curve itself. Most coins now start
+   * at a custom price (often far below, sometimes far above, the standard 30-SOL curve the feed
+   * assumes), which would otherwise look like an instant crash or pump in the 5-minute ratio
+   * (and can fire a false hype signal). Every coin's starting reserves are logged ("launch" rows).
    */
   private fixLaunch(c: Coin, s: CurveState, now: number): void {
     c.chainBase = true;
