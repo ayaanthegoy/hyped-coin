@@ -69,6 +69,16 @@ const MAX_APIFY_INTERVAL_SECONDS = 24 * 3600;
 /** `apify` is null in simulator mode. */
 /** The active X provider's configured scan interval. */
 const providerIntervalMs = () => (config.xProvider === 'twitterapis' ? config.twitterApis.pollIntervalMs : config.apify.pollIntervalMs);
+/**
+ * Dashboard auto-scan default before anyone has saved one (fresh database, e.g. a new server).
+ * X_DEFAULT_INTERVAL_SEC=0 starts with dashboard scans off; the research recorder still scans
+ * every RESEARCH_X_INTERVAL_SEC. Unset = the provider's interval, as before.
+ */
+const envDefaultIntervalSec = (): number | undefined => {
+  const raw = process.env.X_DEFAULT_INTERVAL_SEC?.trim();
+  const n = raw ? Number(raw) : NaN;
+  return Number.isInteger(n) && n >= 0 ? n : undefined;
+};
 
 export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSource | null, alerts: AlertEngine, telegram: TelegramBot | null) {
   const app = express();
@@ -100,7 +110,7 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
   // ── Personal X auto-scan ────────────────────────────────
   // Everyone watching an X tab has their own auto-scan choice; X is scraped as often as the
   // fastest of them (X data is shared, so nobody's choice can pause anyone else's feed).
-  const defaultIntervalSec = () => db.apifyIntervalSec ?? providerIntervalMs() / 1000;
+  const defaultIntervalSec = () => db.apifyIntervalSec ?? envDefaultIntervalSec() ?? providerIntervalMs() / 1000;
   const xViewers = new Map<symbol, string | null>();
   const isX = (m: ScanMode) => m === 'hype' || m === 'x-launches';
   const prefOf = (userId: string | null) => (userId ? db.getUser(userId)?.scanIntervalSec : undefined) ?? defaultIntervalSec();
