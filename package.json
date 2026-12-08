@@ -15,7 +15,9 @@
     "start": "NODE_ENV=production tsx server/index.ts",
     "set-plan": "tsx scripts/set-plan.ts",
     "test": "node --import tsx --test tests/*.test.ts",
-    "research:status": "tsx scripts/research-status.ts"
+    "research:status": "tsx scripts/research-status.ts",
+    "twitterapis:check": "tsx scripts/twitterapis-check.ts",
+    "research:pull": "tsx scripts/research-pull.ts"
   },
   "dependencies": {
     "@noble/curves": "^1.9.7",

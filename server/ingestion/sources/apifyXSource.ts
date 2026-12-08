@@ -27,7 +27,7 @@ import { ApifyApiError, ApifyClient } from 'apify-client';
 import type { RawTweet } from '../../../shared/types.js';
 import { RateLimitedError } from '../../lib/http.js';
 import { createLogger } from '../../lib/logger.js';
-import type { XSource } from './XSource.js';
+import { ScheduledXSource } from './scheduledXSource.js';
 
 const log = createLogger('apify');
 
@@ -162,7 +162,7 @@ export function normalizeApifyItem(item: Item): RawTweet | null {
 }
 
 /** A cooldown whose message (shown on the dashboard) doesn't name the vendor. */
-function neutralLimit(retryAt: number, reason: string): RateLimitedError {
+export function neutralLimit(retryAt: number, reason: string): RateLimitedError {
   const err = new RateLimitedError(retryAt, 'https://x.com');
   err.message = `X scanning paused until ${new Date(retryAt).toLocaleTimeString()}: ${reason}`;
   return err;
@@ -170,95 +170,14 @@ function neutralLimit(retryAt: number, reason: string): RateLimitedError {
 
 // ── Source ───────────────────────────────────────────────────
 
-export class ApifyXSource implements XSource {
-  /** Shown on the dashboard, so it names what it does, not the vendor. */
-  readonly name = 'X scan';
-  readonly mode = 'live' as const;
+export class ApifyXSource extends ScheduledXSource {
+  readonly provider = 'apify';
   private readonly client: ApifyClient;
-  private searchTerms: string[];
-  private lastRunAt = 0;
-  /** Starts at opts.pollIntervalMs; 0 = paused. */
-  private intervalMs: number;
 
   constructor(private readonly opts: ApifySourceOptions) {
-    this.intervalMs = opts.pollIntervalMs;
+    super(buildSearchTerms(opts), opts.pollIntervalMs);
     this.client = new ApifyClient({ token: opts.token, maxRetries: 5, minDelayBetweenRetriesMillis: 1_000 });
-    this.searchTerms = buildSearchTerms(opts);
     log.info(`actor ${opts.actorId}: ${this.searchTerms.length} search terms, runs every ${opts.pollIntervalMs / 1000}s, ≤${opts.maxItems} items/run`);
-  }
-
-  /** Switch what the next runs search for (hype queries vs. launch-announcement queries). */
-  setSearchTerms(terms: string[]): void {
-    this.searchTerms = terms;
-    log.info(`search terms switched: ${terms.length} terms`);
-  }
-
-  /** The hype-mode search terms built from the config. */
-  defaultSearchTerms(): string[] {
-    return buildSearchTerms(this.opts);
-  }
-
-  getIntervalMs(): number {
-    return this.intervalMs;
-  }
-
-  /** Takes effect on the next scan cycle. 0 pauses new runs; an in-flight run still delivers its tweets. */
-  setIntervalMs(ms: number): void {
-    this.intervalMs = ms;
-    log.info(ms ? `actor runs every ${ms / 1000}s` : 'actor runs paused');
-  }
-
-  /** Tweets from finished runs, waiting to be handed to the next scan cycle. */
-  private buffer: RawTweet[] = [];
-  private inFlight: Promise<void> | null = null;
-  private pendingError: Error | null = null;
-
-  /**
-   * Non-blocking: kicks off an actor run when one is due, and returns tweets
-   * from runs that have already finished. A slow run therefore never stalls
-   * the scan loop (hype metrics keep updating while it scrapes).
-   */
-  async fetchLatest(): Promise<RawTweet[]> {
-    if (this.pendingError) {
-      const err = this.pendingError;
-      this.pendingError = null;
-      throw err;
-    }
-    if (this.intervalMs > 0 && !this.inFlight && Date.now() - this.lastRunAt >= this.intervalMs) this.startRun();
-    const out = this.buffer;
-    this.buffer = [];
-    return out;
-  }
-
-  private startRun(): void {
-    this.lastRunAt = Date.now();
-    this.inFlight = this.runActor()
-      .then((tweets) => void this.buffer.push(...tweets))
-      .catch((err: Error) => void (this.pendingError = err))
-      .finally(() => (this.inFlight = null));
-  }
-
-  /**
-   * Manual "Scan now": start an actor run immediately instead of waiting for the interval.
-   * The automatic schedule restarts from this run. Works even while the interval is paused.
-   */
-  scanNow(): 'started' | 'already-running' {
-    if (this.inFlight) return 'already-running';
-    this.startRun();
-    return 'started';
-  }
-
-  isScanning(): boolean {
-    return this.inFlight !== null;
-  }
-
-  lastRunStartedAt(): string | null {
-    return this.lastRunAt ? new Date(this.lastRunAt).toISOString() : null;
-  }
-
-  /** Resolves once the in-flight run (if any) has finished and its tweets are buffered. Never rejects. */
-  async waitForRun(): Promise<void> {
-    await this.inFlight;
   }
 
   private credit: { at: number; leftUsd: number } | null = null;
@@ -280,7 +199,7 @@ export class ApifyXSource implements XSource {
     }
   }
 
-  private async runActor(): Promise<RawTweet[]> {
+  protected async scan(terms: string[]): Promise<RawTweet[]> {
     const reserve = this.opts.reserveUsd ?? 0;
     if (reserve > 0) {
       const left = await this.creditLeftUsd();
@@ -292,7 +211,7 @@ export class ApifyXSource implements XSource {
     try {
       const started = Date.now();
       const maxItems = effectiveMaxItems(this.opts.actorId, this.opts.maxItems);
-      const run = await this.client.actor(this.opts.actorId).call(buildActorInput(this.opts.actorId, this.searchTerms, this.opts.maxItems), {
+      const run = await this.client.actor(this.opts.actorId).call(buildActorInput(this.opts.actorId, terms, this.opts.maxItems), {
         waitSecs: 240,
         maxItems,
         maxTotalChargeUsd: this.opts.maxChargeUsd,

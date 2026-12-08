@@ -11,6 +11,8 @@ import { IngestionService } from './ingestion/ingestionService.js';
 import { MockXSource } from './ingestion/sources/mockXSource.js';
 import type { XSource } from './ingestion/sources/XSource.js';
 import { ApifyXSource } from './ingestion/sources/apifyXSource.js';
+import type { ScheduledXSource } from './ingestion/sources/scheduledXSource.js';
+import { TwitterApisXSource } from './ingestion/sources/twitterApisXSource.js';
 import { XApiClient } from './ingestion/xApiClient.js';
 import { PumpfunTracker } from './launch/pumpfun.js';
 import { TokenSalesTracker } from './launch/tokenSales.js';
@@ -38,20 +40,35 @@ function bootstrap() {
   // The universe is only needed for mock sources/providers.
   const universe = config.ingestionMode === 'mock' || config.securityMode === 'mock' ? new MockUniverse() : null;
 
-  const apify =
-    config.ingestionMode === 'live'
-      ? new ApifyXSource({
-          token: config.apify.token,
-          actorId: config.apify.actorId,
-          hashtags: config.hashtags,
-          alphaCallers: config.alphaCallers,
-          extraQueries: config.apify.extraQueries,
-          pollIntervalMs: config.apify.pollIntervalMs,
-          maxItems: config.apify.maxItemsPerRun,
-          maxChargeUsd: config.apify.maxChargeUsdPerRun,
-          reserveUsd: config.apify.reserveUsd,
-        })
-      : null;
+  // The live X provider (X_PROVIDER). Everything else only sees the shared ScheduledXSource.
+  const apify: ScheduledXSource | null =
+    config.ingestionMode !== 'live'
+      ? null
+      : config.xProvider === 'twitterapis'
+        ? new TwitterApisXSource({
+            apiKey: config.twitterApis.apiKey,
+            hashtags: config.hashtags,
+            alphaCallers: config.alphaCallers,
+            extraQueries: config.apify.extraQueries,
+            pollIntervalMs: config.twitterApis.pollIntervalMs,
+            maxPages: config.twitterApis.maxPages,
+            dailyBudgetUsd: config.twitterApis.dailyBudgetUsd,
+            hardCapUsd: config.twitterApis.hardCapUsd,
+            costPerCallUsd: config.twitterApis.costPerCallUsd,
+            usageFile: config.twitterApis.usageFile,
+          })
+        : new ApifyXSource({
+            token: config.apify.token,
+            actorId: config.apify.actorId,
+            hashtags: config.hashtags,
+            alphaCallers: config.alphaCallers,
+            extraQueries: config.apify.extraQueries,
+            pollIntervalMs: config.apify.pollIntervalMs,
+            maxItems: config.apify.maxItemsPerRun,
+            maxChargeUsd: config.apify.maxChargeUsdPerRun,
+            reserveUsd: config.apify.reserveUsd,
+          });
+  if (apify) log.info(`X provider: ${apify.provider}`);
   const sources: XSource[] = apify ? [apify] : [new MockXSource(universe!)];
 
   const metadata: MetadataProvider = config.ingestionMode === 'live' ? new DexScreenerProvider() : new MockMetadataProvider(universe!);
@@ -90,7 +107,7 @@ function bootstrap() {
       })
     : null;
   // The API's interval logic keeps X scanning at least every RESEARCH_X_INTERVAL_SEC while recording.
-  if (recordX) log.info(`research: X scanned at least every ${config.research.xIntervalSec}s for the study (credit guard: stops below $${config.apify.reserveUsd})`);
+  if (recordX) log.info(`research: X scanned at least every ${config.research.xIntervalSec}s for the study (${config.xProvider === 'apify' ? `credit guard: stops below $${config.apify.reserveUsd}` : `daily cap $${config.twitterApis.hardCapUsd}`})`);
 
   // The Apify run searches for whatever the watched modes need (both query sets when Hype and Launches are both open).
   const launchQueries = config.launch.xQueries.length ? config.launch.xQueries.map((q) => `${q} -filter:retweets`) : LAUNCH_QUERIES;

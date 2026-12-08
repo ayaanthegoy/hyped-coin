@@ -58,3 +58,11 @@ If `pf-hype-0` (or its tuned v1) shows no significant lift on the held-out days,
 - **Change 1:** every result is reported separately for **standard** and **mayhem** coins (field `mh`), as well as combined.
 - **Change 2:** coins qualify for activity, metadata and safety lookups by market cap as well as by SOL in the curve.
 - **Effect:** no scoring formula changed.
+
+## Amendment 2 (2026-12-09, before the 7-day recording starts)
+- **Why:** the first recording stopped after about 17 hours (17 Nov 18:37 → 18 Nov 10:59 UTC) because the laptop was turned off and the server move failed. The study restarts on a server (Railway).
+- **Pilot data:** the 17 Nov recording (2,248 pump.fun coins, 95 X tokens) is a **pilot**. It is used only to check the pipeline and size storage. It is **excluded from tuning and reporting**.
+- **New start:** day 1 starts at the first full UTC hour after the server recording is confirmed working (the 1-hour dry run passes). Days 1–4 are for tuning and days 5–7 for reporting, counted from that start. The start time is written into `data/research/` as `study-start.json` and quoted in every report.
+- **X source during this study:** unchanged from the 17 Nov design (Apify, scans about every hour within the free monthly credit). X results from this recording are labelled **"early, small sample"** whatever their n.
+- **X follow-up (planned, separate):** after the switch to TwitterAPIs (one search a minute, `X_PROVIDER=twitterapis`), an X-only follow-up recording of 7 days is run under these same rules. Its X numbers replace the "early" ones. It never mixes with this recording: different sampling means different cohorts.
+- **Effect:** no definition, threshold, outcome, comparison or scoring formula changed.

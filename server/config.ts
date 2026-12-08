@@ -24,13 +24,26 @@ const list = (key: string, fallback: string[]): string[] => {
 };
 
 const apifyToken = str('APIFY_TOKEN');
+const twitterApisKey = str('TWITTERAPIS_API_KEY');
 const xBearerToken = str('X_BEARER_TOKEN');
+
+/** Which paid service searches X: apify (default) or twitterapis. Switching is just this setting. */
+export type XProvider = 'apify' | 'twitterapis';
+const xProviderSetting = str('X_PROVIDER', 'apify').toLowerCase();
+if (xProviderSetting !== 'apify' && xProviderSetting !== 'twitterapis') {
+  throw new Error(`X_PROVIDER must be "apify" or "twitterapis" (got "${xProviderSetting}").`);
+}
+const xProvider: XProvider = xProviderSetting;
+const xProviderKey = xProvider === 'twitterapis' ? twitterApisKey : apifyToken;
+
 const ingestionModeSetting = str('INGESTION_MODE', 'auto');
 const ingestionMode: 'live' | 'mock' =
-  ingestionModeSetting === 'live' || (ingestionModeSetting === 'auto' && apifyToken) ? 'live' : 'mock';
+  ingestionModeSetting === 'live' || (ingestionModeSetting === 'auto' && xProviderKey) ? 'live' : 'mock';
 
-if (ingestionMode === 'live' && !apifyToken) {
-  throw new Error('INGESTION_MODE=live requires APIFY_TOKEN to be set (see .env.example).');
+if (ingestionMode === 'live' && !xProviderKey) {
+  throw new Error(
+    `INGESTION_MODE=live requires ${xProvider === 'twitterapis' ? 'TWITTERAPIS_API_KEY' : 'APIFY_TOKEN'} to be set (X_PROVIDER=${xProvider}; see .env.example).`,
+  );
 }
 
 const securityModeSetting = str('SECURITY_MODE', 'auto');
@@ -46,6 +59,20 @@ export const config = {
   scanIntervalMs: Math.max(5, num('SCAN_INTERVAL_SECONDS', 15)) * 1000,
 
   ingestionMode,
+  xProvider,
+  twitterApis: {
+    apiKey: twitterApisKey,
+    /** Seconds between searches. Floored at 60s; one search a minute ≈ $1.15/day. */
+    pollIntervalMs: Math.max(MIN_APIFY_INTERVAL_SECONDS, num('TWITTERAPIS_SCAN_INTERVAL', 60)) * 1000,
+    /** Most pages per scan (each page is one paid call, ~20 tweets). */
+    maxPages: Math.max(1, Math.round(num('TWITTERAPIS_MAX_PAGES', 3))),
+    /** Extra pages stop once today's spend (UTC) reaches this. */
+    dailyBudgetUsd: Math.max(0, num('TWITTERAPIS_DAILY_BUDGET_USD', 1.5)),
+    /** Absolute daily stop: X scanning pauses until 00:00 UTC. */
+    hardCapUsd: Math.max(0, num('TWITTERAPIS_DAILY_HARD_CAP_USD', 2)),
+    costPerCallUsd: num('TWITTERAPIS_COST_PER_CALL_USD', 0.0008),
+    usageFile: str('TWITTERAPIS_USAGE_FILE', 'data/twitterapis-usage.json'),
+  },
   apify: {
     token: apifyToken,
     actorId: str('APIFY_ACTOR_ID', 'apidojo/tweet-scraper'),

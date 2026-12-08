@@ -41,7 +41,7 @@ import { parseLinkPlans, SignatureError, StripeBilling, verifyStripeSignature } 
 import { AuthError, AuthService, clearSessionCookie, readCookie, SESSION_COOKIE, sessionCookie } from './auth/authService.js';
 import { config, MIN_APIFY_INTERVAL_SECONDS } from './config.js';
 import type { JsonDb } from './db/jsonDb.js';
-import type { ApifyXSource } from './ingestion/sources/apifyXSource.js';
+import type { ScheduledXSource } from './ingestion/sources/scheduledXSource.js';
 import { getGas } from './gas.js';
 import { createLogger } from './lib/logger.js';
 import type { TelegramBot } from './alerts/channels.js';
@@ -67,7 +67,10 @@ function applyFilters(snapshot: FeedSnapshot, req: Request): FeedSnapshot {
 const MAX_APIFY_INTERVAL_SECONDS = 24 * 3600;
 
 /** `apify` is null in simulator mode. */
-export function createApi(db: JsonDb, worker: ScannerWorker, apify: ApifyXSource | null, alerts: AlertEngine, telegram: TelegramBot | null) {
+/** The active X provider's configured scan interval. */
+const providerIntervalMs = () => (config.xProvider === 'twitterapis' ? config.twitterApis.pollIntervalMs : config.apify.pollIntervalMs);
+
+export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSource | null, alerts: AlertEngine, telegram: TelegramBot | null) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -97,7 +100,7 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ApifyXSource
   // ── Personal X auto-scan ────────────────────────────────
   // Everyone watching an X tab has their own auto-scan choice; X is scraped as often as the
   // fastest of them (X data is shared, so nobody's choice can pause anyone else's feed).
-  const defaultIntervalSec = () => db.apifyIntervalSec ?? config.apify.pollIntervalMs / 1000;
+  const defaultIntervalSec = () => db.apifyIntervalSec ?? providerIntervalMs() / 1000;
   const xViewers = new Map<symbol, string | null>();
   const isX = (m: ScanMode) => m === 'hype' || m === 'x-launches';
   const prefOf = (userId: string | null) => (userId ? db.getUser(userId)?.scanIntervalSec : undefined) ?? defaultIntervalSec();
@@ -145,6 +148,35 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ApifyXSource
   app.get('/api/health', (_req, res) => {
     const { stats } = worker.snapshot('pumpfun');
     res.json({ ok: true, lastScanAt: stats.lastScanAt, sources: stats.sources, securityMode: stats.securityMode });
+  });
+
+  // Research export: lets `npm run research:pull` copy the recording off the server.
+  // Off unless RESEARCH_EXPORT_TOKEN is set; the token goes in the x-research-token header.
+  const exportToken = process.env.RESEARCH_EXPORT_TOKEN?.trim() ?? '';
+  const exportAllowed = (req: Request) => {
+    const given = Buffer.from(String(req.get('x-research-token') ?? ''));
+    const want = Buffer.from(exportToken);
+    return exportToken.length >= 16 && given.length === want.length && timingSafeEqual(given, want);
+  };
+  const researchDir = path.resolve(config.research.dir);
+  app.get('/api/research/files', (req, res) => {
+    if (!exportAllowed(req)) return res.status(404).json({ error: 'Not found' });
+    const files = fs.existsSync(researchDir)
+      ? fs.readdirSync(researchDir, { withFileTypes: true })
+          .filter((e) => e.isFile())
+          .map((e) => {
+            const st = fs.statSync(path.join(researchDir, e.name));
+            return { name: e.name, size: st.size, modifiedAt: st.mtime.toISOString() };
+          })
+      : [];
+    res.json({ files });
+  });
+  app.get('/api/research/files/:name', (req, res) => {
+    if (!exportAllowed(req)) return res.status(404).json({ error: 'Not found' });
+    const name = req.params.name;
+    const file = path.join(researchDir, name);
+    if (!/^[\w.-]+$/.test(name) || path.dirname(file) !== researchDir || !fs.existsSync(file)) return res.status(404).json({ error: 'Not found' });
+    res.sendFile(file);
   });
 
   app.get('/api/plan', (req, res) => {
@@ -306,7 +338,7 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ApifyXSource
   const intervalSettings = (req: Request, user: UserAccount | null): ScanIntervalSettings => {
     const until = scanCooldown.get(cooldownKey(req, user)) ?? 0;
     return {
-      intervalSeconds: apify ? apify.getIntervalMs() / 1000 : config.apify.pollIntervalMs / 1000,
+      intervalSeconds: apify ? apify.getIntervalMs() / 1000 : providerIntervalMs() / 1000,
       mine: user?.scanIntervalSec ?? null,
       defaultSeconds: defaultIntervalSec(),
       scanCooldownUntil: until > Date.now() ? new Date(until).toISOString() : null,

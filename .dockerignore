@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+.env
+.env.*
+!.env.example
+*.log
+.git
+marketdata
+nq_meta_signal
+pine
+quantconnect

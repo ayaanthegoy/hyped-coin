@@ -41,6 +41,15 @@ export class ResearchRecorder {
     this.pumpfun.start();
     this.statusTimer = setInterval(() => this.writeStatus(), 60_000);
     log.info(`recording to ${this.store.dir} (pump.fun${this.x ? ' + X' : ''})`);
+    // Study start (protocol amendment 2): written once, never overwritten.
+    const start = process.env.RESEARCH_STUDY_START?.trim();
+    if (start && !this.store.readState('study-start.json')) {
+      if (Number.isNaN(Date.parse(start))) log.warn(`RESEARCH_STUDY_START is not a date: "${start}"`);
+      else {
+        this.store.writeState('study-start.json', { start: new Date(start).toISOString(), recordedAt: new Date().toISOString(), protocol: 'amendment-2' });
+        log.info(`study start recorded: ${new Date(start).toISOString()}`);
+      }
+    }
   }
 
   stop(): void {
