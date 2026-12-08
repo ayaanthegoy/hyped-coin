@@ -144,3 +144,14 @@ test('the next scan only asks for tweets since the newest one seen', async () =>
   assert.ok(since(calls[1]) > since(calls[0]) + 10 * 60);
   assert.ok(Math.floor(Date.now() / 1000) - since(calls[1]) <= 60 + 10);
 });
+
+test('Kaito gets one combined Latest query, so maxItems is the run total', async () => {
+  const { buildActorInput } = await import('../server/ingestion/sources/apifyXSource.js');
+  const input = buildActorInput('kaitoeasyapi/twitter-scraper', ['#solana -filter:retweets', '"CA:" memecoin -filter:retweets'], 100) as {
+    searchTerms: string[]; maxItems: number; queryType: string;
+  };
+  assert.equal(input.searchTerms.length, 1);
+  assert.match(input.searchTerms[0], /^\(\(#solana\) OR \("CA:" memecoin\)\) -filter:retweets since_time:\d+$/);
+  assert.equal(input.maxItems, 100);
+  assert.equal(input.queryType, 'Latest');
+});

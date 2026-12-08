@@ -17,7 +17,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "research:status": "tsx scripts/research-status.ts",
     "twitterapis:check": "tsx scripts/twitterapis-check.ts",
-    "research:pull": "tsx scripts/research-pull.ts"
+    "research:pull": "tsx scripts/research-pull.ts",
+    "apify:check": "tsx scripts/apify-check.ts"
   },
   "dependencies": {
     "@noble/curves": "^1.9.7",

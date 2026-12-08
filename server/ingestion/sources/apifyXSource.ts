@@ -69,8 +69,26 @@ const isScweet = (actorId: string) => /scweet/i.test(actorId);
 /** Items to request: Scweet refuses runs below its minimum. */
 export const effectiveMaxItems = (actorId: string, maxItems: number) => (isScweet(actorId) ? Math.max(SCWEET_MIN_ITEMS, maxItems) : maxItems);
 
+const isKaito = (actorId: string) => /kaitoeasyapi/i.test(actorId);
+
+/**
+ * Kaito (`kaitoeasyapi/twitter-scraper`, ~$0.14 per 1,000 tweets) applies `maxItems` to EACH
+ * search term, so every term goes into ONE OR-query: maxItems is then the run's real total.
+ * `queryType` (not `sort`) picks Latest. since_time keeps it to tweets from the last 2 hours.
+ */
+export function kaitoInput(searchTerms: string[], maxItems: number, nowMs = Date.now()) {
+  const combined = `(${searchTerms.map((t) => `(${t.replace(/\s*-filter:retweets/g, '').trim()})`).join(' OR ')})`;
+  return {
+    searchTerms: [`${combined} -filter:retweets since_time:${Math.floor(nowMs / 1000) - 2 * 3600}`],
+    maxItems,
+    queryType: 'Latest',
+    lang: 'en',
+  };
+}
+
 /** Actor input. Unknown fields are ignored by most actors. */
-function buildActorInput(actorId: string, searchTerms: string[], maxItems: number) {
+export function buildActorInput(actorId: string, searchTerms: string[], maxItems: number) {
+  if (isKaito(actorId)) return kaitoInput(searchTerms, maxItems);
   if (isScweet(actorId)) {
     return {
       source_mode: 'search',
