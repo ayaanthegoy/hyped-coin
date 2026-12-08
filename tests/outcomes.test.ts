@@ -59,3 +59,26 @@ test('exit rule: take profit, stop loss with gap, time exit, and costs', () => {
   assert.ok(Math.abs(time.ret - (1.2 * 0.98 * 0.98 - 1)) < 1e-9);
   assert.equal(DEFAULT_EXIT.horizonMs, 24 * HOUR);
 });
+
+// ── Launch price rebuilt from the bonding curve (custom-curve fix, 2026-12-09) ──
+import { launchMcapSol, isCustomCurve, initialVirtualSol, curveMcapSol as _mc, type CurveState } from '../server/research/solana.js';
+test('launchMcapSol: standard curve with no buys gives pump.fun launch mc (~27.96 SOL)', () => {
+  const s: CurveState = { virtualTokenReserves: 1_073_000_000_000_000, virtualSolReserves: 30e9, realTokenReserves: 793_100_000_000_000, realSolReserves: 0, tokenTotalSupply: 1e15, complete: false };
+  assert.ok(Math.abs(launchMcapSol(s, 0)! - 27.959) < 0.01);
+  assert.equal(isCustomCurve(s), false);
+});
+test('launchMcapSol: recovers launch mc after later buys (constant product)', () => {
+  // Start standard, dev buys 1 SOL at launch, then others buy 4 SOL.
+  const k = 30e9 * 1_073_000_000_000_000;
+  const at = (sol: number): CurveState => {
+    const vSol = 30e9 + sol * 1e9;
+    return { virtualSolReserves: vSol, virtualTokenReserves: k / vSol, realSolReserves: sol * 1e9, realTokenReserves: 0, tokenTotalSupply: 1e15, complete: false };
+  };
+  assert.ok(Math.abs(launchMcapSol(at(5), 1)! - _mc(at(1))!) < 1e-6);
+  assert.equal(initialVirtualSol(at(5)), 30e9);
+});
+test('launchMcapSol: custom curve (real case 45CN…) starts at ~1292 SOL, flagged custom', () => {
+  const s: CurveState = { virtualTokenReserves: 1_073_000_000_000_000, virtualSolReserves: 1_386_247_141_052, realTokenReserves: 793_100_000_000_000, realSolReserves: 0, tokenTotalSupply: 1e15, complete: false };
+  assert.ok(Math.abs(launchMcapSol(s, 0)! - 1291.94) < 0.05);
+  assert.equal(isCustomCurve(s), true);
+});

@@ -57,6 +57,28 @@ export function curveProgressPct(c: CurveState, vTok0: number | null = null): nu
 
 export const realSol = (c: CurveState) => c.realSolReserves / LAMPORTS;
 
+/** pump.fun's standard starting virtual SOL reserves (30 SOL). */
+export const STANDARD_VSOL0 = 30 * LAMPORTS;
+
+/** Virtual SOL reserves before any buy: buys add the same SOL to virtual and real reserves. */
+export const initialVirtualSol = (c: CurveState) => c.virtualSolReserves - c.realSolReserves;
+
+/**
+ * Market cap (SOL) right after the creator's launch buy of `launchSol`, rebuilt from the curve's
+ * current state. The curve is constant-product (virtual SOL × virtual tokens is fixed), so
+ * mc = vSol² · supply / (k · 1e9) at any point, including launch. Works for custom curves whose
+ * starting price differs from the standard one, where the launch feed's own figure is wrong.
+ */
+export function launchMcapSol(c: CurveState, launchSol: number): number | null {
+  const k = c.virtualSolReserves * c.virtualTokenReserves;
+  if (!(k > 0)) return null;
+  const vSol = initialVirtualSol(c) + launchSol * LAMPORTS;
+  return (vSol * vSol * c.tokenTotalSupply) / (k * LAMPORTS);
+}
+
+/** True when the curve did not start at pump.fun's standard price (more than 1% off). */
+export const isCustomCurve = (c: CurveState) => Math.abs(initialVirtualSol(c) / STANDARD_VSOL0 - 1) > 0.01;
+
 export class SolanaRpc {
   /** The public endpoint allows roughly 40 calls / 10 s per method; stay well under it. */
   private readonly accountsLimiter = new RateLimiter(350);

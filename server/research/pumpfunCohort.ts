@@ -22,7 +22,20 @@ import { scorePumpfun } from '../security/launchSafety.js';
 import type { SecurityProvider } from '../security/providers/SecurityProvider.js';
 import { scoreSafety } from '../security/safetyScorer.js';
 import { PF_HYPE_VERSION, pfHypeV0 } from './pfHypeV0.js';
-import { coinMetadata, curveMcapSol, curveProgressPct, dexQuotes, realSol, solUsd, type CoinMetadata, type SolanaRpc } from './solana.js';
+import {
+  coinMetadata,
+  curveMcapSol,
+  curveProgressPct,
+  dexQuotes,
+  initialVirtualSol,
+  isCustomCurve,
+  launchMcapSol,
+  realSol,
+  solUsd,
+  type CoinMetadata,
+  type CurveState,
+  type SolanaRpc,
+} from './solana.js';
 import type { ResearchStore } from './store.js';
 
 const log = createLogger('research:pumpfun');
@@ -59,6 +72,10 @@ interface Coin {
   mayhem: boolean;
   /** Virtual token reserves before any buy (raw units), to measure curve progress for any curve settings. */
   vTok0: number | null;
+  /** Launch values checked against the curve on chain (the feed assumes the standard curve). */
+  chainBase?: boolean;
+  /** Curve started at a non-standard price (null until read on chain). */
+  customCurve?: boolean | null;
   base: Sample;
   hist: Sample[];
   peak: number;
@@ -281,10 +298,40 @@ export class PumpfunCohort {
       }
       const mc = curveMcapSol(s);
       if (mc === null) return;
+      if (!c.chainBase) this.fixLaunch(c, s, now);
       c.status = 'curve';
       c.progress = curveProgressPct(s, c.vTok0);
       this.record(c, now, mc, realSol(s));
     });
+  }
+
+  /**
+   * First on-chain read: rebuild the launch market cap from the curve itself. Custom curves start
+   * at a higher price than the feed assumes, which would otherwise look like an instant pump
+   * (a fake jump in the 5-minute ratio, and a false hype signal).
+   */
+  private fixLaunch(c: Coin, s: CurveState, now: number): void {
+    c.chainBase = true;
+    c.customCurve = isCustomCurve(s);
+    const launchMc = launchMcapSol(s, c.base.rs);
+    if (launchMc === null) return;
+    const feedMc = c.base.mc;
+    const corrected = Math.abs(launchMc / Math.max(feedMc, 1e-9) - 1) > 0.02;
+    if (corrected) {
+      c.base = { ...c.base, mc: launchMc };
+      c.hist = c.hist.map((h) => (h.t === c.base.t ? { ...h, mc: launchMc } : h));
+    }
+    if (c.customCurve || corrected) {
+      this.store.append('pumpfun', {
+        ev: 'launch',
+        t: new Date(now).toISOString(),
+        mint: c.mint,
+        feedMc: round(feedMc, 4),
+        launchMc: round(launchMc, 4),
+        vSol0: round(initialVirtualSol(s) / 1e9, 4),
+        custom: c.customCurve ? 1 : 0,
+      });
+    }
   }
 
   private async snapAmm(batch: Coin[], now: number): Promise<void> {
