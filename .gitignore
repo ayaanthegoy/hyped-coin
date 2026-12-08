@@ -5,3 +5,4 @@ data/*.tmp
 .env
 data/research/
 *.log
+data/telegram/

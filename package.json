@@ -18,7 +18,9 @@
     "research:status": "tsx scripts/research-status.ts",
     "twitterapis:check": "tsx scripts/twitterapis-check.ts",
     "research:pull": "tsx scripts/research-pull.ts",
-    "apify:check": "tsx scripts/apify-check.ts"
+    "apify:check": "tsx scripts/apify-check.ts",
+    "telegram:login": "tsx scripts/telegram-login.ts",
+    "telegram:spike": "tsx scripts/telegram-spike.ts"
   },
   "dependencies": {
     "@noble/curves": "^1.9.7",
@@ -27,6 +29,7 @@
     "apify-client": "^2.25.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "telegram": "^2.26.22",
     "ws": "^8.18.0"
   },
   "devDependencies": {
