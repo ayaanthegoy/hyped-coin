@@ -1,5 +1,3 @@
-# HypedCoin scanner + research recorder, for Railway (or any Docker host).
-# The recording lives in /app/data: mount a volume there so it survives restarts.
 FROM node:20-slim
 WORKDIR /app
 ENV NODE_OPTIONS=--max-old-space-size=768
