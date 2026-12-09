@@ -5,7 +5,7 @@
  *   discovery   PumpPortal's free websocket (token creations + migrations)
  *   price       the coin's bonding-curve account, read from Solana RPC
  *               (after graduation: DexScreener)
- *   activity    recent transactions on the curve (Solana RPC), first hour only, newest coins first
+ *   activity    recent transactions on the curve (Solana RPC), first hour only, in queue order
  *               (Amendment 4: the free endpoint cannot serve every coin to 6 h)
  *   socials     the coin's metadata JSON
  *   safety      RugCheck through the existing provider, scored exactly like
@@ -141,7 +141,7 @@ export class PumpfunCohort {
     this.timer = setInterval(() => void this.tick(), TICK_MS);
     this.ammTimer = setInterval(() => void this.tickAmm(), TICK_MS);
     this.saveTimer = setInterval(() => this.persist(), 5 * MIN);
-    void this.drain(this.txQueue, (m) => this.checkTx(m), true);
+    void this.drain(this.txQueue, (m) => this.checkTx(m));
     void this.drain(this.metaQueue, (m) => this.loadMeta(m));
     void this.drain(this.safetyQueue, (m) => this.checkSafety(m));
   }
@@ -471,10 +471,9 @@ export class PumpfunCohort {
 
   // ── Enrichment queues ─────────────────────────────────────
 
-  /** newestFirst: take the youngest coin waiting (activity matters most in a coin's first minutes). */
-  private async drain(queue: string[], fn: (mint: string) => Promise<void>, newestFirst = false): Promise<void> {
+  private async drain(queue: string[], fn: (mint: string) => Promise<void>): Promise<void> {
     while (!this.stopped) {
-      const mint = newestFirst ? this.takeNewest(queue) : queue.shift();
+      const mint = queue.shift();
       if (!mint) {
         await new Promise((r) => setTimeout(r, 1_000));
         continue;
@@ -486,15 +485,6 @@ export class PumpfunCohort {
         this.fail(err);
       }
     }
-  }
-
-  private takeNewest(queue: string[]): string | undefined {
-    if (queue.length < 2) return queue.shift();
-    let best = 0;
-    for (let i = 1; i < queue.length; i++) {
-      if ((this.coins.get(queue[i])?.createdAt ?? 0) > (this.coins.get(queue[best])?.createdAt ?? 0)) best = i;
-    }
-    return queue.splice(best, 1)[0];
   }
 
   private async checkTx(mint: string): Promise<void> {

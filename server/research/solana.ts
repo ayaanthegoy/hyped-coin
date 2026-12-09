@@ -93,10 +93,6 @@ export class SolanaRpc {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       signal: AbortSignal.timeout(20_000),
-    }).catch((err: Error) => {
-      // A timeout usually means the endpoint is overloaded: ease off briefly as for a 429.
-      limiter.pauseUntil(Date.now() + 5_000);
-      throw err;
     });
     if (res.status === 429) {
       limiter.pauseUntil(Date.now() + 10_000);
