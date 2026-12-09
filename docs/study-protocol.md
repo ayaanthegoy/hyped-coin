@@ -75,6 +75,12 @@ If `pf-hype-0` (or its tuned v1) shows no significant lift on the held-out days,
 - Analysis: the starting reserves (`vSol0`) are reported as a coin attribute. Results are also shown split by standard versus custom start as a robustness check. This is not a new tuned parameter.
 - Pilot data (17 Nov) is affected and remains excluded (Amendment 2).
 
+## Amendment 4 (2026-12-09 21:07 UTC, Day 1, tuning period; no outcome analysed)
+
+- Activity (transactions per minute) is measured during a coin's first hour only (was 6 h); the newest coins are checked first; a lookup that returns its 1,000-signature maximum is flagged `txc: 1` (true rate 200+/min, value is a lower bound); the recorder pauses 5 s after an endpoint timeout.
+- Reason: on Day 1 the measure was missing from 19% of rows for active coins aged 4-60 min (the free Solana endpoint could not serve every lookup). Missing values for inactive coins are by design (they are not looked up). A per-coin trade feed (PumpPortal) needs a paid key; DexScreener failed for new coins.
+- Effect: activity after 1 h is no longer recorded; hype scores past 1 h use no activity component. Analysis of activity uses the first hour only.
+
 ## Study II protocol: 90-day Telegram retrospective (fixed 2026-12-09, before any call was graded)
 - **Channels:** public broadcast channels found by search, operator seeds and one level of snowball (channels linked or forwarded by a qualifying channel). **Inclusion rule:** no Telegram scam or fake label; a post in the last 7 days; at least 10 posts with a Solana address in the last 30 days; and at least 15% of posts containing an address. The operator approves the final list (`data/telegram/channels.txt`) before any outcome is computed. Exclusions are kept with their reason.
 - **Window:** the 90 days before the history pull.
