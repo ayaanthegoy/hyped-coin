@@ -74,3 +74,17 @@ If `pf-hype-0` (or its tuned v1) shows no significant lift on the held-out days,
 - Fix (deployed 23:35 UTC): at the first on-chain read, the launch market cap is rebuilt exactly from the curve (constant product), and a `launch` row logs `feedMc`, `launchMc`, `vSol0` and `custom` for every coin.
 - Analysis: the starting reserves (`vSol0`) are reported as a coin attribute. Results are also shown split by standard versus custom start as a robustness check. This is not a new tuned parameter.
 - Pilot data (17 Nov) is affected and remains excluded (Amendment 2).
+
+## Study II protocol: 90-day Telegram retrospective (fixed 2026-12-09, before any call was graded)
+- **Channels:** public broadcast channels found by search, operator seeds and one level of snowball (channels linked or forwarded by a qualifying channel). **Inclusion rule:** no Telegram scam or fake label; a post in the last 7 days; at least 10 posts with a Solana address in the last 30 days; and at least 15% of posts containing an address. The operator approves the final list (`data/telegram/channels.txt`) before any outcome is computed. Exclusions are kept with their reason.
+- **Window:** the 90 days before the history pull.
+- **Call:** a channel's first post containing a given token (from text, links or buttons). Later posts of the same token by the same channel are repeats, counted but not graded.
+- **Address resolution:** the on-chain owner program decides the type: a token mint is used directly; a pump.fun curve or DEX pool is mapped to its base token (GeckoTerminal). Unresolvable addresses are counted as "unresolved".
+- **Price:** GeckoTerminal minute candles in USD from the token's pump.fun curve pool and up to two deepest DEX pools, merged per minute. A price at time t is the close of the last candle that ended at or before t (carry forward).
+- **Entry:** the price standing at call + 60 s. If the last trade before that is more than 30 min old, entry is the first trade after call + 60 s, within 30 min. Otherwise the call is "no price" (counted in coverage).
+- **Outcomes (from entry, 24 h):** multiples at 1 h, 6 h and 24 h; maximum multiple (candle highs starting at or after entry); hit 2x, 5x and 10x; minutes to peak; **collapse** = price at 24 h below 10% of entry.
+- **Risk measures (defined now, reported as observations, never as accusations):**
+  - **Late call:** the price at the call is at least 2x the price 1 h before it (`preRun1h ≥ 1`).
+  - **Spike-and-dump pattern:** peak within 5 min of entry at ≥ 1.5x, and the 1 h multiple below 0.5.
+- **Per-channel report:** calls, graded share, hit rates with Wilson 95% intervals, median maximum multiple, collapse rate, late-call share and spike-and-dump share. Channels with fewer than 30 graded calls are shown as "n too small". Every Study II figure is labelled **exploratory** (deleted posts are invisible, survivorship, selection).
+- **Live monitoring** (after the pull) follows the same channels in real time, including deletions, and is reported separately.

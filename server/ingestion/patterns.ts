@@ -26,7 +26,7 @@ const IGNORED_CASHTAGS = new Set(['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'USD', 'B
  * digits. Requiring all three removes nearly all false positives (hashes in
  * URLs, long words, etc).
  */
-function looksLikeSolanaAddress(candidate: string): boolean {
+export function looksLikeSolanaAddress(candidate: string): boolean {
   return /[A-Z]/.test(candidate) && /[a-z]/.test(candidate) && /[1-9]/.test(candidate);
 }
 
