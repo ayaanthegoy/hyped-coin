@@ -113,6 +113,11 @@ const inScope = (c: { channel: string; postId: number; address: string }) =>
 if (!reportOnly) {
   const done = new Set(readNd<Graded>(GRADED).map((g) => g.key));
   const todo = calls.filter((c) => inScope(c) && !done.has(`${c.channel}:${c.postId}:${c.address}`) && c.t + 25 * HOUR < Date.now());
+  // Round-robin across channels so every channel accumulates graded calls from the start.
+  const byCh = new Map<string, typeof todo>();
+  for (const c of todo) { if (!byCh.has(c.channel)) byCh.set(c.channel, []); byCh.get(c.channel)!.push(c); }
+  todo.length = 0;
+  for (let k = 0; [...byCh.values()].some((l) => k < l.length); k++) for (const l of byCh.values()) if (k < l.length) todo.push(l[k]);
   log(`${todo.length} calls to grade (${done.size} already graded)`);
   const kinds = await classify([...new Set(todo.map((c) => c.address))]);
   const tokenCache = new Map<string, string | null>();

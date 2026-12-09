@@ -59,12 +59,14 @@ export async function classify(addresses: string[], rpcUrl = process.env.SOLANA_
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getMultipleAccounts', params: [batch, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }] }),
         signal: AbortSignal.timeout(30_000),
       }).catch(() => null);
-      if (res?.ok) {
-        const body = (await res.json()) as { result?: { value: ({ owner: string } | null)[] } };
-        body.result?.value.forEach((v, j) => out.set(batch[j], !v ? 'unknown' : TOKEN_PROGRAMS.has(v.owner) ? 'mint' : v.owner === PUMP_CURVE ? 'curve' : 'pool'));
+      // A 200 reply can still carry a JSON-RPC error (e.g. rate limit) and no result: that is a failure, not "no account".
+      const body = res?.ok ? ((await res.json().catch(() => null)) as { result?: { value?: ({ owner: string } | null)[] }; error?: { message?: string } } | null) : null;
+      const value = body?.result?.value;
+      if (value && value.length === batch.length) {
+        value.forEach((v, j) => out.set(batch[j], !v ? 'unknown' : TOKEN_PROGRAMS.has(v.owner) ? 'mint' : v.owner === PUMP_CURVE ? 'curve' : 'pool'));
         break;
       }
-      if (attempt >= 5) throw new Error(`RPC getMultipleAccounts failed (${res?.status ?? 'network'})`);
+      if (attempt >= 8) throw new Error(`RPC getMultipleAccounts failed (${res?.status ?? 'network'} ${body?.error?.message ?? ''})`);
       rpcLimiter.pauseUntil(Date.now() + 10_000 * (attempt + 1));
     }
   }
