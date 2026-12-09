@@ -7,6 +7,7 @@
  */
 import 'dotenv/config';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { Api } from 'telegram';
 import { connectReader, polite, postParts } from '../server/telegram/client.js';
 import { addressesInPost } from '../server/telegram/extract.js';
@@ -17,7 +18,10 @@ import { wilson } from '../server/research/outcomes.js';
 const DIR = 'data/telegram';
 const HIST = `${DIR}/history`;
 const GRADED = `${DIR}/calls-graded.ndjson`;
+const SAMPLE = `${DIR}/feed-sample.json`;
 const DAYS = 90;
+const FEED_RATE = 50; // calls/day at or above this → high-volume feed, graded on a random sample
+const FEED_SAMPLE = 300;
 const HOUR = 3_600_000;
 const log = (s: string) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}`);
 const readNd = <T>(f: string): T[] => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as T) : []);
@@ -77,10 +81,30 @@ for (const ch of channels) {
 }
 log(`${calls.length} calls across ${channels.length} channels`);
 
+// ── 2b. High-volume feeds: fixed random sample (drawn once, saved, reused on every rerun) ──
+const sample: Record<string, string[]> = fs.existsSync(SAMPLE) ? JSON.parse(fs.readFileSync(SAMPLE, 'utf8')) : {};
+const isFeed = new Map<string, boolean>();
+for (const ch of channels) {
+  const mine = calls.filter((c) => c.channel === ch);
+  if (!mine.length) continue;
+  const spanDays = Math.max(1, (Date.now() - mine[0].t) / 86_400_000);
+  const feed = !!sample[ch] || mine.length / Math.min(DAYS, spanDays) >= FEED_RATE;
+  isFeed.set(ch, feed);
+  if (feed && !sample[ch] && !reportOnly) {
+    const eligible = mine.filter((c) => c.t + 25 * HOUR < Date.now());
+    const h = (c: (typeof mine)[number]) => createHash('sha256').update(`study2:${ch}:${c.postId}:${c.address}`).digest('hex');
+    sample[ch] = eligible.sort((a, b) => (h(a) < h(b) ? -1 : 1)).slice(0, FEED_SAMPLE).map((c) => `${c.channel}:${c.postId}:${c.address}`);
+    fs.writeFileSync(SAMPLE, JSON.stringify(sample, null, 1));
+    log(`@${ch}: high-volume feed (${mine.length} calls), sampled ${sample[ch].length}`);
+  }
+}
+const inScope = (c: { channel: string; postId: number; address: string }) =>
+  !isFeed.get(c.channel) || (sample[c.channel] ?? []).includes(`${c.channel}:${c.postId}:${c.address}`);
+
 // ── 3. Resolve + grade (resumable) ──
 if (!reportOnly) {
   const done = new Set(readNd<Graded>(GRADED).map((g) => g.key));
-  const todo = calls.filter((c) => !done.has(`${c.channel}:${c.postId}:${c.address}`) && c.t + 25 * HOUR < Date.now());
+  const todo = calls.filter((c) => inScope(c) && !done.has(`${c.channel}:${c.postId}:${c.address}`) && c.t + 25 * HOUR < Date.now());
   log(`${todo.length} calls to grade (${done.size} already graded)`);
   const kinds = await classify([...new Set(todo.map((c) => c.address))]);
   const tokenCache = new Map<string, string | null>();
@@ -122,12 +146,14 @@ const pct = (k: number, n: number) => {
   return { k, n, p: +w.p.toFixed(3), lo: +w.lo.toFixed(3), hi: +w.hi.toFixed(3) };
 };
 const report = channels.map((ch) => {
-  const rows = graded.filter((g) => g.channel === ch);
+  const rows = graded.filter((g) => g.channel === ch && inScope(g));
   const ok = rows.filter((g) => g.status === 'graded');
   const full = ok.filter((g) => g.mult24h !== null && g.mult24h !== undefined);
   return {
     channel: ch,
+    group: isFeed.get(ch) ? 'feed (random sample)' : 'curated (all calls)',
     calls: calls.filter((c) => c.channel === ch).length,
+    inScope: calls.filter((c) => c.channel === ch && inScope(c)).length,
     repeats: repeats.get(ch) ?? 0,
     graded: ok.length,
     noPrice: rows.filter((g) => g.status === 'no_price').length,
