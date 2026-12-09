@@ -112,6 +112,9 @@ export class PumpfunCohort {
   private timer: NodeJS.Timeout | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
   private busy = false;
+  private ammBusy = false;
+  private ammTimer: NodeJS.Timeout | null = null;
+  private lagSince: number | null = null;
   private stopped = false;
   private sol: { usd: number; at: number } | null = null;
   private readonly creators = new Map<string, number>();
@@ -136,6 +139,7 @@ export class PumpfunCohort {
     this.restore();
     this.connect();
     this.timer = setInterval(() => void this.tick(), TICK_MS);
+    this.ammTimer = setInterval(() => void this.tickAmm(), TICK_MS);
     this.saveTimer = setInterval(() => this.persist(), 5 * MIN);
     void this.drain(this.txQueue, (m) => this.checkTx(m), true);
     void this.drain(this.metaQueue, (m) => this.loadMeta(m));
@@ -145,6 +149,7 @@ export class PumpfunCohort {
   stop(): void {
     this.stopped = true;
     if (this.timer) clearInterval(this.timer);
+    if (this.ammTimer) clearInterval(this.ammTimer);
     if (this.saveTimer) clearInterval(this.saveTimer);
     this.ws?.close();
     this.persist();
@@ -251,21 +256,50 @@ export class PumpfunCohort {
 
   // ── Snapshot loop ─────────────────────────────────────────
 
+  /**
+   * Bonding-curve snapshots (Solana RPC only). Graduated coins and the SOL price come from DexScreener in
+   * their own loop (tickAmm), so a slow or failing DexScreener can no longer hold up curve snapshots
+   * (it did on Day 1, 20:16-21:09 UTC).
+   */
   private async tick(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     try {
       const now = Date.now();
-      await this.refreshSol(now);
-      const due = [...this.coins.values()].filter((c) => c.nextSnapAt <= now);
-      const onCurve = due.filter((c) => c.status !== 'amm');
-      const amm = due.filter((c) => c.status === 'amm');
-      for (let i = 0; i < onCurve.length && i < 1_000; i += 100) await this.snapCurves(onCurve.slice(i, i + 100), now);
-      for (let i = 0; i < amm.length && i < 300; i += 30) await this.snapAmm(amm.slice(i, i + 30), now);
+      const due = [...this.coins.values()].filter((c) => c.nextSnapAt <= now && c.status !== 'amm');
+      this.trackLag(due, now);
+      for (let i = 0; i < due.length && i < 1_000; i += 100) await this.snapCurves(due.slice(i, i + 100), now);
     } catch (err) {
       this.fail(err);
     } finally {
       this.busy = false;
+    }
+  }
+
+  private async tickAmm(): Promise<void> {
+    if (this.ammBusy) return;
+    this.ammBusy = true;
+    try {
+      const now = Date.now();
+      await this.refreshSol(now);
+      const amm = [...this.coins.values()].filter((c) => c.nextSnapAt <= now && c.status === 'amm');
+      for (let i = 0; i < amm.length && i < 300; i += 30) await this.snapAmm(amm.slice(i, i + 30), now);
+    } catch (err) {
+      this.fail(err);
+    } finally {
+      this.ammBusy = false;
+    }
+  }
+
+  /** Log a snapshot-lag gap while curve snapshots run more than 3 minutes behind schedule. */
+  private trackLag(due: Coin[], now: number): void {
+    const worst = due.reduce((m, c) => Math.max(m, now - c.nextSnapAt), 0);
+    if (worst > 3 * MIN) {
+      if (!this.lagSince) log.warn(`curve snapshots ${Math.round(worst / 1000)}s behind schedule`);
+      this.lagSince ??= now - worst;
+    } else if (this.lagSince && worst < MIN) {
+      this.store.gap({ kind: 'snapshot-lag', source: 'pumpfun', from: new Date(this.lagSince).toISOString(), to: new Date(now).toISOString(), seconds: Math.round((now - this.lagSince) / 1000) });
+      this.lagSince = null;
     }
   }
 

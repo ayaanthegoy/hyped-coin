@@ -22,7 +22,8 @@ const HEARTBEAT_MS = 30_000;
 const GAP_AFTER_MS = 2 * 60_000;
 
 export interface GapRow {
-  kind: 'recorder-down' | 'feed-down';
+  /** snapshot-lag: snapshots ran more than 3 minutes late (e.g. a slow upstream API). */
+  kind: 'recorder-down' | 'feed-down' | 'snapshot-lag';
   source: string;
   from: string;
   to: string;
