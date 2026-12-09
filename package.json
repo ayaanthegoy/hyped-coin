@@ -22,7 +22,8 @@
     "telegram:login": "tsx scripts/telegram-login.ts",
     "telegram:spike": "tsx scripts/telegram-spike.ts",
     "telegram:discover": "tsx scripts/telegram-discover.ts",
-    "telegram:backtest": "tsx scripts/telegram-backtest.ts"
+    "telegram:backtest": "tsx scripts/telegram-backtest.ts",
+    "telegram:peers": "tsx scripts/telegram-peers.ts"
   },
   "dependencies": {
     "@noble/curves": "^1.9.7",

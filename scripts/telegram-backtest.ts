@@ -9,6 +9,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Api } from 'telegram';
+import bigInt from 'big-integer';
 import { connectReader, polite, postParts } from '../server/telegram/client.js';
 import { addressesInPost } from '../server/telegram/extract.js';
 import { gradeCall, type CallGrade } from '../server/telegram/grade.js';
@@ -35,6 +36,8 @@ fs.mkdirSync(HIST, { recursive: true });
 
 // ── 1. History (90 days per channel; skipped when already pulled) ──
 if (!reportOnly) {
+  const peersFile = `${DIR}/peers.json`;
+  const peers: Record<string, { id: string; accessHash: string }> = fs.existsSync(peersFile) ? JSON.parse(fs.readFileSync(peersFile, 'utf8')) : {};
   const client = await connectReader();
   for (const ch of channels) {
     const file = `${HIST}/${ch}.ndjson`;
@@ -43,7 +46,11 @@ if (!reportOnly) {
     const out: string[] = [];
     let n = 0;
     try {
-      const entity = await polite(() => client.getEntity(ch), (s) => log(`FloodWait ${s}s`));
+      // Use ids saved by telegram:peers (contacts.Search); fall back to a username lookup only if missing.
+      const peer = peers[ch.toLowerCase()];
+      const entity = peer
+        ? new Api.InputPeerChannel({ channelId: bigInt(peer.id), accessHash: bigInt(peer.accessHash) })
+        : await polite(() => client.getEntity(ch), (s) => log(`FloodWait ${s}s`));
       for await (const m of client.iterMessages(entity, { waitTime: 1 })) {
         if (!(m instanceof Api.Message)) continue;
         if (m.date < since) break;
@@ -58,6 +65,7 @@ if (!reportOnly) {
       log(`@${ch}: ${n} posts in ${DAYS} days`);
     } catch (err) {
       log(`@${ch}: history failed (${(err as Error).message}); will retry next run`);
+      if (/wait of \d+ seconds/.test((err as Error).message)) { log('long FloodWait: stopping history pull for this run'); break; }
     }
   }
   await client.disconnect();
