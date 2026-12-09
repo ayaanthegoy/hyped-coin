@@ -5,7 +5,8 @@
  *   discovery   PumpPortal's free websocket (token creations + migrations)
  *   price       the coin's bonding-curve account, read from Solana RPC
  *               (after graduation: DexScreener)
- *   activity    recent transactions on the curve (Solana RPC)
+ *   activity    recent transactions on the curve (Solana RPC), first hour only, newest coins first
+ *               (Amendment 4: the free endpoint cannot serve every coin to 6 h)
  *   socials     the coin's metadata JSON
  *   safety      RugCheck through the existing provider, scored exactly like
  *               the dashboard's Pump.fun Radar (scorePumpfun)
@@ -54,6 +55,8 @@ const ACTIVE_SOL = 0.5;
 const ACTIVE_MCAP_SOL = 40;
 const SAFETY_MIN_SOL = 2;
 const SAFETY_MIN_MCAP_SOL = 60;
+/** Activity (transactions per minute) is measured while a coin is this young (Amendment 4; was 6 h). */
+const TX_WINDOW_MS = HOUR;
 export const PF_SAFETY_VERSION = 'pf-safety-1';
 
 interface Sample {
@@ -84,7 +87,8 @@ interface Coin {
   progress: number;
   nextSnapAt: number;
   checkpoints: number;
-  tx: { t: number; perMin: number } | null;
+  /** capped: the lookup returned its 1,000-transaction maximum, so perMin is a lower bound (200+). */
+  tx: { t: number; perMin: number; capped?: boolean } | null;
   txCheckedRs: number | null;
   nextTxAt: number;
   meta: CoinMetadata | null;
@@ -133,7 +137,7 @@ export class PumpfunCohort {
     this.connect();
     this.timer = setInterval(() => void this.tick(), TICK_MS);
     this.saveTimer = setInterval(() => this.persist(), 5 * MIN);
-    void this.drain(this.txQueue, (m) => this.checkTx(m));
+    void this.drain(this.txQueue, (m) => this.checkTx(m), true);
     void this.drain(this.metaQueue, (m) => this.loadMeta(m));
     void this.drain(this.safetyQueue, (m) => this.checkSafety(m));
   }
@@ -402,6 +406,7 @@ export class PumpfunCohort {
         bp: round(c.progress, 1),
         liq: c.liquidityUsd,
         tx: features.txPerMin,
+        ...(features.txPerMin !== null && c.tx?.capped ? { txc: 1 } : {}),
         soc: features.socials,
         hype: hype.score,
         hc: hype.components,
@@ -418,7 +423,7 @@ export class PumpfunCohort {
     // Queue enrichment for coins that show real activity.
     if (rs >= ACTIVE_SOL || mc >= ACTIVE_MCAP_SOL) {
       if (!c.metaTried && c.uri && !this.metaQueue.includes(c.mint)) this.metaQueue.push(c.mint);
-      if (now >= c.nextTxAt && (c.txCheckedRs !== rs || c.mayhem) && age < 6 * HOUR && !this.txQueue.includes(c.mint)) this.txQueue.push(c.mint);
+      if (now >= c.nextTxAt && (c.txCheckedRs !== rs || c.mayhem) && age < TX_WINDOW_MS && !this.txQueue.includes(c.mint)) this.txQueue.push(c.mint);
     }
     const safetyDue = (c.safetyChecks === 0 && age >= 5 * MIN) || (c.safetyChecks === 1 && age >= 30 * MIN);
     if (this.security && (rs >= SAFETY_MIN_SOL || mc >= SAFETY_MIN_MCAP_SOL) && safetyDue && !this.safetyQueue.includes(c.mint)) this.safetyQueue.push(c.mint);
@@ -432,9 +437,10 @@ export class PumpfunCohort {
 
   // ── Enrichment queues ─────────────────────────────────────
 
-  private async drain(queue: string[], fn: (mint: string) => Promise<void>): Promise<void> {
+  /** newestFirst: take the youngest coin waiting (activity matters most in a coin's first minutes). */
+  private async drain(queue: string[], fn: (mint: string) => Promise<void>, newestFirst = false): Promise<void> {
     while (!this.stopped) {
-      const mint = queue.shift();
+      const mint = newestFirst ? this.takeNewest(queue) : queue.shift();
       if (!mint) {
         await new Promise((r) => setTimeout(r, 1_000));
         continue;
@@ -448,14 +454,23 @@ export class PumpfunCohort {
     }
   }
 
+  private takeNewest(queue: string[]): string | undefined {
+    if (queue.length < 2) return queue.shift();
+    let best = 0;
+    for (let i = 1; i < queue.length; i++) {
+      if ((this.coins.get(queue[i])?.createdAt ?? 0) > (this.coins.get(queue[best])?.createdAt ?? 0)) best = i;
+    }
+    return queue.splice(best, 1)[0];
+  }
+
   private async checkTx(mint: string): Promise<void> {
     const c = this.coins.get(mint);
-    if (!c) return;
-    const n = await this.rpc.recentTxCount(c.curve, 300);
+    if (!c || Date.now() - c.createdAt >= TX_WINDOW_MS) return;
+    const { count, capped } = await this.rpc.recentTxCount(c.curve, 300);
     const now = Date.now();
-    c.tx = { t: now, perMin: Math.round((n / 5) * 10) / 10 };
+    c.tx = { t: now, perMin: Math.round((count / 5) * 10) / 10, ...(capped ? { capped: true } : {}) };
     c.txCheckedRs = c.last?.rs ?? null;
-    c.nextTxAt = now + (now - c.createdAt < HOUR ? 2 * MIN : 10 * MIN);
+    c.nextTxAt = now + 2 * MIN;
   }
 
   private async loadMeta(mint: string): Promise<void> {

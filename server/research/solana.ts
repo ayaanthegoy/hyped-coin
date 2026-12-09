@@ -93,6 +93,10 @@ export class SolanaRpc {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       signal: AbortSignal.timeout(20_000),
+    }).catch((err: Error) => {
+      // A timeout usually means the endpoint is overloaded: ease off briefly as for a 429.
+      limiter.pauseUntil(Date.now() + 5_000);
+      throw err;
     });
     if (res.status === 429) {
       limiter.pauseUntil(Date.now() + 10_000);
@@ -114,11 +118,15 @@ export class SolanaRpc {
     return r.value.map((v) => (v ? decodeCurve(v.data[0]) : null));
   }
 
-  /** Transactions on an account within the last `windowSec` (capped at 1000 per call). */
-  async recentTxCount(account: string, windowSec: number): Promise<number> {
+  /**
+   * Transactions on an account within the last `windowSec`. One call returns at most 1,000; when all
+   * 1,000 fall inside the window the true count is higher, so the result is flagged as capped.
+   */
+  async recentTxCount(account: string, windowSec: number): Promise<{ count: number; capped: boolean }> {
     const sigs = await this.call<{ blockTime: number | null }[]>('getSignaturesForAddress', [account, { limit: 1000 }], this.sigLimiter);
     const cutoff = Date.now() / 1000 - windowSec;
-    return sigs.filter((s) => (s.blockTime ?? 0) >= cutoff).length;
+    const count = sigs.filter((s) => (s.blockTime ?? 0) >= cutoff).length;
+    return { count, capped: sigs.length >= 1000 && count >= 1000 };
   }
 }
 
