@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { Api } from 'telegram';
 import bigInt from 'big-integer';
 import { connectReader, polite, postParts } from '../server/telegram/client.js';
-import { addressesInPost } from '../server/telegram/extract.js';
+import { addressesInPost, isPubkey } from '../server/telegram/extract.js';
 import { gradeCall, type CallGrade } from '../server/telegram/grade.js';
 import { candlesFor, classify, tokenOf } from '../server/telegram/prices.js';
 import { wilson } from '../server/research/outcomes.js';
@@ -78,6 +78,7 @@ for (const ch of channels) {
   const seen = new Set<string>();
   for (const p of readNd<Post>(`${HIST}/${ch}.ndjson`)) {
     for (const a of p.addrs) {
+      if (!isPubkey(a.address)) continue; // address-shaped text that is not a valid public key
       if (seen.has(a.address)) {
         repeats.set(ch, (repeats.get(ch) ?? 0) + 1);
         continue;

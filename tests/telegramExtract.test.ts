@@ -32,3 +32,12 @@ test('ignores SOL, USDC, programs, words and transaction signatures', () => {
 test('url-encoded addresses are decoded', () => {
   assert.deepEqual(addressesInUrl(`https://x.example/?q=${encodeURIComponent(`ca:${MINT}`)}`), [MINT]);
 });
+
+test('isPubkey accepts real keys and rejects address-shaped text', async () => {
+  const { isPubkey } = await import('../server/telegram/extract.js');
+  assert.equal(isPubkey('9aqmJjCnnMQv42TXLk921ceUkN35nea2QP969n1caqjj'), true);
+  assert.equal(isPubkey('So11111111111111111111111111111111111111112'), true);
+  assert.equal(isPubkey('11111111111111111111111111111111'), true);
+  assert.equal(isPubkey('zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'), false);
+  assert.equal(isPubkey('9aqmJjCnnMQv42TXLk921ceUkN35nea2QP969n1caq'), false);
+});

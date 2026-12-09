@@ -8,6 +8,20 @@
  */
 import { looksLikeSolanaAddress } from '../ingestion/patterns.js';
 
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+/** True when the string base58-decodes to exactly 32 bytes (a real Solana public key, not just address-shaped text). */
+export function isPubkey(s: string): boolean {
+  let n = 0n;
+  for (const ch of s) {
+    const v = B58.indexOf(ch);
+    if (v < 0) return false;
+    n = n * 58n + BigInt(v);
+  }
+  const lead = s.length - s.replace(/^1+/, '').length;
+  const bytes = n === 0n ? 0 : Math.ceil(n.toString(16).length / 2);
+  return lead + bytes === 32;
+}
+
 export type AddressSource = 'text' | 'link' | 'button';
 export interface FoundAddress {
   address: string;
@@ -43,7 +57,7 @@ function candidates(s: string): string[] {
     const after = s[m.index! + m[0].length] ?? '';
     // A run glued to more base58 characters is part of a longer string (a hash, a tx signature).
     if (/[1-9A-HJ-NP-Za-km-z]/.test(before) || /[1-9A-HJ-NP-Za-km-z]/.test(after)) continue;
-    if (looksLikeSolanaAddress(m[0]) && !IGNORED_ADDRESSES.has(m[0])) out.push(m[0]);
+    if (looksLikeSolanaAddress(m[0]) && isPubkey(m[0]) && !IGNORED_ADDRESSES.has(m[0])) out.push(m[0]);
   }
   return out;
 }
@@ -56,7 +70,7 @@ export function addressesInUrl(url: string): string[] {
   } catch {
     /* keep raw */
   }
-  return [...new Set(decoded.split(/[^1-9A-HJ-NP-Za-km-z]+/).filter((p) => p.length >= 32 && p.length <= 44 && looksLikeSolanaAddress(p) && !IGNORED_ADDRESSES.has(p)))];
+  return [...new Set(decoded.split(/[^1-9A-HJ-NP-Za-km-z]+/).filter((p) => p.length >= 32 && p.length <= 44 && looksLikeSolanaAddress(p) && isPubkey(p) && !IGNORED_ADDRESSES.has(p)))];
 }
 
 /** Every distinct address in a post, first place it was seen wins (text > link > button). */
