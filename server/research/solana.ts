@@ -79,6 +79,12 @@ export function launchMcapSol(c: CurveState, launchSol: number): number | null {
 /** True when the curve did not start at pump.fun's standard price (more than 1% off). */
 export const isCustomCurve = (c: CurveState) => Math.abs(initialVirtualSol(c) / STANDARD_VSOL0 - 1) > 0.01;
 
+/**
+ * A healthy reply takes about a second. When the public endpoint degrades, calls hang until the timeout, and the
+ * activity queue is processed one call at a time, so a short timeout keeps a bad spell from stalling every lookup.
+ */
+const SIG_TIMEOUT_MS = 6_000;
+
 export class SolanaRpc {
   /** The public endpoint allows roughly 40 calls / 10 s per method; stay well under it. */
   private readonly accountsLimiter = new RateLimiter(350);
@@ -86,13 +92,13 @@ export class SolanaRpc {
 
   constructor(private readonly url: string) {}
 
-  private async call<T>(method: string, params: unknown[], limiter: RateLimiter): Promise<T> {
+  private async call<T>(method: string, params: unknown[], limiter: RateLimiter, timeoutMs = 20_000): Promise<T> {
     await limiter.acquire();
     const res = await fetch(this.url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.status === 429) {
       limiter.pauseUntil(Date.now() + 10_000);
@@ -119,7 +125,7 @@ export class SolanaRpc {
    * 1,000 fall inside the window the true count is higher, so the result is flagged as capped.
    */
   async recentTxCount(account: string, windowSec: number): Promise<{ count: number; capped: boolean }> {
-    const sigs = await this.call<{ blockTime: number | null }[]>('getSignaturesForAddress', [account, { limit: 1000 }], this.sigLimiter);
+    const sigs = await this.call<{ blockTime: number | null }[]>('getSignaturesForAddress', [account, { limit: 1000 }], this.sigLimiter, SIG_TIMEOUT_MS);
     const cutoff = Date.now() / 1000 - windowSec;
     const count = sigs.filter((s) => (s.blockTime ?? 0) >= cutoff).length;
     return { count, capped: sigs.length >= 1000 && count >= 1000 };
