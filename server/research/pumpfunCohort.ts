@@ -104,6 +104,21 @@ export interface PumpfunCohortOptions {
   maxTracked: number;
 }
 
+/**
+ * Hard limit on one queued job. A request's own timeout normally ends a slow call, but on Day 3 of Study I one
+ * activity lookup never settled at all, and because each queue runs one job at a time the whole activity queue
+ * waited behind it for nine hours. This limit guarantees a queue always moves on.
+ */
+const JOB_DEADLINE_MS = 60_000;
+
+export function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`job exceeded ${ms / 1000}s deadline`)), ms);
+  });
+  return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+}
+
 export class PumpfunCohort {
   private readonly coins = new Map<string, Coin>();
   private ws: WebSocket | null = null;
@@ -480,7 +495,7 @@ export class PumpfunCohort {
       }
       if (queue.length > 500) queue.splice(0, queue.length - 500); // keep the newest work if we fall behind
       try {
-        await fn(mint);
+        await withDeadline(fn(mint), JOB_DEADLINE_MS);
       } catch (err) {
         this.fail(err);
       }
