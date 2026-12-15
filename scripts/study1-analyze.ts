@@ -29,6 +29,7 @@ const INPUTS = ['inflow', 'activity', 'velocity', 'bonding', 'socials'] as const
  */
 const INCIDENTS: { from: string; to: string; what: string }[] = [
   { from: '2026-12-09T20:16:00Z', to: '2026-12-09T21:09:00Z', what: 'Day 1 snapshot slowdown (DexScreener outage blocked the loop)' },
+  { from: '2026-12-15T12:55:00Z', to: process.env.RESTART_AT ?? '2026-12-16T00:00:00Z', what: 'Recorder stopped: server storage full (Amendment 6)' },
 ];
 /** Periods where the activity input was unavailable (Day 3 stall). Used only to qualify activity-based results. */
 const ACTIVITY_OUTAGES = [
@@ -43,7 +44,8 @@ const arg = (k: string) => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 const [dFrom, dTo] = (arg('--days') ?? '1-4').split('-').map(Number);
-if (!(dFrom >= 1 && dTo <= 7 && dFrom <= dTo)) throw new Error('--days must be within 1-7, e.g. 1-4 or 5-7');
+// Day 8 is the replacement held-out day recorded after the storage outage (Amendment 6).
+if (!(dFrom >= 1 && dTo <= 8 && dFrom <= dTo)) throw new Error('--days must be within 1-8, e.g. 1-4 or 5-8');
 const label = `days${dFrom}-${dTo}`;
 
 // ---------- types ----------

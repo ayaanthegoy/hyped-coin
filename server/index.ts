@@ -4,6 +4,8 @@
  *   npm run backend     scan loop + API server
  *   npm run scan:once   run a single scan cycle, print the top tokens, exit
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { config } from './config.js';
 import { JsonDb } from './db/jsonDb.js';
 import { DexScreenerProvider, MockMetadataProvider, type MetadataProvider } from './enrichment/metadata.js';
@@ -94,6 +96,23 @@ function bootstrap() {
 
   // The dashboard's interval choice (e.g. Paused) wins over .env after a restart.
   if (apify && db.apifyIntervalSec !== undefined) apify.setIntervalMs(db.apifyIntervalSec * 1000);
+
+  // Free server storage: delete research files already copied off the server. RESEARCH_PRUNE lists
+  // name:bytes pairs; a file is deleted only if its size matches exactly (i.e. it is the copy that was pulled).
+  for (const item of (process.env.RESEARCH_PRUNE ?? '').split(',').filter(Boolean)) {
+    const [name, bytes] = item.split(':');
+    if (!/^[\w.-]+$/.test(name)) continue;
+    const file = path.join(config.research.dir, name);
+    try {
+      const size = fs.statSync(file).size;
+      if (size === Number(bytes)) {
+        fs.unlinkSync(file);
+        log.info(`research: pruned ${name} (${size} bytes, copied off the server)`);
+      } else log.warn(`research: kept ${name}: size ${size} does not match ${bytes}`);
+    } catch {
+      log.info(`research: ${name} not present`);
+    }
+  }
 
   // Research recorder (backtest evidence). X is only recorded from real scans, never the simulator.
   const recordX = config.research.enabled && Boolean(apify) && config.research.xIntervalSec > 0;
