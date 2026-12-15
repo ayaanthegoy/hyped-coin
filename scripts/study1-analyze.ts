@@ -31,7 +31,11 @@ const INCIDENTS: { from: string; to: string; what: string }[] = [
   { from: '2026-12-09T20:16:00Z', to: '2026-12-09T21:09:00Z', what: 'Day 1 snapshot slowdown (DexScreener outage blocked the loop)' },
 ];
 /** Periods where the activity input was unavailable (Day 3 stall). Used only to qualify activity-based results. */
-const ACTIVITY_OUTAGES = [{ from: '2026-12-11T14:00:00Z', to: '2026-12-12T00:40:00Z' }];
+const ACTIVITY_OUTAGES = [
+  { from: '2026-12-11T14:00:00Z', to: '2026-12-12T00:40:00Z' }, // Day 3 queue stall (tuning period)
+  { from: '2026-12-15T02:00:00Z', to: '2026-12-15T04:00:00Z' }, // Day 7 public-endpoint rate limiting (about half missing)
+];
+const activityHit = (created: number) => ACTIVITY_OUTAGES.some((o) => created < Date.parse(o.to) && created + HOUR > Date.parse(o.from));
 
 // ---------- args ----------
 const arg = (k: string) => {
@@ -183,6 +187,7 @@ interface Outcome {
   mayhem: boolean;
   custom: boolean | null;
   m0: number;
+  activityIntact: boolean;
 }
 
 /**
@@ -217,6 +222,7 @@ function outcome(c: Coin, entryT: number, m0: number): Outcome | null {
     mayhem: c.mayhem,
     custom: c.custom,
     m0,
+    activityIntact: !activityHit(c.created),
   };
 }
 
@@ -285,6 +291,7 @@ function bySplit(outs: Outcome[], base: Record<string, Summary> | null): Record<
     standardStart: outs.filter((o) => o.custom === false),
     customStart: outs.filter((o) => o.custom === true),
     entryAtLeast1Sol: outs.filter((o) => o.m0 >= MIN_ENTRY_SOL),
+    activityIntact: outs.filter((o) => o.activityIntact),
   };
   return Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, summarise(v, base?.[k])]));
 }
@@ -425,7 +432,7 @@ async function main() {
     };
   }
 
-  const activityAffected = complete.filter((c) => ACTIVITY_OUTAGES.some((o) => c.created < Date.parse(o.to) && c.created + HOUR > Date.parse(o.from))).length;
+  const activityAffected = complete.filter((c) => activityHit(c.created)).length;
 
   const result = {
     label,
@@ -472,7 +479,7 @@ function toMarkdown(r: any): string {
     return `| ${name} | ${s.n} | ${cell(2)} | ${cell(5)} | ${cell(10)} | ${fx(s.median.max)} | ${pct(s.trade.mean)} / ${pct(s.trade.median)} / ${pct(s.trade.winRate)} |`;
   };
   const head = ['| Group | n | 2x | 5x | 10x | Median max | Trade mean / median / win |', '|---|---|---|---|---|---|---|'];
-  for (const split of ['all', 'standard', 'mayhem', 'standardStart', 'customStart', 'entryAtLeast1Sol']) {
+  for (const split of ['all', 'standard', 'mayhem', 'standardStart', 'customStart', 'entryAtLeast1Sol', 'activityIntact']) {
     L.push('', `## ${split}`, '', ...head);
     L.push(row('Base rate (age 5 min)', r.base[split]));
     for (const T of THRESHOLDS) L.push(row(`Hype >= ${T}`, r.hype[T][split]));
