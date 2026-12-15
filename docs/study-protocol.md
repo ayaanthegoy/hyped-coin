@@ -81,6 +81,21 @@ If `pf-hype-0` (or its tuned v1) shows no significant lift on the held-out days,
 - Reason: on Day 1 the measure was missing from 19% of rows for active coins aged 4-60 min (the free Solana endpoint could not serve every lookup). Missing values for inactive coins are by design (they are not looked up). A per-coin trade feed (PumpPortal) needs a paid key; DexScreener failed for new coins.
 - Effect: activity after 1 h is no longer recorded; hype scores past 1 h use no activity component. Analysis of activity uses the first hour only.
 
+## Amendment 5 (2026-12-15 01:00 UTC, before the held-out days 5-7 are analysed)
+
+Analysis rules fixed while building the analysis script (`scripts/study1-analyze.ts`). The script was run only on the tuning days 1-4; the held-out days have not been analysed. No scoring formula or threshold changed, and no tuned score was deployed, so the held-out test is of `pf-hype-0`.
+
+- **Completeness and gaps.** `gaps.ndjson` logs only interruptions of the creation feed. These affect discovery (coins created during the few seconds are missed), not the tracking of coins already followed, so they do not exclude coins; read literally, the original rule would exclude every coin. A coin is complete when it reached its 24 h checkpoint (this excludes coins lost at restarts before the 10 Dec shutdown fix) and its 24 h window does not overlap a documented tracking incident (Day 1 snapshot slowdown, 9 Dec 20:16-21:09 UTC). Coverage is reported per day.
+- **Follow-up of Day 7.** Coins created on Day 7 are followed for 24 h, so the held-out analysis runs after 17 Dec 00:00 UTC.
+- **Entry.** The first snapshot within one snapshot interval after signal + 60 s; otherwise the carried-forward value at signal + 60 s (rows are written on change, so this is the value standing at that moment).
+- **Horizon.** Tracking ends at coin age 24 h; an outcome horizon past that point carries the last value forward.
+- **Single inputs.** The score's own normalised components (`inflow`, `activity`, `velocity`, `bonding`, `socials`) are each tested at the score's signal count. "Beats an input" means the score's 95% Wilson interval for the 2x rate lies wholly above the input's.
+- **Rug (a).** A liquidity fall of more than 90% from peak counts only if it lasts to the end of the 24 h window. On the tuning days 20 of 186 first falls recovered later, which a removed pool cannot do (data glitches).
+- **Rug (b)** (red contract finding) cannot be reported separately: the recorded rows hold the score and grade, not the individual findings. **Rug (c)** can only occur after at least a 10x rise, because a bonding-curve value cannot fall below its starting value; this is stated with the results.
+- **Sensitivity split (secondary).** About 9% of coins are worth under 1 SOL (about $57) at age 5 min (unusual custom curves). Their multiples are extreme and not realistically tradable, and they dominate mean returns. Results are also shown for entries of at least 1 SOL. The primary results include all coins; medians are the headline for returns.
+- **Standard vs custom start.** Almost every coin now starts on a custom curve (on the tuning days 14 standard against 11,433 custom among coins with a launch row), so this robustness split is reported but expected to be "n too small" for standard starts.
+- **Activity outage.** Activity was unavailable 11 Dec 14:00 to 12 Dec 00:40 UTC (tuning period only). It does not affect the held-out days.
+
 ## Study II protocol: 90-day Telegram retrospective (fixed 2026-12-09, before any call was graded)
 - **Channels:** public broadcast channels found by search, operator seeds and one level of snowball (channels linked or forwarded by a qualifying channel). **Inclusion rule:** no Telegram scam or fake label; a post in the last 7 days; at least 10 posts with a Solana address in the last 30 days; and at least 15% of posts containing an address. The operator approves the final list (`data/telegram/channels.txt`) before any outcome is computed. Exclusions are kept with their reason.
 - **Window:** the 90 days before the history pull.
