@@ -100,7 +100,7 @@ Analysis rules fixed while building the analysis script (`scripts/study1-analyze
 
 - **What happened.** The recorder's storage volume (about 0.5 GB on the hosting trial) filled and the process stopped at 12:55 UTC on 15 Dec (Day 7). It was found at 22:00 UTC. Data written before the stop had already been copied locally.
 - **Effect.** Day 5 is complete (12,294 tokens followed for 24 h). Day 6 is partial (5,403 of 12,893). Day 7 has no token with a complete 24 h follow-up.
-- **Replacement day.** To restore the held-out sample, one further day is recorded under unchanged rules: **Day 8 = 16 Dec 00:00 to 17 Dec 00:00 UTC**, followed for 24 h. The held-out set becomes Days 5-8; tokens whose 24 h window overlaps the outage are excluded by the existing incident rule (`INCIDENTS` in the analysis script, outage from 15 Dec 12:55 UTC to the restart). The held-out set is still analysed once, after Day 8's follow-up ends (18 Dec 00:00 UTC).
+- **Replacement day.** To restore the held-out sample, one further day is recorded under unchanged rules: **Day 8 = 16 Dec 00:00 to 17 Dec 00:00 UTC**, followed for 24 h. The held-out set becomes Days 5-8; tokens whose 24 h window overlaps the outage are excluded by the existing incident rule (`INCIDENTS` in the analysis script, outage 15 Dec 12:55 to 22:16 UTC; recording resumed 22:15 UTC). The held-out set is still analysed once, after Day 8's follow-up ends (18 Dec 00:00 UTC).
 - **Storage.** Tuning-day files already copied locally (sizes verified against the server) are deleted from the server to free space. Server storage is now monitored.
 - **Effect on definitions:** none. The expected held-out sample is about 30,000 complete tokens instead of about 37,000.
 
