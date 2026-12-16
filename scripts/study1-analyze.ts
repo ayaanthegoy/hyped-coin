@@ -30,6 +30,7 @@ const INPUTS = ['inflow', 'activity', 'velocity', 'bonding', 'socials'] as const
 const INCIDENTS: { from: string; to: string; what: string }[] = [
   { from: '2026-12-09T20:16:00Z', to: '2026-12-09T21:09:00Z', what: 'Day 1 snapshot slowdown (DexScreener outage blocked the loop)' },
   { from: '2026-12-15T16:03:00Z', to: '2026-12-15T22:16:00Z', what: 'Recorder stopped: server storage full (Amendment 6)' },
+  { from: '2026-12-16T06:36:00Z', to: '2026-12-16T06:58:00Z', what: 'Day 8 snapshot slowdown (logged snapshot-lag, 21 min)' },
 ];
 /** Periods where the activity input was unavailable (Day 3 stall). Used only to qualify activity-based results. */
 const ACTIVITY_OUTAGES = [
