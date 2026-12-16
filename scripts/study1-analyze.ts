@@ -29,7 +29,7 @@ const INPUTS = ['inflow', 'activity', 'velocity', 'bonding', 'socials'] as const
  */
 const INCIDENTS: { from: string; to: string; what: string }[] = [
   { from: '2026-12-09T20:16:00Z', to: '2026-12-09T21:09:00Z', what: 'Day 1 snapshot slowdown (DexScreener outage blocked the loop)' },
-  { from: '2026-12-15T12:55:00Z', to: '2026-12-15T22:16:00Z', what: 'Recorder stopped: server storage full (Amendment 6)' },
+  { from: '2026-12-15T16:03:00Z', to: '2026-12-15T22:16:00Z', what: 'Recorder stopped: server storage full (Amendment 6)' },
 ];
 /** Periods where the activity input was unavailable (Day 3 stall). Used only to qualify activity-based results. */
 const ACTIVITY_OUTAGES = [
@@ -79,9 +79,16 @@ interface Coin {
 // ---------- load ----------
 const start = Date.parse(JSON.parse(readFileSync(join(DIR, 'study-start.json'), 'utf8')).start);
 
+let badLines = 0;
 async function readNdjson(file: string, fn: (r: any) => void) {
   const rl = createInterface({ input: createReadStream(file), crlfDelay: Infinity });
-  for await (const line of rl) if (line) fn(JSON.parse(line));
+  // A write cut off by the 15 Dec storage outage leaves a truncated line: skip and count it.
+  for await (const line of rl) {
+    if (!line) continue;
+    let row;
+    try { row = JSON.parse(line); } catch { badLines++; continue; }
+    fn(row);
+  }
 }
 
 async function loadPumpfun(): Promise<Map<string, Coin>> {
@@ -460,6 +467,7 @@ async function main() {
   writeFileSync(join(OUT, `study1-${label}.json`), JSON.stringify(result, null, 2));
   writeFileSync(join(OUT, `study1-${label}.md`), toMarkdown(result));
   console.log(toMarkdown(result));
+  if (badLines) console.log(`Skipped ${badLines} truncated line(s) (storage outage).`);
 }
 
 const pct = (x: number) => (Number.isFinite(x) ? `${(100 * x).toFixed(1)}%` : 'n/a');
