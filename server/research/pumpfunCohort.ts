@@ -24,6 +24,7 @@ import type { SecurityProvider } from '../security/providers/SecurityProvider.js
 import { scoreSafety } from '../security/safetyScorer.js';
 import { PF_HYPE_VERSION, pfHypeV0 } from './pfHypeV0.js';
 import { PF_HYPE1_VERSION, pfHypeV1 } from './pfHypeV1.js';
+import { BotTracker, CoinWallets, PumpTradeFeed, type TradeEvent, type TradeFeedStats } from './pumpTrades.js';
 import {
   coinMetadata,
   curveMcapSol,
@@ -107,7 +108,13 @@ export interface PumpfunCohortOptions {
   /** 0–1 share of new coins to follow (hash-based, so the sample is unbiased). 1 = all. */
   sampleRate: number;
   maxTracked: number;
+  /** Solana websocket for pump.fun trade events (buyer wallets); null = off. */
+  tradesWsUrl?: string | null;
 }
+
+/** Trades are written to trades-*.ndjson only for a coin's first hour, and only once its curve passes this %. */
+const TRADES_MIN_PROGRESS = 10;
+const TRADES_BUFFER_MAX = 3_000;
 
 /**
  * Hard limit on one queued job. A request's own timeout normally ends a slow call, but on Day 3 of Study I one
@@ -142,6 +149,16 @@ export class PumpfunCohort {
   private readonly metaQueue: string[] = [];
   private readonly safetyQueue: string[] = [];
   readonly stats = { created: 0, followed: 0, skipped: 0, rows: 0, migrated: 0, errors: 0, lastError: null as string | null };
+  // Buyer wallets (not persisted: after a restart a coin's wallet summary covers only trades seen since, flagged `wi`).
+  private tradeFeed: PumpTradeFeed | null = null;
+  private tradeFeedSince = 0;
+  private readonly wallets = new Map<string, CoinWallets>();
+  private readonly tradeBuf = new Map<string, string[]>();
+  private readonly tradeFlushed = new Set<string>();
+  private readonly bots = new BotTracker();
+  private smart: ReadonlySet<string> = new Set();
+  private tradeRows = 0;
+  private botTimer: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly store: ResearchStore,
@@ -164,6 +181,64 @@ export class PumpfunCohort {
     void this.drain(this.txQueue, (m) => this.checkTx(m));
     void this.drain(this.metaQueue, (m) => this.loadMeta(m));
     void this.drain(this.safetyQueue, (m) => this.checkSafety(m));
+    if (this.opts.tradesWsUrl) {
+      this.smart = new Set(this.store.readState<string[]>('smart-wallets.json') ?? []);
+      this.tradeFeedSince = Date.now();
+      this.tradeFeed = new PumpTradeFeed(
+        this.opts.tradesWsUrl,
+        (ev, slot) => this.onTrade(ev, slot),
+        (from, to) => this.store.gap({ kind: 'feed-down', source: 'trades', from: new Date(from).toISOString(), to: new Date(to).toISOString(), seconds: Math.round((to - from) / 1000) }),
+      );
+      this.tradeFeed.start();
+      this.botTimer = setInterval(() => this.bots.sweep(Date.now()), 5 * MIN);
+    }
+  }
+
+  tradeStats(): (TradeFeedStats & { rows: number; wallets: number; smartList: number }) | null {
+    if (!this.tradeFeed) return null;
+    return { ...this.tradeFeed.stats, rows: this.tradeRows, wallets: this.bots.size(), smartList: this.smart.size };
+  }
+
+  private onTrade(ev: TradeEvent, slot: number): void {
+    const now = Date.now();
+    if (ev.isBuy) this.bots.buy(ev.user, ev.mint, now);
+    const c = this.coins.get(ev.mint);
+    if (!c) return;
+    let w = this.wallets.get(c.mint);
+    if (!w) this.wallets.set(c.mint, (w = new CoinWallets(c.creator)));
+    w.add(ev, slot);
+    if (now - c.createdAt > HOUR) return;
+    const row = JSON.stringify({ t: ev.ts * 1000, m: c.mint, w: ev.user, s: Math.round(ev.sol * 1e6) / 1e6, b: ev.isBuy ? 1 : 0, sl: slot });
+    if (this.tradeFlushed.has(c.mint)) {
+      this.store.appendRaw('trades', row);
+      this.tradeRows++;
+      return;
+    }
+    const buf = this.tradeBuf.get(c.mint) ?? [];
+    if (buf.length < TRADES_BUFFER_MAX) buf.push(row);
+    this.tradeBuf.set(c.mint, buf);
+  }
+
+  /** Once a coin's curve passes TRADES_MIN_PROGRESS in its first hour, write its buffered trades and keep writing. */
+  private maybeFlushTrades(c: Coin, now: number): void {
+    if (!this.tradeFeed || this.tradeFlushed.has(c.mint)) return;
+    if (now - c.createdAt > HOUR) {
+      this.tradeBuf.delete(c.mint);
+      return;
+    }
+    if (c.progress < TRADES_MIN_PROGRESS && c.status === 'curve') return;
+    this.tradeFlushed.add(c.mint);
+    for (const r of this.tradeBuf.get(c.mint) ?? []) {
+      this.store.appendRaw('trades', r);
+      this.tradeRows++;
+    }
+    this.tradeBuf.delete(c.mint);
+  }
+
+  private forgetTrades(mint: string): void {
+    this.wallets.delete(mint);
+    this.tradeBuf.delete(mint);
+    this.tradeFlushed.delete(mint);
   }
 
   stop(): void {
@@ -171,6 +246,8 @@ export class PumpfunCohort {
     if (this.timer) clearInterval(this.timer);
     if (this.ammTimer) clearInterval(this.ammTimer);
     if (this.saveTimer) clearInterval(this.saveTimer);
+    if (this.botTimer) clearInterval(this.botTimer);
+    this.tradeFeed?.stop();
     this.ws?.close();
     this.persist();
   }
@@ -491,6 +568,12 @@ export class PumpfunCohort {
         hv: PF_HYPE_VERSION,
         hype1: hype1.score,
         hv1: PF_HYPE1_VERSION,
+        ...(this.tradeFeed
+          ? {
+              w: this.wallets.get(c.mint)?.summary((x) => this.bots.isBot(x), this.smart) ?? null,
+              ...(c.createdAt < this.tradeFeedSince ? { wi: 1 } : {}),
+            }
+          : {}),
         sf,
         sg: c.safety?.grade ?? null,
         sv: c.safety ? PF_SAFETY_VERSION : null,
@@ -508,8 +591,10 @@ export class PumpfunCohort {
     const safetyDue = (c.safetyChecks === 0 && age >= 5 * MIN) || (c.safetyChecks === 1 && age >= 30 * MIN);
     if (this.security && (rs >= SAFETY_MIN_SOL || mc >= SAFETY_MIN_MCAP_SOL) && safetyDue && !this.safetyQueue.includes(c.mint)) this.safetyQueue.push(c.mint);
 
+    this.maybeFlushTrades(c, now);
     if (age >= TRACK_MS) {
       this.coins.delete(c.mint);
+      this.forgetTrades(c.mint);
       return;
     }
     c.nextSnapAt = now + (age < HOUR ? MIN : 5 * MIN);

@@ -122,6 +122,8 @@ function bootstrap() {
         rpcUrl: config.research.solanaRpcUrl,
         pumpfunSampleRate: config.research.pumpfunSampleRate,
         pumpfunMaxTracked: config.research.pumpfunMaxTracked,
+        tradesWsUrl: config.research.tradesWsUrl === 'off' ? null : config.research.tradesWsUrl,
+        servedKeepDays: config.research.servedKeepDays,
         recordX,
       })
     : null;

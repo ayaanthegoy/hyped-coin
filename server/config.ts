@@ -148,6 +148,10 @@ export const config = {
     /** Share of new pump.fun coins to follow (1 = all). */
     pumpfunSampleRate: Math.min(1, Math.max(0, num('RESEARCH_PUMPFUN_SAMPLE', 1))),
     pumpfunMaxTracked: num('RESEARCH_PUMPFUN_MAX_TRACKED', 20_000),
+    /** Solana websocket for pump.fun trade events (buyer wallets). "off" disables wallet recording. */
+    tradesWsUrl: str('RESEARCH_TRADES_WS', 'wss://api.mainnet-beta.solana.com'),
+    /** Delete recorded day files older than this many days, but only once they were downloaded in full. 0 = never. */
+    servedKeepDays: Math.max(0, num('RESEARCH_SERVED_KEEP_DAYS', 0)),
     /**
      * Seconds between X scans while recording (each scan costs Apify credit). Applies when the
      * dashboard setting is paused or slower. 0 = don't scan X for the study.

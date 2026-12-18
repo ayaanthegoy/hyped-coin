@@ -17,6 +17,10 @@ export interface RecorderOptions {
   rpcUrl: string;
   pumpfunSampleRate: number;
   pumpfunMaxTracked: number;
+  /** Solana websocket for pump.fun trade events (buyer wallets); null = off. */
+  tradesWsUrl: string | null;
+  /** See ResearchStore: delete downloaded day files older than this (0 = never). */
+  servedKeepDays: number;
   /** Only with real X data: never record the simulator's fictional tokens. */
   recordX: boolean;
 }
@@ -28,10 +32,11 @@ export class ResearchRecorder {
   private statusTimer: NodeJS.Timeout | null = null;
 
   constructor(db: JsonDb, security: SecurityProvider | null, opts: RecorderOptions) {
-    this.store = new ResearchStore(opts.dir);
+    this.store = new ResearchStore(opts.dir, 90, opts.servedKeepDays);
     this.pumpfun = new PumpfunCohort(this.store, new SolanaRpc(opts.rpcUrl), security, {
       sampleRate: opts.pumpfunSampleRate,
       maxTracked: opts.pumpfunMaxTracked,
+      tradesWsUrl: opts.tradesWsUrl,
     });
     this.x = opts.recordX ? new XCohort(db, this.store) : null;
   }
@@ -70,6 +75,7 @@ export class ResearchRecorder {
     const status = {
       t: new Date().toISOString(),
       pumpfun: { tracking: this.pumpfun.tracked(), ...this.pumpfun.stats },
+      trades: this.pumpfun.tradeStats(),
       x: this.x ? { tracking: this.x.size(), ...this.x.stats } : null,
     };
     this.store.writeState('status.json', status);
@@ -77,6 +83,7 @@ export class ResearchRecorder {
       this.lastLog = Date.now();
       log.info(
         `pump.fun: ${status.pumpfun.tracking} tracked, ${status.pumpfun.followed} followed, ${status.pumpfun.rows} rows, ${status.pumpfun.errors} errors` +
+          (status.trades ? ` · trades: ${status.trades.trades} seen, ${status.trades.rows} rows, ${status.trades.connected ? 'connected' : 'DOWN'}` : '') +
           (status.x ? ` · X: ${status.x.tracking} tracked, ${status.x.rows} rows` : ''),
       );
     }

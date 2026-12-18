@@ -47,6 +47,7 @@ import { createLogger } from './lib/logger.js';
 import type { TelegramBot } from './alerts/channels.js';
 import type { AlertEngine } from './alerts/engine.js';
 import type { ScannerWorker } from './worker.js';
+import { SERVED_FILE } from './research/store.js';
 
 const log = createLogger('api');
 
@@ -186,7 +187,20 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
     const name = req.params.name;
     const file = path.join(researchDir, name);
     if (!/^[\w.-]+$/.test(name) || path.dirname(file) !== researchDir || !fs.existsSync(file)) return res.status(404).json({ error: 'Not found' });
-    res.sendFile(file);
+    const size = fs.statSync(file).size;
+    const whole = !req.get('range');
+    res.sendFile(file, (err) => {
+      // Note files that were downloaded in full, so the recorder may delete them later (RESEARCH_SERVED_KEEP_DAYS).
+      if (err || !whole) return;
+      try {
+        const servedPath = path.join(researchDir, SERVED_FILE);
+        const served = fs.existsSync(servedPath) ? (JSON.parse(fs.readFileSync(servedPath, 'utf8')) as Record<string, number>) : {};
+        served[name] = size;
+        fs.writeFileSync(servedPath, JSON.stringify(served));
+      } catch {
+        /* best effort: a missing note only means the file is kept */
+      }
+    });
   });
 
   app.get('/api/plan', (req, res) => {
