@@ -143,3 +143,7 @@ Analysis rules fixed while building the analysis script (`scripts/study1-analyze
 - **Planned restart for the dashboard deploy** (deployment d00f955c): the server stopped at about 08:12 UTC and resumed at 08:13:24 UTC (15,749 tokens resumed). Rows, pf-hype-1 and C1/C2 are unchanged by this deploy (it adds the dashboard, a live Telegram reader of public channel pages, and the Pump.fun tab feed).
 - **Effect:** snapshots missed for about 1-2 minutes, handled by the existing incident rule. Tokens created before 08:13:24 UTC have trade data only from then on and carry `wi = 1`; for the wallet analysis, tokens created 07:13-08:13 UTC are excluded (their first-hour wallet data are incomplete).
 - **Telegram, new:** calls are now also recorded live (`telegram-*.ndjson`, including deleted-post checks), in addition to the read-only pull after the window. The post-hoc pull stays the primary source for the analysis so the method matches Study I.
+
+## Study III incident 2 (2026-12-18, logged at deploy)
+- **Planned restart for a dashboard fix** (deployment 8b0035a3: coins called on Telegram kept on the Pump.fun tab). Server stopped at about 08:47 UTC and resumed at 08:48:05 UTC (16,320 tokens resumed). Rows and scoring unchanged.
+- **Effect:** same handling as incident 1. Tokens created 07:48-08:48 UTC are excluded from the wallet analysis. The live Telegram call log restarts with empty memory, so calls made before 08:48 UTC are not re-linked to coins on the dashboard (they remain in telegram-2026-12-18.ndjson).
