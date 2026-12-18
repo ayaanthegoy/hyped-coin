@@ -147,3 +147,7 @@ Analysis rules fixed while building the analysis script (`scripts/study1-analyze
 ## Study III incident 2 (2026-12-18, logged at deploy)
 - **Planned restart for a dashboard fix** (deployment 8b0035a3: coins called on Telegram kept on the Pump.fun tab). Server stopped at about 08:47 UTC and resumed at 08:48:05 UTC (16,320 tokens resumed). Rows and scoring unchanged.
 - **Effect:** same handling as incident 1. Tokens created 07:48-08:48 UTC are excluded from the wallet analysis. The live Telegram call log restarts with empty memory, so calls made before 08:48 UTC are not re-linked to coins on the dashboard (they remain in telegram-2026-12-18.ndjson).
+
+## Study III incident 3 (2026-12-18, logged at deploy)
+- **Planned restart for Telegram dashboard fixes** (deployment 82a57aff: called coins always listed, repeat posts kept, calls reloaded on start-up). Server stopped at about 09:15 UTC and resumed at 09:16:21 UTC (16,365 tokens resumed; 128 Telegram calls restored). Rows and scoring unchanged.
+- **Effect:** same handling as incident 1; tokens created 08:16-09:16 UTC are excluded from the wallet analysis. Live call logging now also writes `repost` rows.
