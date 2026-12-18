@@ -250,7 +250,7 @@ export function WalletButton() {
               className="w-full rounded-lg px-3 py-2 text-left text-slate-200 hover:bg-slate-800 hover:text-slate-50"
             >
               <span className="flex items-center justify-between gap-2">
-                🔔 Alerts {info && !info.alerts && <PlanChip plan="elite" />}
+                Alerts {info && !info.alerts && <PlanChip plan="elite" />}
               </span>
             </button>
             <div className="mt-1 flex items-center justify-between rounded-lg bg-slate-800/50 px-3 py-2 text-xs text-slate-400">

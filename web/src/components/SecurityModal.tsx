@@ -8,6 +8,7 @@ import type { FactorStatus, Mention, SafetyFacts, Token, TokenDetail } from '../
 import { useMoney } from '../lib/currency';
 import { CHAIN_META, compact, dexscreenerUrl, formatUsd, GRADE_META, timeAgo } from '../lib/format';
 import { ChainBadge, SafetyBadge } from './Badges';
+import { TelegramPanel } from './Signals';
 
 export const STATUS_META: Record<FactorStatus, { icon: string; color: string; label: string }> = {
   pass: { icon: '✓', color: 'var(--status-good)', label: 'Pass' },
@@ -203,6 +204,7 @@ export function SecurityModal({ token, onClose }: { token: Token; onClose: () =>
 
         <div className="space-y-6 p-5">
           <IntelPanel token={token} />
+          {token.telegram && <TelegramPanel activity={token.telegram} now={Date.now()} />}
 
           {!safety || !grade ? (
             <p className="text-sm text-ink-400">Security scan in progress. Results appear within a scan cycle or two.</p>

@@ -12,6 +12,7 @@ import { LaunchAvatar, LaunchTiming, StatusPill } from './LaunchCard';
 import { FactorList, ScoreRing } from './SecurityModal';
 import { usePlan } from '../lib/plan';
 import { LockedScore } from './Locked';
+import { SignalPanel, TelegramPanel } from './Signals';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -138,6 +139,9 @@ export function LaunchModal({ launch, onClose }: { launch: Launch; onClose: () =
 
         <div className="space-y-6 p-5">
           <LaunchTiming launch={l} now={now} />
+
+          {l.signal && <SignalPanel signal={l.signal} now={now} />}
+          {l.telegram && <TelegramPanel activity={l.telegram} now={now} />}
 
           <Section title="Where to buy">
             {l.whereToBuy.length ? <LinkList links={l.whereToBuy} primary /> : <p className="text-sm text-ink-400">Not announced yet.</p>}

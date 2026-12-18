@@ -87,9 +87,10 @@ function bootstrap() {
   // Launch Radar. RugCheck / GoPlus are free, so launches always get real on-chain checks.
   const launchSecurity = new LiveSecurityProvider(xClient, config.goplusApiKey);
   const mockLaunches = apify ? null : new MockLaunchXSource();
+  const launchTrackers = { pumpfun: new PumpfunTracker(db, launchSecurity, config.launch.pumpfunGraduatingPct) };
   const worker = new ScannerWorker(db, ingestion, metadata, security, config, {
     x: new XLaunchTracker(db, launchSecurity),
-    pumpfun: new PumpfunTracker(db, launchSecurity, config.launch.pumpfunGraduatingPct),
+    pumpfun: launchTrackers.pumpfun,
     sales: new TokenSalesTracker(db),
     fetchLaunchTweets: (prefetched) => (mockLaunches ? mockLaunches.fetchLatest() : prefetched ? Promise.resolve(prefetched) : ingestion.collect()),
     xError: () => ingestion.getSourceStatus()[0]?.lastError ?? null,
@@ -128,6 +129,7 @@ function bootstrap() {
         recordX,
       })
     : null;
+  if (recorder) launchTrackers.pumpfun.setFallback(() => recorder.pumpfun.feedCoins());
   // The API's interval logic keeps X scanning at least every RESEARCH_X_INTERVAL_SEC while recording.
   if (recordX) log.info(`research: X scanned at least every ${config.research.xIntervalSec}s for the study (${config.xProvider === 'apify' ? `credit guard: stops below $${config.apify.reserveUsd}` : `daily cap $${config.twitterApis.hardCapUsd}`})`);
 

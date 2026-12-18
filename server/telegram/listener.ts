@@ -21,6 +21,8 @@ const POLL_MS = 90_000;
 const DELETE_CHECK_MS = 30 * 60_000;
 const KEEP_MS = 48 * 3_600_000;
 const COPY_WINDOW_MS = 10 * 60_000;
+/** Posts older than this when first seen are history, not live calls. */
+const MAX_POST_AGE_MS = 30 * 60_000;
 
 export interface ShippedChannel {
   username: string;
@@ -92,8 +94,8 @@ export class TelegramListener {
     await this.client.connect();
     this.stats.connected = true;
     log.info(`connected; following ${this.channels.length} channels (read-only)`);
-    void this.poll(true);
-    this.pollTimer = setInterval(() => void this.poll(false), POLL_MS);
+    void this.poll();
+    this.pollTimer = setInterval(() => void this.poll(), POLL_MS);
     this.delTimer = setInterval(() => void this.checkDeleted(), DELETE_CHECK_MS);
   }
 
@@ -108,19 +110,24 @@ export class TelegramListener {
     return new Api.InputPeerChannel({ channelId: bigInt(c.id!), accessHash: bigInt(c.accessHash!) });
   }
 
-  /** First run: only remember the newest post id (no backfill), so old posts are never treated as live calls. */
-  private async poll(first: boolean): Promise<void> {
+  /**
+   * A channel's first successful read only remembers its newest post id (no backfill), so old posts are never
+   * treated as live calls, even when that first read fails and is retried later.
+   */
+  private async poll(): Promise<void> {
     if (this.busy || !this.client) return;
     this.busy = true;
     try {
       for (const c of this.channels) {
         try {
+          const first = !this.lastId.has(c.username);
           const minId = this.lastId.get(c.username) ?? 0;
           const msgs = await this.client.getMessages(this.peer(c), first ? { limit: 1 } : { limit: 100, minId });
+          if (first && !msgs.length) this.lastId.set(c.username, 0);
           for (const m of [...msgs].reverse()) {
             if (!(m instanceof Api.Message)) continue;
             this.lastId.set(c.username, Math.max(this.lastId.get(c.username) ?? 0, m.id));
-            if (first) continue;
+            if (first || Date.now() - m.date * 1000 > MAX_POST_AGE_MS) continue;
             this.stats.posts++;
             this.onPost(c, m);
           }

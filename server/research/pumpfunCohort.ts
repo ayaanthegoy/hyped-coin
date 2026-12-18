@@ -68,6 +68,24 @@ interface Sample {
   mc: number;
 }
 
+/** A followed coin in pump.fun's list shape (see feedCoins). */
+export interface FeedCoin {
+  mint: string;
+  name?: string;
+  symbol?: string;
+  description?: string;
+  image_uri?: string;
+  twitter: string | null;
+  telegram: string | null;
+  website: string | null;
+  creator: string;
+  created_timestamp: number;
+  complete: boolean;
+  progressPct: number;
+  usd_market_cap?: number;
+  bonding_curve: string;
+}
+
 interface Coin {
   mint: string;
   curve: string;
@@ -280,6 +298,36 @@ export class PumpfunCohort {
   /** Safety grade the recorder found for a coin, if checked. */
   safetyGrade(mint: string): 'green' | 'yellow' | 'red' | null {
     return (this.coins.get(mint)?.safety?.grade as 'green' | 'yellow' | 'red' | undefined) ?? null;
+  }
+
+  /**
+   * The coins this recorder follows, in the shape of pump.fun's coin list, for the Pump.fun tab
+   * (pump.fun's own list endpoint was withdrawn). Newest first.
+   */
+  feedCoins(): FeedCoin[] {
+    const usd = this.sol?.usd ?? null;
+    const out: FeedCoin[] = [];
+    for (const c of this.coins.values()) {
+      if (c.status === 'gone') continue;
+      const mc = c.last?.mc ?? c.base.mc;
+      out.push({
+        mint: c.mint,
+        name: c.name ?? undefined,
+        symbol: c.symbol ?? undefined,
+        description: c.meta?.description ?? undefined,
+        image_uri: c.meta?.image ?? undefined,
+        twitter: c.meta?.twitter ?? null,
+        telegram: c.meta?.telegram ?? null,
+        website: c.meta?.website ?? null,
+        creator: c.creator,
+        created_timestamp: c.createdAt,
+        complete: c.status === 'amm',
+        progressPct: c.status === 'amm' ? 100 : c.progress,
+        usd_market_cap: usd ? mc * usd : undefined,
+        bonding_curve: c.curve,
+      });
+    }
+    return out.sort((a, b) => b.created_timestamp - a.created_timestamp);
   }
 
   /** Mint for a pump.fun bonding-curve address (Telegram calls sometimes post the curve). */

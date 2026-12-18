@@ -53,7 +53,7 @@ export function TokenCard({ token, rank, onOpen, dimmed = false }: { token: Toke
             <ChainBadge chain={token.chain} />
             {hype.isHighHype && (
               <span className="rounded-full bg-[#7c8cff]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#c3cbff]">
-                🔥 High Hype
+                High Hype
               </span>
             )}
           </div>

@@ -49,6 +49,8 @@ interface PumpCoin {
   raydium_pool?: string | null;
   nsfw?: boolean;
   is_banned?: boolean;
+  /** Set by the recorder fallback (curve progress already known). */
+  progressPct?: number;
 }
 
 export class PumpfunTracker {
@@ -61,6 +63,11 @@ export class PumpfunTracker {
   private readonly borrowed = new Map<string, string | null>();
   private lastPoll = 0;
   lastError: string | null = null;
+  /** Coins from the research recorder, used when pump.fun's list endpoint fails (it was withdrawn in Dec 2026). */
+  private fallback: (() => PumpCoin[]) | null = null;
+  setFallback(fn: () => PumpCoin[]): void {
+    this.fallback = fn;
+  }
 
   constructor(
     private readonly db: JsonDb,
@@ -79,10 +86,20 @@ export class PumpfunTracker {
     this.lastPoll = now;
     const headers = { 'user-agent': 'Mozilla/5.0 (HypedCoin Scanner)' };
     try {
-      const [fresh, top] = await Promise.all([
-        fetchJson<PumpCoin[]>(this.url({ limit: '50', sort: 'created_timestamp', order: 'DESC' }), { limiter: this.limiter, headers, retries: 2 }),
-        fetchJson<PumpCoin[]>(this.url({ limit: '100', sort: 'market_cap', order: 'DESC', complete: 'false' }), { limiter: this.limiter, headers, retries: 2 }),
-      ]);
+      let fresh: PumpCoin[];
+      let top: PumpCoin[];
+      try {
+        [fresh, top] = await Promise.all([
+          fetchJson<PumpCoin[]>(this.url({ limit: '50', sort: 'created_timestamp', order: 'DESC' }), { limiter: this.limiter, headers, retries: 1 }),
+          fetchJson<PumpCoin[]>(this.url({ limit: '100', sort: 'market_cap', order: 'DESC', complete: 'false' }), { limiter: this.limiter, headers, retries: 1 }),
+        ]);
+      } catch (err) {
+        if (!this.fallback) throw err;
+        // Recorder coins are newest first; "top" = the furthest along the curve, not yet graduated.
+        const all = this.fallback();
+        fresh = all.slice(0, 50);
+        top = all.filter((c) => !c.complete).sort((a, b) => (b.progressPct ?? 0) - (a.progressPct ?? 0)).slice(0, 100);
+      }
       let n = 0;
       for (const c of fresh) if (this.upsert(c, now)) n++;
       const graduating = new Set<string>();
@@ -254,6 +271,7 @@ export class PumpfunTracker {
 }
 
 function rawProgress(c: PumpCoin): number {
+  if (typeof c.progressPct === 'number') return Math.max(0, Math.min(100, c.progressPct));
   if (typeof c.real_token_reserves !== 'number') return 0;
   return Math.max(0, Math.min(100, 100 - (c.real_token_reserves * 100) / CURVE_TOKENS));
 }

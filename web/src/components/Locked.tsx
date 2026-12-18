@@ -57,7 +57,7 @@ export function LockedPanel({ mode, requiredPlan }: { mode: ScanMode; requiredPl
           <LockIcon className="h-8 w-8" />
         </span>
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
-          {meta.icon} {meta.label} · <PlanChip plan={requiredPlan} />
+          {meta.label} · <PlanChip plan={requiredPlan} />
         </p>
         <h2 className="font-display text-3xl font-bold leading-tight tracking-tight text-slate-50 sm:text-4xl">
           This radar is part of <span className="text-lime-300 [text-shadow:0_0_30px_rgba(198,255,61,0.4)]">{PLAN_LABEL[requiredPlan]}</span>.

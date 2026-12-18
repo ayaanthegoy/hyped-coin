@@ -12,6 +12,7 @@ import { usePlan } from '../lib/plan';
 import { PillSelect, SearchPill, Segmented } from './Controls';
 import { LaunchCard } from './LaunchCard';
 import { LaunchModal } from './LaunchModal';
+import { TopSignals } from './Signals';
 import { AGE_STOPS, fullRange, inRange, LAUNCH_STOPS, SALE_STOPS, type Range, type TimeStop, TimeRangeSlider, windowInRange } from './TimeRangeSlider';
 
 type Mode = Exclude<ScanMode, 'hype'>;
@@ -27,8 +28,10 @@ const VIEWS: Record<Mode, { key: string; label: string; test: (l: Launch, now: n
   ],
   pumpfun: [
     { key: 'all', label: 'All', test: () => true },
-    { key: 'grad', label: '🎓 Graduating soon', test: (l) => l.status === 'graduating' },
-    { key: 'new', label: '🆕 New', test: (l, now) => l.status !== 'graduating' && !!l.launchAt && now - Date.parse(l.launchAt) <= 10 * MIN },
+    { key: 'signal', label: 'Has signal', test: (l) => (l.signal?.score ?? 0) > 0 },
+    { key: 'tg', label: 'Called on Telegram', test: (l) => Boolean(l.telegram) },
+    { key: 'grad', label: 'Graduating soon', test: (l) => l.status === 'graduating' },
+    { key: 'new', label: 'New', test: (l, now) => l.status !== 'graduating' && !!l.launchAt && now - Date.parse(l.launchAt) <= 10 * MIN },
     { key: 'socials', label: 'Has socials', test: (l) => l.links.length > 0 },
   ],
   'token-sales': [
@@ -107,7 +110,17 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
 
   return (
     <section className="space-y-4">
-      {error && <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">⚠ {error}</div>}
+      {error && <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">{error}</div>}
+
+      {mode === 'pumpfun' && (
+        <TopSignals
+          onOpenMint={(mint) => {
+            const hit = launches.find((l) => l.ca === mint);
+            if (hit) setSelectedId(hit.id);
+            else window.open(`https://pump.fun/coin/${mint}`, '_blank', 'noreferrer');
+          }}
+        />
+      )}
 
       <TimeRangeSlider stops={slider.stops} value={range} onChange={setRange} title={slider.title} caption={slider.caption} summary={slider.summary} />
 

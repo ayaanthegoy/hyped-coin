@@ -45,7 +45,7 @@ export function FilterBar({
           filters.highHypeOnly ? 'bg-[#7c8cff]/20 text-[#c3cbff] shadow-[0_0_12px_rgba(198,255,61,0.25)]' : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700/70'
         }`}
       >
-        🔥 High Hype only
+        High Hype only
       </button>
 
       <button

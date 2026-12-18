@@ -188,6 +188,9 @@ export interface CoinMetadata {
   website: string | null;
   telegram: string | null;
   twitter: string | null;
+  /** Display only (dashboard). */
+  image?: string | null;
+  description?: string | null;
 }
 
 const metaLimiter = new RateLimiter(300);
@@ -211,5 +214,13 @@ export async function coinMetadata(uri: string): Promise<CoinMetadata> {
   }
   if (!m) throw lastErr;
   const s = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
-  return { website: s(m.website), telegram: s(m.telegram), twitter: s(m.twitter) };
+  const img = s(m.image);
+  const imgCid = img?.match(/\/ipfs\/([^/?#]+)/)?.[1];
+  return {
+    website: s(m.website),
+    telegram: s(m.telegram),
+    twitter: s(m.twitter),
+    image: imgCid ? IPFS_GATEWAYS[0] + imgCid : img,
+    description: s(m.description)?.slice(0, 500) ?? null,
+  };
 }

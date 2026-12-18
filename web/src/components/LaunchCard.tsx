@@ -4,6 +4,7 @@ import { useMoney } from '../lib/currency';
 import { StarButton } from '../lib/watchlist';
 import { compact, countdown, formatUsd, shortAddress, timeAgo } from '../lib/format';
 import { ChainChip, SafetyBadge } from './Badges';
+import { SignalChip } from './Signals';
 
 export const STATUS_META: Record<LaunchStatus, { label: string; className: string }> = {
   upcoming: { label: 'Upcoming', className: 'bg-sky-500/10 text-sky-300' },
@@ -204,6 +205,12 @@ export function LaunchCard({ launch, now, onOpen, dimmed = false }: { launch: La
             <ChainChip chain={launch.chain} />
             <StatusPill status={launch.status} />
             {launch.platform && <span className="text-[11px] text-ink-400">on {launch.platform}</span>}
+            {launch.signal && launch.signal.score > 0 && <SignalChip signal={launch.signal} />}
+            {launch.telegram && (
+              <span className="num rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title={`Called by ${launch.telegram.calls.length} tracked Telegram channel(s)`}>
+                TG {launch.telegram.calls.length}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">

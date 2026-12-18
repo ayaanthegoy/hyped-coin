@@ -125,7 +125,7 @@ export function Header({
                 <span className="text-ink-100">
                   {safetyLocked ? (
                     <a href={upgradeLink('pro')} className="font-semibold text-lime-300 hover:text-lime-200">
-                      🔒 Locked · Pro
+                      Locked · Pro
                     </a>
                   ) : mode === 'token-sales' ? (
                     'Sale listings'
@@ -155,7 +155,7 @@ export function Header({
             title={fx.enabled ? 'Turn off background animations (faster on older computers)' : 'Turn animations back on'}
             className="rounded-full bg-slate-900/60 px-3 py-1.5 text-slate-400 shadow-sm transition-colors hover:text-slate-100"
           >
-            ✨ Effects: <span className={fx.enabled ? 'text-lime-300' : 'text-slate-200'}>{fx.enabled ? 'On' : 'Off'}</span>
+            Effects: <span className={fx.enabled ? 'text-lime-300' : 'text-slate-200'}>{fx.enabled ? 'On' : 'Off'}</span>
           </button>
           {info && info.plan !== 'elite' && (
             <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} data-lock="buy" data-lock-label={info.plan === 'free' ? 'PRO' : 'ELITE'} className="hc-btn-lime hc-btn-sm">
@@ -175,7 +175,7 @@ export function Header({
 
       {(mode === 'hype' || mode === 'x-launches') && (cooling || source?.lastError) && (
         <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
-          {cooling ? `⏸ X scanning is paused until ${new Date(source!.cooldownUntil!).toLocaleTimeString()}${source!.lastError ? ` (${source!.lastError})` : ''}.` : `⚠ ${source!.lastError}`}
+          {cooling ? `X scanning is paused until ${new Date(source!.cooldownUntil!).toLocaleTimeString()}${source!.lastError ? ` (${source!.lastError})` : ''}.` : `${source!.lastError}`}
         </div>
       )}
 

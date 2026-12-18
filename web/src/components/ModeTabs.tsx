@@ -10,10 +10,10 @@ import { InfoTip, SURFACE } from './Controls';
 import { LockIcon, PlanChip } from './Locked';
 
 export const MODE_META: Record<ScanMode, { icon: string; label: string; short: string; sub: string; cost: string }> = {
-  hype: { icon: '🔥', label: 'Hype Feed', short: 'Hype', sub: 'Coins already trading that are trending on X.', cost: 'Live X scan' },
-  'x-launches': { icon: '🚀', label: 'Upcoming Launches', short: 'Launches', sub: 'Memecoin launch announcements on X, with countdowns.', cost: 'Live X scan' },
-  pumpfun: { icon: '💊', label: 'Pump.fun', short: 'Pump.fun', sub: 'New pump.fun coins, plus coins about to graduate to PumpSwap.', cost: 'Live feed' },
-  'token-sales': { icon: '🏦', label: 'Token Sales', short: 'Sales', sub: 'Presales, ICOs, IDOs and IEOs: open now and upcoming.', cost: 'Live feed' },
+  hype: { icon: '', label: 'Hype Feed', short: 'Hype', sub: 'Coins already trading that are trending on X.', cost: 'Live X scan' },
+  'x-launches': { icon: '', label: 'Upcoming Launches', short: 'Launches', sub: 'Memecoin launch announcements on X, with countdowns.', cost: 'Live X scan' },
+  pumpfun: { icon: '', label: 'Pump.fun', short: 'Pump.fun', sub: 'New pump.fun coins, plus coins about to graduate to PumpSwap.', cost: 'Live feed' },
+  'token-sales': { icon: '', label: 'Token Sales', short: 'Sales', sub: 'Presales, ICOs, IDOs and IEOs: open now and upcoming.', cost: 'Live feed' },
 };
 
 const MODES = Object.keys(MODE_META) as ScanMode[];
@@ -49,9 +49,6 @@ export function ModeTabs({ mode, onChanged }: { mode: ScanMode | null; onChanged
                 active ? 'text-ink-950' : locked ? 'text-slate-500 hover:text-slate-300' : 'text-slate-400 hover:text-slate-100'
               }`}
             >
-              <span aria-hidden className={locked && !active ? 'grayscale' : ''}>
-                {meta.icon}
-              </span>
               <span className="hidden sm:inline">{meta.label}</span>
               <span className="sm:hidden">{meta.short}</span>
               {locked ? (

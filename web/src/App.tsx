@@ -15,6 +15,7 @@ import { usePlan } from './lib/plan';
 import { Backdrop } from './components/Backdrop';
 import { LockedPanel } from './components/Locked';
 import { Reticle } from './components/Reticle';
+import { ChannelTrustPage, MethodologyPage } from './components/Signals';
 
 const MODE_KEY = 'hc-mode';
 
@@ -51,6 +52,8 @@ export default function App() {
   const { snapshot, state } = useLiveFeed(mode, info ? `${info.plan}:${info.signedIn}` : '');
   const [filters, setFilters] = useState<Filters>({ chain: 'all', highHypeOnly: false, minSafety: 0, search: '' });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [page, setPage] = useState<'trust' | 'method' | null>(null);
+  const closePage = useCallback(() => setPage(null), []);
   const [range, setRange] = useState<Range>(() => fullRange(AGE_STOPS));
   const now = useNow(5_000);
   const { ids: watched } = useWatchlist();
@@ -91,6 +94,14 @@ export default function App() {
     <div className="relative z-10 mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <Header stats={snapshot?.stats ?? null} state={state} mode={mode} launches={launches} safetyLocked={info ? !info.safety : false} />
       <ModeTabs mode={mode} onChanged={setMode} />
+      <div className="-mt-3 flex justify-end gap-4 text-xs">
+        <button onClick={() => setPage('trust')} className="text-slate-400 transition-colors hover:text-lime-200">
+          Telegram channel trust
+        </button>
+        <button onClick={() => setPage('method')} className="text-slate-400 transition-colors hover:text-lime-200">
+          How the scores work
+        </button>
+      </div>
 
       {mode && locked && locked.requiredPlan !== 'free' ? (
         <LockedPanel mode={mode} requiredPlan={locked.requiredPlan} />
@@ -132,6 +143,8 @@ export default function App() {
       )}
 
       {selected && <SecurityModal token={selected} onClose={closeModal} />}
+      {page === 'trust' && <ChannelTrustPage onClose={closePage} />}
+      {page === 'method' && <MethodologyPage onClose={closePage} />}
     </div>
     </>
   );

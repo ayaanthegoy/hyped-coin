@@ -1,5 +1,5 @@
 /**
- * 🔔 Alerts settings: connect Telegram (one-time link to the bot) and/or a
+ * Alerts settings: connect Telegram (one-time link to the bot) and/or a
  * Discord webhook, choose which events to be told about, send a test.
  * Alerts cover the coins on the user's ★ watchlist.
  */
@@ -82,7 +82,7 @@ export function AlertsModal({ onClose }: { onClose: () => void }) {
           className="hc-glow w-full max-w-md animate-fade-in rounded-3xl bg-slate-900 p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
           onClick={(e) => e.stopPropagation()}
         >
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-fuchsia-500/10 text-2xl ring-1 ring-fuchsia-400/40">🔔</span>
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-fuchsia-500/10 text-sm font-bold uppercase tracking-wide text-fuchsia-300 ring-1 ring-fuchsia-400/40">Alert</span>
           <h2 id="alerts-title" className="mt-5 font-display text-2xl font-bold tracking-tight text-slate-50">
             Alerts are an <span className="text-fuchsia-300">Elite</span> feature
           </h2>
@@ -120,7 +120,7 @@ export function AlertsModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="alerts-title" className="text-lg font-bold tracking-tight text-slate-50">
-              🔔 Alerts
+              Alerts
             </h2>
             <p className="mt-1 text-sm text-slate-400">
               Get a message for the coins on your ★ watchlist{ids.size ? ` (${ids.size} starred)` : ''}. Star coins with ☆ on any card.
