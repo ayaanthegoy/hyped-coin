@@ -5,6 +5,7 @@
  */
 import { fetchJson, RateLimiter } from '../lib/http.js';
 import { createLogger } from '../lib/logger.js';
+import type { BoardRow } from '../../shared/types.js';
 
 const log = createLogger('called-coins');
 const REFRESH_MS = 60_000;
@@ -16,6 +17,9 @@ interface DexPair {
   marketCap?: number;
   fdv?: number;
   liquidity?: { usd?: number };
+  priceChange?: { m5?: number };
+  volume?: { m5?: number };
+  txns?: { m5?: { buys?: number; sells?: number } };
   pairCreatedAt?: number;
   info?: { imageUrl?: string; websites?: { url: string }[]; socials?: { type: string; url: string }[] };
 }
@@ -33,6 +37,10 @@ export interface CalledCoin {
   complete: boolean;
   progressPct?: number;
   usd_market_cap?: number;
+  change5m?: number;
+  vol5mUsd?: number;
+  buys5m?: number;
+  sells5m?: number;
 }
 
 /** Best pair per mint → CalledCoin. A mint whose only pair is the pump.fun curve is still on its curve. Pure. */
@@ -56,9 +64,46 @@ export function toCalledCoins(pairs: DexPair[], mints: string[]): CalledCoin[] {
       complete: !onCurve,
       progressPct: onCurve ? undefined : 100,
       usd_market_cap: best.marketCap ?? best.fdv,
+      change5m: best.priceChange?.m5,
+      vol5mUsd: mine.reduce((s, p) => s + (p.volume?.m5 ?? 0), 0),
+      buys5m: mine.reduce((s, p) => s + (p.txns?.m5?.buys ?? 0), 0),
+      sells5m: mine.reduce((s, p) => s + (p.txns?.m5?.sells ?? 0), 0),
     });
   }
   return out;
+}
+
+/** A DexScreener-sourced coin as a board row (wallet facts unknown). */
+export function calledToBoardRow(c: CalledCoin): BoardRow {
+  return {
+    mint: c.mint,
+    name: c.name ?? null,
+    symbol: c.symbol ?? null,
+    image: c.image_uri ?? null,
+    createdAt: c.created_timestamp ?? null,
+    createdIsPool: true,
+    stage: c.complete ? 'graduated' : 'new',
+    curvePct: c.complete ? 100 : null,
+    mcUsd: c.usd_market_cap ?? null,
+    change5m: c.change5m ?? null,
+    vol5mUsd: c.vol5mUsd ?? null,
+    buys5m: c.buys5m ?? null,
+    sells5m: c.sells5m ?? null,
+    buyers: null,
+    top3Share: null,
+    sniperSol: null,
+    creatorSoldSol: null,
+    botShare: null,
+    creatorCoins: null,
+    mayhem: false,
+    socials: { x: c.twitter, telegram: c.telegram, web: c.website },
+    socialsKnown: true,
+    signal: null,
+    signalPeak: null,
+    safety: null,
+    telegram: null,
+    source: 'dexscreener',
+  };
 }
 
 export class CalledCoinDetails {

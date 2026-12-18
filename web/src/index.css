@@ -5,15 +5,15 @@
 :root {
   color-scheme: dark;
   /* Status palette: reserved for safety state, always paired with icon + label. */
-  --status-good: #3ff27f;
-  --status-warning: #ffb833;
-  --status-critical: #ff3d52;
-  /* Single accent for hype data (meters, sparklines): hype lime, as on the website. */
-  --accent: #c6ff3d;
-  --accent-track: #26330f;
-  --lime: #c6ff3d;
-  --cyan: #3df0ff;
-  --mag: #ff3dcb;
+  --status-good: #32d583;
+  --status-warning: #f5a524;
+  --status-critical: #f04438;
+  /* One accent colour for the whole app. */
+  --accent: #4c7cf0;
+  --accent-track: #1f2a44;
+  --lime: #4c7cf0;
+  --cyan: #6b95f8;
+  --mag: #a78bfa;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -21,8 +21,11 @@ body {
   @apply bg-ink-950 font-sans text-ink-100 antialiased;
 }
 ::selection {
-  background: var(--lime);
-  color: #0a1200;
+  background: rgba(76, 124, 240, 0.35);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 h1, h2, h3 {
   letter-spacing: -0.02em;
@@ -69,13 +72,13 @@ h1, h2, h3 {
   background: #f1f5f9;
   border: 3px solid var(--lime);
   cursor: grab;
-  box-shadow: 0 0 10px rgba(198, 255, 61, 0.5);
+  box-shadow: none;
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 .time-range input[type='range']::-webkit-slider-thumb:hover,
 .time-range input[type='range']:active::-webkit-slider-thumb {
   transform: scale(1.15);
-  box-shadow: 0 0 16px rgba(198, 255, 61, 0.75);
+  box-shadow: none;
 }
 .time-range input[type='range']:active::-webkit-slider-thumb {
   cursor: grabbing;
@@ -88,12 +91,12 @@ h1, h2, h3 {
   background: #f1f5f9;
   border: 3px solid var(--lime);
   cursor: grab;
-  box-shadow: 0 0 10px rgba(198, 255, 61, 0.5);
+  box-shadow: none;
   transition: transform 150ms ease, box-shadow 150ms ease;
 }
 .time-range input[type='range']::-moz-range-thumb:hover {
   transform: scale(1.15);
-  box-shadow: 0 0 16px rgba(198, 255, 61, 0.75);
+  box-shadow: none;
 }
 .time-range input[type='range']:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--cyan);
@@ -206,3 +209,17 @@ html.hc-lite .hc-btn-lime::after { display: none; }
   .hc-glow-a, .hc-glow-b, .hc-sweep, .hc-grain, .hc-radar, .hc-glow::before, .hc-locked-score, .hc-skeleton::after, .hc-sweep-mark { animation: none !important; }
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   Professional pass (Phase 6b): no ambient effects, no glow.
+   ════════════════════════════════════════════════════════════ */
+.hc-backdrop, .hc-reticle, .hc-ret-dot { display: none !important; }
+.hc-glow::before { display: none !important; }
+[role='button'].rounded-2xl:hover { border-color: rgba(233, 235, 238, 0.14); box-shadow: none !important; transform: none !important; }
+.hc-tab-marker { background: #e9ebee; box-shadow: none; }
+.hc-btn-lime { background: var(--accent); color: #fff; box-shadow: none; font-family: Inter, sans-serif; }
+.hc-btn-lime::after { display: none; }
+.hc-btn-lime:hover { transform: none; box-shadow: none; filter: brightness(1.08); }
+.hc-skeleton::after { background: linear-gradient(90deg, transparent, rgba(233, 235, 238, 0.04), transparent); }
+.hc-locked-score, .hc-radar { animation: none !important; }
+.hc-sweep-mark { animation: none !important; }

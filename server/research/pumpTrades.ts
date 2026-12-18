@@ -114,15 +114,40 @@ export class CoinWallets {
   private snipe = 0;
   private snipeSol = 0;
   private devSold = 0;
+  /** Trades in the last 5 minutes (dashboard volume / buys / sells). */
+  private recent: { t: number; sol: number; buy: boolean }[] = [];
+  /** Market cap in SOL after the latest trade (standard 1B-token supply). */
+  private lastMc: { t: number; mcSol: number; vTokRaw: number } | null = null;
 
   constructor(private readonly creator: string) {}
+
+  /** Volume, buys and sells over the last 5 minutes. */
+  window(now = Date.now()): { volSol: number; buys: number; sells: number } {
+    this.recent = this.recent.filter((r) => now - r.t <= 5 * 60_000);
+    let volSol = 0;
+    let buys = 0;
+    let sells = 0;
+    for (const r of this.recent) {
+      volSol += r.sol;
+      if (r.buy) buys++;
+      else sells++;
+    }
+    return { volSol, buys, sells };
+  }
+
+  lastMarketCap(): { t: number; mcSol: number; vTokRaw: number } | null {
+    return this.lastMc;
+  }
 
   hasBought(wallet: string): boolean {
     return this.bought.has(wallet);
   }
 
-  add(ev: TradeEvent, slot: number): void {
+  add(ev: TradeEvent, slot: number, now = Date.now()): void {
     if (this.firstSlot === null) this.firstSlot = slot;
+    this.recent.push({ t: now, sol: ev.sol, buy: ev.isBuy });
+    if (this.recent.length > 2000) this.recent = this.recent.filter((r) => now - r.t <= 5 * 60_000);
+    if (ev.vTok > 0) this.lastMc = { t: now, mcSol: (ev.vSol * 1e9) / ev.vTok, vTokRaw: ev.vTok * 1e6 };
     if (ev.isBuy) {
       this.bSol += ev.sol;
       this.bought.set(ev.user, (this.bought.get(ev.user) ?? 0) + ev.sol);

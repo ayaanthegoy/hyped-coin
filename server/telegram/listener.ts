@@ -8,7 +8,7 @@
  */
 import fs from 'node:fs';
 import { createLogger } from '../lib/logger.js';
-import type { TelegramActivity, TelegramCall, ChannelTrustCard } from '../../shared/types.js';
+import type { BoardTelegram, TelegramActivity, TelegramCall, ChannelTrustCard } from '../../shared/types.js';
 import { addressesInPost, isPubkey } from './extract.js';
 import { callRisk, telegramHype, type TrustResult } from './trust.js';
 import { type PreviewPost, WebPreviewReader } from './webPreview.js';
@@ -55,6 +55,8 @@ interface StoredCall {
   risk: ReturnType<typeof callRisk>;
   /** Later posts of the same token by the same channel (the first post is the call; these are shown, not scored). */
   reposts: { postId: number; t: number }[];
+  /** Market cap (USD) when the call was seen. */
+  mcUsd: number | null;
 }
 
 export interface ListenerOptions {
@@ -62,6 +64,8 @@ export interface ListenerOptions {
   showNames: boolean;
   /** Map a posted address to a token mint (e.g. a bonding curve to its mint). */
   resolve: (address: string) => string | null;
+  /** Current market cap in USD, if known (stored with each call). */
+  mcOf?: (mint: string) => number | null;
   /** Token safety grade, if the scanner knows it. */
   safetyOf?: (mint: string) => 'green' | 'yellow' | 'red' | null;
   /** Write a research row. */
@@ -166,10 +170,11 @@ export class TelegramListener {
       }
       const copied = list.some((x) => c.copyPeers.includes(x.ch) && t - x.t <= COPY_WINDOW_MS && x.t <= t);
       const risk = callRisk({ preRun1h: null, text: parts.text, safetyGrade: this.opts.safetyOf?.(mint) ?? null, copiedFromNetwork: copied, channelTrust: c.trust?.score ?? null });
-      list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk, reposts: [] });
+      const mcUsd = this.opts.mcOf?.(mint) ?? null;
+      list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk, reposts: [], mcUsd });
       this.byMint.set(mint, list);
       this.stats.calls++;
-      this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, sig: risk.signals, info: risk.info, views: m.views, text: parts.text.slice(0, 500) });
+      this.opts.record?.({ ev: 'call', mcUsd: mcUsd === null ? null : Math.round(mcUsd), t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, sig: risk.signals, info: risk.info, views: m.views, text: parts.text.slice(0, 500) });
     }
   }
 
@@ -215,7 +220,7 @@ export class TelegramListener {
    * restart does not empty the dashboard. Rows are replayed oldest first; older rows without stored risk reasons are
    * re-scored from their text. Returns the number of calls restored.
    */
-  restore(rows: { ev?: string; t?: string; ch?: string; postId?: number; mint?: string; text?: string; risk?: number; sig?: string[]; info?: string[] }[]): number {
+  restore(rows: { ev?: string; t?: string; ch?: string; postId?: number; mint?: string; text?: string; risk?: number; sig?: string[]; info?: string[]; mcUsd?: number | null }[]): number {
     const cutoff = Date.now() - KEEP_MS;
     let n = 0;
     const sorted = rows.filter((r) => r.t && r.ch && r.mint).sort((a, b) => Date.parse(a.t!) - Date.parse(b.t!));
@@ -240,7 +245,7 @@ export class TelegramListener {
         r.sig && typeof r.risk === 'number'
           ? { score: r.risk, signals: r.sig, info: r.info ?? [] }
           : callRisk({ preRun1h: null, text: r.text ?? '', safetyGrade: null, copiedFromNetwork: false, channelTrust: c.trust?.score ?? null });
-      list.push({ ch: r.ch!, postId: r.postId, t, mint: r.mint!, text: (r.text ?? '').slice(0, 300), deleted: false, risk: risk as StoredCall['risk'], reposts: [] });
+      list.push({ ch: r.ch!, postId: r.postId, t, mint: r.mint!, text: (r.text ?? '').slice(0, 300), deleted: false, risk: risk as StoredCall['risk'], reposts: [], mcUsd: r.mcUsd ?? null });
       this.byMint.set(r.mint!, list);
       n++;
     }
@@ -269,9 +274,36 @@ export class TelegramListener {
         url: d.url(x.postId),
         deleted: x.deleted,
         reposts: x.reposts.map((r) => ({ at: new Date(r.t).toISOString(), url: d.url(r.postId) })),
+        mcUsd: x.mcUsd,
       };
     });
     return { hype: telegramHype(list.map((x) => ({ channel: x.ch, trust: this.channels.find((c) => c.username === x.ch)?.trust?.score ?? null }))), calls };
+  }
+
+  /** Compact Telegram summary for a board row (null if no tracked channel called it). */
+  boardFor(mint: string): BoardTelegram | null {
+    const list = this.byMint.get(mint);
+    if (!list?.length) return null;
+    const sorted = [...list].sort((a, b) => a.t - b.t);
+    const calls = sorted.map((x) => {
+      const d = this.display(x.ch);
+      return {
+        channel: d.name,
+        url: d.url(x.postId),
+        at: new Date(x.t).toISOString(),
+        mcUsd: x.mcUsd,
+        trust: this.channels.find((c) => c.username === x.ch)?.trust?.score ?? null,
+        risk: x.risk.score,
+      };
+    });
+    const trusts = calls.map((c) => c.trust).filter((t): t is number => t !== null);
+    return {
+      channels: calls.length,
+      posts: sorted.reduce((n, x) => n + 1 + x.reposts.length, 0),
+      bestTrust: trusts.length ? Math.max(...trusts) : null,
+      first: calls[0],
+      calls,
+    };
   }
 
   /** Trust cards for every rated channel. */

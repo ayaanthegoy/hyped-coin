@@ -296,11 +296,9 @@ export function WalletButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hc-btn-lime hc-btn-sm"
-        data-lock="buy"
-        data-lock-label="LOGIN"
+        className="whitespace-nowrap rounded-md border border-ink-600 px-3 py-1.5 text-[12px] font-medium text-ink-100 hover:border-ink-400"
       >
-        Log in / Sign up
+        Log in
       </button>
       {open && <WalletModal onClose={() => setOpen(false)} />}
     </>

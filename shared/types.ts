@@ -536,6 +536,59 @@ export interface PumpSignal {
   at: string;
 }
 
+/** One coin on the Pump.fun board (GET /api/board). Unknown values are null, never guessed. */
+export interface BoardRow {
+  mint: string;
+  name: string | null;
+  symbol: string | null;
+  image: string | null;
+  /** When the coin was created (ms). For coins found only via DexScreener: when its first pool was created. */
+  createdAt: number | null;
+  createdIsPool: boolean;
+  stage: 'new' | 'stretch' | 'graduated';
+  curvePct: number | null;
+  mcUsd: number | null;
+  /** Market-cap change over the last 5 minutes, in percent. */
+  change5m: number | null;
+  vol5mUsd: number | null;
+  buys5m: number | null;
+  sells5m: number | null;
+  buyers: number | null;
+  top3Share: number | null;
+  sniperSol: number | null;
+  creatorSoldSol: number | null;
+  botShare: number | null;
+  creatorCoins: number | null;
+  mayhem: boolean;
+  socials: { x: string | null; telegram: string | null; web: string | null };
+  /** False when the coin's links were never looked up (inactive coins): "no socials" is then unknown, not known. */
+  socialsKnown: boolean;
+  signal: number | null;
+  signalPeak: number | null;
+  /** Safety grade only once checked on chain. */
+  safety: { score: number; grade: 'green' | 'yellow' | 'red' } | null;
+  telegram: BoardTelegram | null;
+  /** Data source for this row. */
+  source: 'recorder' | 'dexscreener';
+}
+
+export interface BoardTelegram {
+  channels: number;
+  posts: number;
+  /** Highest trust among the calling channels. */
+  bestTrust: number | null;
+  first: { channel: string; url: string | null; at: string; mcUsd: number | null };
+  calls: { channel: string; url: string | null; at: string; mcUsd: number | null; trust: number | null; risk: number }[];
+}
+
+export interface BoardResponse {
+  rows: BoardRow[];
+  solUsd: number | null;
+  generatedAt: string;
+  /** Live on-chain trade feed (volume, buyers, wallets): true connected, false reconnecting, null not running. */
+  tradeFeed: boolean | null;
+}
+
 /** One coin in the "strongest signals now" list. */
 export interface SignalRow {
   mint: string;
@@ -562,6 +615,8 @@ export interface TelegramCall {
   deleted: boolean;
   /** Later posts of the same token by this channel (oldest first). */
   reposts: { at: string; url: string | null }[];
+  /** Market cap (USD) when the call was seen, if known. */
+  mcUsd: number | null;
 }
 
 export interface TelegramActivity {

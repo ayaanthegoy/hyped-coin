@@ -31,7 +31,8 @@ import type { SecurityProvider } from './security/providers/SecurityProvider.js'
 import { ScannerWorker } from './worker.js';
 import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
-import { CalledCoinDetails } from './launch/calledCoins.js';
+import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
+import type { BoardResponse } from '../shared/types.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -213,6 +214,7 @@ async function main() {
   void telegram?.start();
   recorder?.start();
 
+  let calledDetailsRef: CalledCoinDetails | null = null;
   // Live Telegram listener: public t.me pages, no login. Off unless TELEGRAM_LISTENER=on.
   const tl = config.telegramListener;
   const listener =
@@ -221,6 +223,7 @@ async function main() {
           showNames: tl.showNames,
           resolve: (a) => recorder?.pumpfun.mintForCurve(a) ?? null,
           safetyOf: (m) => recorder?.pumpfun.safetyGrade(m) ?? null,
+          mcOf: (m) => recorder?.pumpfun.mcUsd(m) ?? calledDetailsRef?.list().find((c) => c.mint === m)?.usd_market_cap ?? null,
           record: recorder ? (row) => recorder.store.append('telegram', row) : undefined,
         })
       : null;
@@ -252,6 +255,15 @@ async function main() {
         })
       : null;
   calledDetails?.start();
+  calledDetailsRef = calledDetails;
+  const board = (): BoardResponse => {
+    const called = listener?.calledMints() ?? [];
+    const rows = recorder ? recorder.pumpfun.boardRows({ newest: 150, stretchPct: config.launch.pumpfunGraduatingPct, extra: called }) : [];
+    const have = new Set(rows.map((r) => r.mint));
+    for (const c of calledDetails?.list() ?? []) if (!have.has(c.mint)) rows.push(calledToBoardRow(c));
+    if (listener) for (const r of rows) r.telegram = listener.boardFor(r.mint);
+    return { rows, solUsd: recorder?.pumpfun.solPriceUsd() ?? null, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null };
+  };
   if (listener && recorder) launchTrackers.pumpfun.setPinned(() => [...fromRecorder(), ...(calledDetails?.list() ?? [])]);
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
   const shippedChannels = loadChannels();
@@ -262,6 +274,7 @@ async function main() {
     telegramFor: (mint) => listener?.activityFor(mint) ?? null,
     channelCards: () => listener?.cards() ?? channelCards(shippedChannels, tl.showNames),
     listenerStatus: () => (listener ? listener.stats : null),
+    board,
   });
   const server = app.listen(config.port, () => log.info(`API listening on http://localhost:${config.port}`));
   worker.start();

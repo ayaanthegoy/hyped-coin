@@ -33,7 +33,7 @@ import { timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { FeedSnapshot, LaunchDetail, ScanIntervalSettings, ScanMode, ScanModeSettings, ScanNowResponse, TokenDetail } from '../shared/types.js';
-import type { ChannelTrustCard, Launch, PumpSignal, SignalRow, TelegramActivity, Token } from '../shared/types.js';
+import type { BoardResponse, ChannelTrustCard, Launch, PumpSignal, SignalRow, TelegramActivity, Token } from '../shared/types.js';
 import type { AuthChallenge, AuthSession } from '../shared/types.js';
 import type { Plan, UserAccount } from '../shared/types.js';
 import { CHAINS, KIND_MODE, modePlan, PLAN_LABEL, PLAN_MODES, PLANS, SCAN_MODES } from '../shared/types.js';
@@ -89,6 +89,7 @@ export interface ApiExtras {
   telegramFor?: (mint: string) => TelegramActivity | null;
   channelCards?: () => ChannelTrustCard[];
   listenerStatus?: () => object | null;
+  board?: () => BoardResponse;
 }
 
 export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSource | null, alerts: AlertEngine, telegram: TelegramBot | null, extras: ApiExtras = {}) {
@@ -218,6 +219,26 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
         /* best effort: a missing note only means the file is kept */
       }
     });
+  });
+
+  // Pump.fun board (same plan as the Pump.fun tab). Safety grades follow the Safety Score plan rule.
+  let boardCache: { at: number; body: BoardResponse } | null = null;
+  app.get('/api/board', (req, res) => {
+    const user = viewer(req);
+    if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
+    if (!extras.board) return res.json({ rows: [], solUsd: null, generatedAt: new Date().toISOString(), tradeFeed: null } satisfies BoardResponse);
+    const now = Date.now();
+    if (!boardCache || now - boardCache.at > 2_000) boardCache = { at: now, body: extras.board() };
+    const body = boardCache.body;
+    res.json(canSeeSafety(user) ? body : { ...body, rows: body.rows.map((r) => ({ ...r, safety: null })) });
+  });
+
+  // One coin's live signal and Telegram calls (board detail panel).
+  app.get('/api/coin/:mint', (req, res) => {
+    const user = viewer(req);
+    if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
+    const mint = String(req.params.mint);
+    res.json({ signal: extras.signalFor?.(mint) ?? null, telegram: extras.telegramFor?.(mint) ?? null });
   });
 
   // Strongest pump.fun signals right now (same plan as the Pump.fun tab).

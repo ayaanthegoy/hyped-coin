@@ -24,7 +24,7 @@ import type { SecurityProvider } from '../security/providers/SecurityProvider.js
 import { scoreSafety } from '../security/safetyScorer.js';
 import { PF_HYPE_VERSION, pfHypeV0 } from './pfHypeV0.js';
 import { PF_HYPE1_VERSION, pfHypeV1, TIERS, explainTier } from './pfHypeV1.js';
-import type { PumpSignal, WalletInfo } from '../../shared/types.js';
+import type { BoardRow, PumpSignal, WalletInfo } from '../../shared/types.js';
 import { BotTracker, CoinWallets, PumpTradeFeed, type TradeEvent, type TradeFeedStats } from './pumpTrades.js';
 import {
   coinMetadata,
@@ -96,6 +96,12 @@ interface Coin {
   mayhem: boolean;
   /** Virtual token reserves before any buy (raw units), to measure curve progress for any curve settings. */
   vTok0: number | null;
+  /** Virtual minus real token reserves (fixed for a coin's life), from its first on-chain read. */
+  tokOffset?: number | null;
+  /** Total token supply (raw units) from the on-chain read (1B tokens for standard and mayhem coins as of Dec 2026). */
+  supplyRaw?: number;
+  /** When `progress` was last read on chain. */
+  progressAt?: number;
   /** Launch values checked against the curve on chain (the feed assumes the standard curve). */
   chainBase?: boolean;
   /** Curve started at a non-standard price (null until read on chain). */
@@ -153,6 +159,33 @@ export function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
     timer = setTimeout(() => reject(new Error(`job exceeded ${ms / 1000}s deadline`)), ms);
   });
   return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Market cap after the latest trade: price from the trade's virtual reserves (right for any starting price,
+ * mayhem coins included) times the supply, 1B tokens unless the coin's own supply was read on chain.
+ * Checked 18 Dec: 8 mayhem and 4 standard curves all had 1B supply and the standard reserve offset.
+ */
+export function liveMcSol(c: { supplyRaw?: number }, trade: { mcSol: number } | null): number | null {
+  if (!trade) return null;
+  return c.supplyRaw ? trade.mcSol * (c.supplyRaw / 1e15) : trade.mcSol;
+}
+
+/** pump.fun standard curve: virtual minus real token reserves (1,073,000,000 − 793,100,000 tokens, raw units). */
+const STANDARD_TOK_OFFSET = 279_900_000_000_000;
+
+/**
+ * Curve progress from the latest trade (seconds old) rather than the last on-chain read (minutes old).
+ * Uses the coin's own reserve offset once read on chain; before that, the standard curve's when the starting
+ * token reserves match it.
+ */
+export function liveProgress(c: { vTok0: number | null; tokOffset?: number | null; mayhem: boolean; progressAt?: number }, trade: { t: number; vTokRaw: number } | null): number | null {
+  if (!trade || !c.vTok0) return null;
+  if (c.progressAt && c.progressAt >= trade.t) return null;
+  const standard = Math.abs(c.vTok0 / 1_073_000_000_000_000 - 1) < 0.01;
+  const offset = c.tokOffset ?? (standard ? STANDARD_TOK_OFFSET : null);
+  if (offset === null || c.vTok0 <= offset) return null;
+  return Math.max(0, Math.min(100, (100 * (c.vTok0 - trade.vTokRaw)) / (c.vTok0 - offset)));
 }
 
 export class PumpfunCohort {
@@ -293,6 +326,88 @@ export class PumpfunCohort {
   /** Latest signal for a coin the recorder follows (null if not followed). */
   signalFor(mint: string): PumpSignal | null {
     return this.live.get(mint) ?? null;
+  }
+
+  /** Live market cap in USD (latest trade, else latest snapshot); null if unknown. */
+  mcUsd(mint: string): number | null {
+    const c = this.coins.get(mint);
+    const usd = this.sol?.usd;
+    if (!c || !usd) return null;
+    const trade = c.status === 'curve' ? this.wallets.get(mint)?.lastMarketCap() ?? null : null;
+    return (liveMcSol(c, trade) ?? c.last?.mc ?? c.base.mc) * usd;
+  }
+
+  tradeFeedConnected(): boolean | null {
+    return this.tradeFeed ? this.tradeFeed.stats.connected : null;
+  }
+
+  solPriceUsd(): number | null {
+    return this.sol?.usd ?? null;
+  }
+
+  /**
+   * Rows for the Pump.fun board: the newest coins, coins past STRETCH_PCT on the curve, and coins that graduated,
+   * all within the 24 h the recorder follows them, plus any mints in `extra` it still holds.
+   */
+  boardRows(opts: { newest: number; stretchPct: number; extra?: Iterable<string> }): BoardRow[] {
+    const usd = this.sol?.usd ?? null;
+    const now = Date.now();
+    const all = [...this.coins.values()].filter((c) => c.status !== 'gone');
+    const pick = new Map<string, Coin>();
+    for (const c of [...all].sort((a, b) => b.createdAt - a.createdAt).slice(0, opts.newest)) pick.set(c.mint, c);
+    for (const c of all) if (c.status === 'amm' || (liveProgress(c, this.wallets.get(c.mint)?.lastMarketCap() ?? null) ?? c.progress) >= opts.stretchPct) pick.set(c.mint, c);
+    for (const m of opts.extra ?? []) {
+      const c = this.coins.get(m);
+      if (c && c.status !== 'gone') pick.set(m, c);
+    }
+    const out: BoardRow[] = [];
+    for (const c of pick.values()) {
+      const w = this.wallets.get(c.mint);
+      const sum = w?.summary((x) => this.bots.isBot(x), this.smart) ?? null;
+      const win = w?.window(now) ?? null;
+      const lastTrade = w?.lastMarketCap() ?? null;
+      // After graduation the price comes from the DEX snapshot, not the last curve trade.
+      const mcSol = (c.status === 'curve' ? liveMcSol(c, lastTrade) : null) ?? c.last?.mc ?? c.base.mc;
+      const progress = c.status === 'amm' ? 100 : liveProgress(c, lastTrade) ?? c.progress;
+      // 5-minute change from the snapshot history (carried forward), against the live value.
+      let ref: Sample | null = null;
+      for (const h of c.hist1 ?? []) if (h.t <= now - 5 * MIN) ref = h;
+      // The feed's launch value assumes the standard 30-SOL start; only trust it once checked on chain.
+      if (!ref && now - c.createdAt < 5 * MIN && c.chainBase) ref = c.base;
+      const sig = this.live.get(c.mint);
+      const partial = c.createdAt < this.tradeFeedSince;
+      const sf = c.safety;
+      out.push({
+        mint: c.mint,
+        name: c.name ?? null,
+        symbol: c.symbol ?? null,
+        image: c.meta?.image ?? null,
+        createdAt: c.createdAt,
+        createdIsPool: false,
+        stage: c.status === 'amm' ? 'graduated' : progress >= opts.stretchPct ? 'stretch' : 'new',
+        curvePct: Math.round(progress * 10) / 10,
+        mcUsd: usd ? mcSol * usd : null,
+        change5m: ref && ref.mc > 0 ? Math.round(((mcSol - ref.mc) / ref.mc) * 1000) / 10 : null,
+        vol5mUsd: win && usd ? win.volSol * usd : null,
+        buys5m: win?.buys ?? null,
+        sells5m: win?.sells ?? null,
+        buyers: sum && !partial ? sum.ub : null,
+        top3Share: sum && !partial ? sum.top3 : null,
+        sniperSol: sum && !partial ? sum.snipeSol : null,
+        creatorSoldSol: sum ? sum.devSold : null,
+        botShare: sum && sum.ub > 0 ? sum.bots / sum.ub : null,
+        creatorCoins: c.creatorCoins ?? this.creators.get(c.creator) ?? null,
+        mayhem: c.mayhem,
+        socials: { x: c.meta?.twitter ?? null, telegram: c.meta?.telegram ?? null, web: c.meta?.website ?? null },
+        socialsKnown: c.metaTried,
+        signal: sig ? sig.score : null,
+        signalPeak: this.peaks.get(c.mint)?.score ?? null,
+        safety: sf && sf.onChain ? { score: sf.score, grade: sf.grade as 'green' | 'yellow' | 'red' } : null,
+        telegram: null,
+        source: 'recorder',
+      });
+    }
+    return out;
   }
 
   /** Safety grade the recorder found for a coin, if checked. */
@@ -554,7 +669,10 @@ export class PumpfunCohort {
       if (mc === null) return;
       if (!c.chainBase) this.fixLaunch(c, s, now);
       c.status = 'curve';
+      c.tokOffset = s.virtualTokenReserves - s.realTokenReserves;
+      c.supplyRaw = s.tokenTotalSupply;
       c.progress = curveProgressPct(s, c.vTok0);
+      c.progressAt = now;
       this.record(c, now, mc, realSol(s));
     });
   }

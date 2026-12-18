@@ -12,10 +12,9 @@ import { useLiveFeed } from './hooks/useLiveFeed';
 import { useNow } from './hooks/useNow';
 import { useWatchlist } from './lib/watchlist';
 import { usePlan } from './lib/plan';
-import { Backdrop } from './components/Backdrop';
 import { LockedPanel } from './components/Locked';
-import { Reticle } from './components/Reticle';
 import { ChannelTrustPage, MethodologyPage } from './components/Signals';
+import { Board } from './components/board/Board';
 
 const MODE_KEY = 'hc-mode';
 
@@ -89,22 +88,30 @@ export default function App() {
 
   return (
     <>
-      <Backdrop />
-      <Reticle />
-    <div className="relative z-10 mx-auto max-w-[1400px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <Header stats={snapshot?.stats ?? null} state={state} mode={mode} launches={launches} safetyLocked={info ? !info.safety : false} />
-      <ModeTabs mode={mode} onChanged={setMode} />
-      <div className="-mt-3 flex justify-end gap-4 text-xs">
-        <button onClick={() => setPage('trust')} className="text-slate-400 transition-colors hover:text-lime-200">
-          Telegram channel trust
-        </button>
-        <button onClick={() => setPage('method')} className="text-slate-400 transition-colors hover:text-lime-200">
-          How the scores work
-        </button>
-      </div>
+    <div className="relative z-10 mx-auto max-w-[1720px] space-y-4 px-4 py-3 sm:px-6 lg:px-8">
+      <Header
+        stats={snapshot?.stats ?? null}
+        state={state}
+        mode={mode}
+        launches={launches}
+        safetyLocked={info ? !info.safety : false}
+        nav={<ModeTabs mode={mode} onChanged={setMode} />}
+        links={
+          <>
+            <button onClick={() => setPage('trust')} className="text-ink-400 hover:text-ink-100">
+              Channel trust
+            </button>
+            <button onClick={() => setPage('method')} className="text-ink-400 hover:text-ink-100">
+              Methodology
+            </button>
+          </>
+        }
+      />
 
       {mode && locked && locked.requiredPlan !== 'free' ? (
         <LockedPanel mode={mode} requiredPlan={locked.requiredPlan} />
+      ) : mode === 'pumpfun' ? (
+        <Board />
       ) : mode && mode !== 'hype' ? (
         <LaunchView key={mode} mode={mode} launches={launches} error={snapshot?.mode === mode ? snapshot.launchSourceError : null} controls={controls} />
       ) : (
