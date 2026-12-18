@@ -36,4 +36,5 @@ test('views and entities', () => {
   assert.equal(parseViews('3.4M'), 3_400_000);
   assert.equal(parseViews(undefined), null);
   assert.equal(decodeEntities('&lt;a&gt; &#x24;X &quot;'), '<a> $X "');
+  assert.equal(decodeEntities('$&lrm;GEM'), '$GEM');
 });

@@ -200,6 +200,11 @@ export class TelegramListener {
     return { name: `Channel ${c?.label ?? '?'}`, url: () => null };
   }
 
+  /** Mints called by a tracked channel in the last 48 h. */
+  calledMints(): string[] {
+    return [...this.byMint.keys()];
+  }
+
   /** Telegram activity for a token (null when no tracked channel called it in the last 48 h). */
   activityFor(mint: string): TelegramActivity | null {
     const list = this.byMint.get(mint);

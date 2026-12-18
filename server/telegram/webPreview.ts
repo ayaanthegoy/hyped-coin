@@ -16,7 +16,11 @@ export interface PreviewPost {
   parts: PostParts;
 }
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  // Invisible direction / joiner marks Telegram puts around names: dropped.
+  lrm: '', rlm: '', zwj: '', zwnj: '', shy: '',
+};
 export function decodeEntities(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
     if (e[0] === '#') {

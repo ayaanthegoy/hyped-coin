@@ -304,10 +304,11 @@ export class PumpfunCohort {
    * The coins this recorder follows, in the shape of pump.fun's coin list, for the Pump.fun tab
    * (pump.fun's own list endpoint was withdrawn). Newest first.
    */
-  feedCoins(): FeedCoin[] {
+  feedCoins(only?: Iterable<string>): FeedCoin[] {
     const usd = this.sol?.usd ?? null;
     const out: FeedCoin[] = [];
-    for (const c of this.coins.values()) {
+    const list = only ? [...only].map((m) => this.coins.get(m)).filter((c): c is Coin => Boolean(c)) : this.coins.values();
+    for (const c of list) {
       if (c.status === 'gone') continue;
       const mc = c.last?.mc ?? c.base.mc;
       out.push({

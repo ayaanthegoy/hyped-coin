@@ -184,11 +184,11 @@ function bootstrap() {
 
   if (recorder) worker.on('update', () => recorder.onScan());
 
-  return { db, worker, apify, alerts, telegram, recorder };
+  return { db, worker, apify, alerts, telegram, recorder, launchTrackers };
 }
 
 async function main() {
-  const { db, worker, apify, alerts, telegram, recorder } = bootstrap();
+  const { db, worker, apify, alerts, telegram, recorder, launchTrackers } = bootstrap();
 
   if (process.argv.includes('--once')) {
     worker.watch('hype');
@@ -223,6 +223,8 @@ async function main() {
           record: recorder ? (row) => recorder.store.append('telegram', row) : undefined,
         })
       : null;
+  // Coins called on Telegram stay on the Pump.fun tab while the recorder follows them (24 h).
+  if (listener && recorder) launchTrackers.pumpfun.setPinned(() => recorder.pumpfun.feedCoins(listener.calledMints()));
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
   const shippedChannels = loadChannels();
 

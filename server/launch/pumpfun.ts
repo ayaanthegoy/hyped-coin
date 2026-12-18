@@ -68,6 +68,12 @@ export class PumpfunTracker {
   setFallback(fn: () => PumpCoin[]): void {
     this.fallback = fn;
   }
+  /** Coins called on Telegram: kept on the tab whatever their age (while the source still has them). */
+  private pinned: (() => PumpCoin[]) | null = null;
+  private pinnedIds = new Set<string>();
+  setPinned(fn: () => PumpCoin[]): void {
+    this.pinned = fn;
+  }
 
   constructor(
     private readonly db: JsonDb,
@@ -102,6 +108,9 @@ export class PumpfunTracker {
       }
       let n = 0;
       for (const c of fresh) if (this.upsert(c, now)) n++;
+      const pins = this.pinned?.() ?? [];
+      this.pinnedIds = new Set(pins.map((c) => `pumpfun:${c.mint}`));
+      for (const c of pins) if (this.upsert(c, now)) n++;
       const graduating = new Set<string>();
       for (const c of top) {
         if (progress(c) < this.graduatingPct || graduated(c)) continue;
@@ -253,7 +262,7 @@ export class PumpfunTracker {
     let n = 0;
     for (const l of mine) {
       const stale = now - Date.parse(l.updatedAt) > 30 * 60_000;
-      const old = l.status !== 'graduating' && l.launchAt && now - Date.parse(l.launchAt) > 3 * 3_600_000;
+      const old = l.status !== 'graduating' && !this.pinnedIds.has(l.id) && l.launchAt && now - Date.parse(l.launchAt) > 3 * 3_600_000;
       if (stale || old) {
         this.db.deleteLaunch(l.id);
         n++;
