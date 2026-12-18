@@ -145,3 +145,25 @@ L.push('', `Telegram hype examples: one average channel = ${telegramHype([{ chan
 fs.writeFileSync('data/analysis/telegram-trust.md', L.join('\n') + '\n');
 console.log(L.join('\n'));
 void shrink;
+
+// ---- 3. Channel file shipped with the server (live listener + dashboard) ----
+const peers: Record<string, { id: string; accessHash: string }> = JSON.parse(fs.readFileSync(`${DIR}/peers.json`, 'utf8'));
+const tokensAll = new Map<string, Set<string>>();
+for (const g of allCalls) (tokensAll.get(g.channel) ?? tokensAll.set(g.channel, new Set()).get(g.channel)!).add(g.token!);
+const chanList = fs.readFileSync(`${DIR}/channels.txt`, 'utf8').split(/\r?\n/).map((s) => s.trim().replace(/^@/, '')).filter((s) => s && !s.startsWith('#'));
+const groupOf = new Map((JSON.parse(fs.readFileSync(`${DIR}/channel-report.json`, 'utf8')).channels as { channel: string; group: string }[]).map((r) => [r.channel.toLowerCase(), r.group.startsWith('feed') ? 'feed' : 'curated']));
+const shipped = chanList.map((ch) => {
+  const t = trust.get(ch);
+  const peer = peers[ch.toLowerCase()];
+  return {
+    username: ch,
+    label: anon(ch),
+    id: peer?.id ?? null,
+    accessHash: peer?.accessHash ?? null,
+    group: groupOf.get(ch.toLowerCase()) ?? 'curated',
+    trust: t ?? null,
+    copyPeers: chanList.filter((o) => o !== ch && tokensAll.has(o) && tokensAll.has(ch) && overlap(tokensAll.get(ch)!, tokensAll.get(o)!) >= 0.3),
+  };
+});
+fs.writeFileSync('server/telegram/channels.json', JSON.stringify({ version: 'tg-trust-2', builtAt: new Date().toISOString(), channels: shipped }, null, 1));
+console.log(`wrote server/telegram/channels.json (${shipped.length} channels)`);

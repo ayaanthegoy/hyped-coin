@@ -33,6 +33,7 @@ import { timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { FeedSnapshot, LaunchDetail, ScanIntervalSettings, ScanMode, ScanModeSettings, ScanNowResponse, TokenDetail } from '../shared/types.js';
+import type { ChannelTrustCard, Launch, PumpSignal, SignalRow, TelegramActivity, Token } from '../shared/types.js';
 import type { AuthChallenge, AuthSession } from '../shared/types.js';
 import type { Plan, UserAccount } from '../shared/types.js';
 import { CHAINS, KIND_MODE, modePlan, PLAN_LABEL, PLAN_MODES, PLANS, SCAN_MODES } from '../shared/types.js';
@@ -81,7 +82,16 @@ const envDefaultIntervalSec = (): number | undefined => {
   return Number.isInteger(n) && n >= 0 ? n : undefined;
 };
 
-export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSource | null, alerts: AlertEngine, telegram: TelegramBot | null) {
+/** Research-backed extras (all optional: the dashboard works without the recorder or the listener). */
+export interface ApiExtras {
+  signalFor?: (mint: string) => PumpSignal | null;
+  topSignals?: (min: number, limit: number) => { mint: string; name: string | null; symbol: string | null; signal: PumpSignal }[];
+  telegramFor?: (mint: string) => TelegramActivity | null;
+  channelCards?: () => ChannelTrustCard[];
+  listenerStatus?: () => object | null;
+}
+
+export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSource | null, alerts: AlertEngine, telegram: TelegramBot | null, extras: ApiExtras = {}) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -93,9 +103,16 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
     return SCAN_MODES.includes(m as ScanMode) ? (m as ScanMode) : PLAN_MODES[planOf(user)][0];
   };
   const lockedMsg = (mode: ScanMode) => `${PLAN_LABEL[modePlan(mode)]} plan required for this tab.`;
+  /** Attach the recorder's signal and Telegram calls to pump.fun launches, and Telegram calls to Solana tokens. */
+  const enrichLaunch = (l: Launch): Launch => {
+    if (l.kind !== 'pumpfun' || !l.ca) return l;
+    return { ...l, signal: extras.signalFor?.(l.ca) ?? null, telegram: extras.telegramFor?.(l.ca) ?? null };
+  };
+  const enrichToken = (t: Token): Token => (t.chain === 'solana' && extras.telegramFor ? { ...t, telegram: extras.telegramFor(t.address) } : t);
   /** A snapshot as this visitor may see it: modes outside their plan come back empty and locked. */
   const view = (mode: ScanMode, user: UserAccount | null): FeedSnapshot => {
-    const snap = worker.snapshot(mode);
+    const raw = worker.snapshot(mode);
+    const snap = { ...raw, tokens: raw.tokens.map(enrichToken), launches: raw.launches.map(enrichLaunch) };
     if (!canOpen(user, mode)) return { ...snap, tokens: [], launches: [], launchSourceError: null, locked: { requiredPlan: modePlan(mode) } };
     if (canSeeSafety(user)) return { ...snap, locked: null, safetyLocked: false };
     // Free: the scores never leave the server.
@@ -201,6 +218,26 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
         /* best effort: a missing note only means the file is kept */
       }
     });
+  });
+
+  // Strongest pump.fun signals right now (same plan as the Pump.fun tab).
+  app.get('/api/signals', (req, res) => {
+    const user = viewer(req);
+    if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
+    const min = Math.max(60, Math.min(95, Number(req.query.min) || 80));
+    const rows: SignalRow[] = (extras.topSignals?.(min, 30) ?? []).map((r) => ({
+      ...r,
+      telegram: extras.telegramFor?.(r.mint) ?? null,
+      pumpUrl: `https://pump.fun/coin/${r.mint}`,
+    }));
+    res.json({ rows, recording: Boolean(extras.topSignals) });
+  });
+
+  // Channel Trust Scores (a safety feature: same plan as Safety Scores).
+  app.get('/api/telegram/channels', (req, res) => {
+    const user = viewer(req);
+    if (!canSeeSafety(user)) return res.status(403).json({ error: 'Pro plan required for channel trust scores.', upgrade: true });
+    res.json({ channels: extras.channelCards?.() ?? [], listener: extras.listenerStatus?.() ?? null });
   });
 
   app.get('/api/plan', (req, res) => {
@@ -347,7 +384,8 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
     const mode = KIND_MODE[launch.kind];
     const user = viewer(req);
     if (!canOpen(user, mode)) return res.status(403).json({ error: lockedMsg(mode), upgrade: true });
-    const body: LaunchDetail = { launch: canSeeSafety(user) ? launch : { ...launch, safety: null } };
+    const full = enrichLaunch(launch);
+    const body: LaunchDetail = { launch: canSeeSafety(user) ? full : { ...full, safety: null } };
     res.json(body);
   });
 

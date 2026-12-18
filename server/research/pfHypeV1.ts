@@ -116,3 +116,30 @@ export function pfHypeV1(x: PfHype1Input, tiers: Tier[] = TIERS): { score: numbe
   for (const t of tiers) if (t.score > score && holds(t.rule, features)) score = t.score;
   return { score, features };
 }
+
+/** Plain words for one condition (dashboard "why" lines). Display only: does not affect scoring. */
+const WORDS: Record<FeatureKey, (op: string, v: number) => string> = {
+  ageMin: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} min old`,
+  bp: (op, v) => `bonding curve ${op === '>=' ? 'at least' : 'at most'} ${v}% full`,
+  rs: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} SOL in the curve`,
+  in1: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} SOL bought in the last minute`,
+  in3: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} SOL bought in the last 3 min`,
+  in5: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} SOL bought in the last 5 min`,
+  mr1: (op, v) => (op === '>=' ? `price up ${v}x or more in the last minute` : `price at most ${v}x the level 1 min ago`),
+  mr3: (op, v) => (op === '>=' ? `price up ${v}x or more in the last 3 min` : `price at most ${v}x the level 3 min ago`),
+  mr5: (op, v) => (op === '>=' ? (v < 1 ? `price not down more than ${Math.round((1 - v) * 100)}% over 5 min` : `price up ${v}x or more in the last 5 min`) : `price at most ${v}x the level 5 min ago`),
+  dd: (op, v) => (op === '<=' ? (v >= 0.99 ? 'not collapsed from its peak' : `no more than ${Math.round(v * 100)}% below its peak`) : `at least ${Math.round(v * 100)}% below its peak`),
+  tx: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} trades a minute`,
+  txCapped: () => 'trade count at the lookup maximum',
+  soc: (op, v) => `${op === '>=' ? 'at least' : 'at most'} ${v} social link${v === 1 ? '' : 's'}`,
+  mayhem: (op) => (op === '<=' ? 'not a mayhem-mode coin' : 'a mayhem-mode coin'),
+  curve: (op) => (op === '>=' ? 'still on the bonding curve' : 'graduated'),
+  devBuy: (op, v) => `creator's launch buy ${op === '>=' ? 'at least' : 'at most'} ${v} SOL`,
+  creatorCoins: (op, v) => `creator has launched ${op === '<=' ? 'no more than' : 'at least'} ${v} coins`,
+};
+export const describeCondition = (c: Condition) => WORDS[c.f](c.op, c.v);
+
+/** Conditions of a tier, each marked met / not met for these features (for "why this score" panels). */
+export function explainTier(tier: Tier, f: PfHype1Features): { text: string; met: boolean }[] {
+  return tier.rule.map((c) => ({ text: describeCondition(c), met: holds([c], f) }));
+}

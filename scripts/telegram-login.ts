@@ -9,6 +9,9 @@
  * TELEGRAM_2FA_PASSWORD=... before the `code` step (it is removed from .env afterwards),
  * so it never appears in the terminal or chat.
  *
+ * Add --server to make a SEPARATE session for the live listener on the server (saved as TELEGRAM_SESSION_SERVER),
+ * so the laptop and the server never share one session (Telegram can end a session used from two places at once).
+ *
  * The session string equals access to the account: it is written only to .env.
  * To revoke it: Telegram → Settings → Devices → end the "HypedCoin Reader" session.
  */
@@ -27,12 +30,14 @@ if (!apiId || !apiHash) {
 
 const PENDING = path.resolve('data/telegram/login-pending.json');
 const ENV = path.resolve('.env');
-const [step, arg] = process.argv.slice(2);
+const SERVER = process.argv.includes('--server');
+const [step, arg] = process.argv.slice(2).filter((a) => a !== '--server');
+const SESSION_KEY = SERVER ? 'TELEGRAM_SESSION_SERVER' : 'TELEGRAM_SESSION';
 
 const client = (session = '') =>
   new TelegramClient(new StringSession(session), apiId, apiHash, {
     connectionRetries: 3,
-    deviceModel: 'HypedCoin Reader',
+    deviceModel: SERVER ? 'HypedCoin Listener (server)' : 'HypedCoin Reader',
     appVersion: '1.0',
     systemVersion: 'server',
   });
@@ -58,7 +63,7 @@ if (step === 'send') {
   fs.writeFileSync(PENDING, JSON.stringify({ phone, phoneCodeHash, session: c.session.save() as unknown as string, at: Date.now() }));
   await c.disconnect();
   console.log(`Code sent ${isCodeViaApp ? 'to your Telegram app (check the "Telegram" chat)' : 'by SMS'}.`);
-  console.log('Next: npm run telegram:login -- code <the code>');
+  console.log(`Next: npm run telegram:login -- code <the code>${SERVER ? ' --server' : ''}`);
   process.exit(0);
 }
 
@@ -88,10 +93,10 @@ if (step === 'code') {
     await c.signInWithPassword({ apiId, apiHash }, { password: async () => password, onError: async (e) => { throw e; } });
   }
   const me = (await c.getMe()) as Api.User;
-  setEnv('TELEGRAM_SESSION', c.session.save() as unknown as string, ['TELEGRAM_2FA_PASSWORD']);
+  setEnv(SESSION_KEY, c.session.save() as unknown as string, ['TELEGRAM_2FA_PASSWORD']);
   fs.rmSync(PENDING, { force: true });
   await c.disconnect();
-  console.log(`Signed in as ${me.firstName ?? ''}${me.username ? ` (@${me.username})` : ''}. TELEGRAM_SESSION saved to .env${process.env.TELEGRAM_2FA_PASSWORD ? '; TELEGRAM_2FA_PASSWORD removed from .env' : ''}.`);
+  console.log(`Signed in as ${me.firstName ?? ''}${me.username ? ` (@${me.username})` : ''}. ${SESSION_KEY} saved to .env${process.env.TELEGRAM_2FA_PASSWORD ? '; TELEGRAM_2FA_PASSWORD removed from .env' : ''}.`);
   process.exit(0);
 }
 

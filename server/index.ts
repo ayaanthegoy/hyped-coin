@@ -30,6 +30,7 @@ import { MockSecurityProvider } from './security/providers/mockSecurityProvider.
 import type { SecurityProvider } from './security/providers/SecurityProvider.js';
 import { ScannerWorker } from './worker.js';
 import { ResearchRecorder } from './research/recorder.js';
+import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -208,7 +209,32 @@ async function main() {
 
   void telegram?.start();
   recorder?.start();
-  const app = createApi(db, worker, apify, alerts, telegram);
+
+  // Live Telegram listener (read-only), off unless TELEGRAM_LISTENER=on and a session is configured.
+  const tl = config.telegramListener;
+  const listener =
+    tl.enabled && tl.apiId && tl.apiHash && tl.session
+      ? new TelegramListener({
+          apiId: tl.apiId,
+          apiHash: tl.apiHash,
+          session: tl.session,
+          showNames: tl.showNames,
+          resolve: (a) => recorder?.pumpfun.mintForCurve(a) ?? null,
+          safetyOf: (m) => recorder?.pumpfun.safetyGrade(m) ?? null,
+          record: recorder ? (row) => recorder.store.append('telegram', row) : undefined,
+        })
+      : null;
+  if (tl.enabled && !listener) log.warn('TELEGRAM_LISTENER=on but TELEGRAM_API_ID / TELEGRAM_API_HASH / session are missing: listener off');
+  listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
+  const shippedChannels = loadChannels();
+
+  const app = createApi(db, worker, apify, alerts, telegram, {
+    signalFor: (mint) => recorder?.pumpfun.signalFor(mint) ?? null,
+    topSignals: (min, limit) => recorder?.pumpfun.topSignals(min, limit) ?? [],
+    telegramFor: (mint) => listener?.activityFor(mint) ?? null,
+    channelCards: () => listener?.cards() ?? channelCards(shippedChannels, tl.showNames),
+    listenerStatus: () => (listener ? listener.stats : null),
+  });
   const server = app.listen(config.port, () => log.info(`API listening on http://localhost:${config.port}`));
   worker.start();
 
@@ -216,6 +242,7 @@ async function main() {
     log.info('shutting down…');
     worker.stop();
     telegram?.stop();
+    void listener?.stop();
     recorder?.stop();
     db.save();
     server.close(() => process.exit(0));

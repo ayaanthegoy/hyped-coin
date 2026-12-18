@@ -139,6 +139,17 @@ export const config = {
     scanNowCooldownSec: Math.max(0, num('SCAN_NOW_COOLDOWN_SECONDS', 120)),
   },
 
+  telegramListener: {
+    /** Read-only live listener for the tracked Telegram channels: on | off. */
+    enabled: str('TELEGRAM_LISTENER', 'off') === 'on',
+    apiId: num('TELEGRAM_API_ID', 0),
+    apiHash: str('TELEGRAM_API_HASH'),
+    /** A session made for the server (npm run telegram:login -- --server), so the laptop's session is never shared. */
+    session: str('TELEGRAM_SESSION_SERVER') || str('TELEGRAM_SESSION'),
+    /** Show channel @names and post links on the dashboard (false = labels such as "Channel C4"). */
+    showNames: str('TELEGRAM_SHOW_NAMES', 'false') === 'true',
+  },
+
   research: {
     /** Record evidence for the backtest (docs/study-protocol.md). */
     enabled: str('RESEARCH_ENABLED', 'true') !== 'false',

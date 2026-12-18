@@ -23,7 +23,8 @@ import { scorePumpfun } from '../security/launchSafety.js';
 import type { SecurityProvider } from '../security/providers/SecurityProvider.js';
 import { scoreSafety } from '../security/safetyScorer.js';
 import { PF_HYPE_VERSION, pfHypeV0 } from './pfHypeV0.js';
-import { PF_HYPE1_VERSION, pfHypeV1 } from './pfHypeV1.js';
+import { PF_HYPE1_VERSION, pfHypeV1, TIERS, explainTier } from './pfHypeV1.js';
+import type { PumpSignal, WalletInfo } from '../../shared/types.js';
 import { BotTracker, CoinWallets, PumpTradeFeed, type TradeEvent, type TradeFeedStats } from './pumpTrades.js';
 import {
   coinMetadata,
@@ -102,6 +103,8 @@ interface Coin {
   creatorCoins?: number;
   /** pf-hype-1 history (11 min, so a 5-minute lookback always finds an earlier snapshot); kept apart from v0's `hist`. */
   hist1?: Sample[];
+  name?: string | null;
+  symbol?: string | null;
 }
 
 export interface PumpfunCohortOptions {
@@ -161,6 +164,10 @@ export class PumpfunCohort {
   private readonly bots = new BotTracker();
   private smart: ReadonlySet<string> = new Set();
   private tradeRows = 0;
+  // Dashboard view of the latest scores (not persisted).
+  private readonly live = new Map<string, PumpSignal>();
+  private readonly peaks = new Map<string, { score: number; at: string }>();
+  private readonly curveToMint = new Map<string, string>();
   private botTimer: NodeJS.Timeout | null = null;
 
   constructor(
@@ -239,7 +246,62 @@ export class PumpfunCohort {
     this.tradeBuf.delete(c.mint);
   }
 
+  private walletInfo(c: Coin): WalletInfo | null {
+    const w = this.wallets.get(c.mint)?.summary((x) => this.bots.isBot(x), this.smart);
+    if (!w) return null;
+    return { buyers: w.ub, sellers: w.us, boughtSol: w.bSol, soldSol: w.sSol, top3Share: w.top3, snipers: w.snipe, sniperSol: w.snipeSol, creatorSoldSol: w.devSold, botBuyers: w.bots, partial: c.createdAt < this.tradeFeedSince };
+  }
+
+  private updateLive(c: Coin, now: number, age: number, mc: number, oldScore: number, h1: ReturnType<typeof pfHypeV1>): void {
+    const at = new Date(now).toISOString();
+    const prev = this.peaks.get(c.mint);
+    if (h1.score > 0 && (!prev || h1.score > prev.score)) this.peaks.set(c.mint, { score: h1.score, at });
+    // "Why": the tier reached, or the lowest tier not yet reached (what it would take).
+    const shown = TIERS.find((t) => t.score === h1.score) ?? [...TIERS].sort((a, b) => a.score - b.score)[0];
+    this.live.set(c.mint, {
+      score: h1.score,
+      version: PF_HYPE1_VERSION,
+      why: { tier: shown.score, conditions: explainTier(shown, h1.features) },
+      peak: this.peaks.get(c.mint) ?? null,
+      oldScore,
+      wallets: this.tradeFeed ? this.walletInfo(c) : null,
+      marketCapSol: Math.round(mc * 100) / 100,
+      bondingPct: Math.round(c.progress * 10) / 10,
+      ageMin: Math.round(age / MIN),
+      at,
+    });
+  }
+
+  /** Latest signal for a coin the recorder follows (null if not followed). */
+  signalFor(mint: string): PumpSignal | null {
+    return this.live.get(mint) ?? null;
+  }
+
+  /** Safety grade the recorder found for a coin, if checked. */
+  safetyGrade(mint: string): 'green' | 'yellow' | 'red' | null {
+    return (this.coins.get(mint)?.safety?.grade as 'green' | 'yellow' | 'red' | undefined) ?? null;
+  }
+
+  /** Mint for a pump.fun bonding-curve address (Telegram calls sometimes post the curve). */
+  mintForCurve(curve: string): string | null {
+    return this.curveToMint.get(curve) ?? null;
+  }
+
+  /** Coins scoring at least `min` right now (scored within the last 10 minutes), strongest and newest first. */
+  topSignals(min = 80, limit = 30): { mint: string; name: string | null; symbol: string | null; signal: PumpSignal }[] {
+    const now = Date.now();
+    const out: { mint: string; name: string | null; symbol: string | null; signal: PumpSignal }[] = [];
+    for (const [mint, sig] of this.live) {
+      if (sig.score < min || now - Date.parse(sig.at) > 10 * MIN) continue;
+      const c = this.coins.get(mint);
+      out.push({ mint, name: c?.name ?? null, symbol: c?.symbol ?? null, signal: sig });
+    }
+    return out.sort((a, b) => b.signal.score - a.signal.score || a.signal.ageMin - b.signal.ageMin).slice(0, limit);
+  }
+
   private forgetTrades(mint: string): void {
+    this.live.delete(mint);
+    this.peaks.delete(mint);
     this.wallets.delete(mint);
     this.tradeBuf.delete(mint);
     this.tradeFlushed.delete(mint);
@@ -306,6 +368,8 @@ export class PumpfunCohort {
       this.creators.set(creator, (this.creators.get(creator) ?? 0) + 1);
       const coin: Coin = {
         creatorCoins: this.creators.get(creator),
+        name: typeof m.name === 'string' ? m.name.slice(0, 60) : null,
+        symbol: typeof m.symbol === 'string' ? m.symbol.slice(0, 20) : null,
         mint: m.mint,
         curve: m.bondingCurveKey,
         creator,
@@ -331,6 +395,7 @@ export class PumpfunCohort {
         liquidityUsd: null,
       };
       this.coins.set(m.mint, coin);
+      this.curveToMint.set(m.bondingCurveKey, m.mint);
       this.stats.followed++;
       this.store.append('pumpfun', {
         ev: 'create',
@@ -537,6 +602,8 @@ export class PumpfunCohort {
       },
     });
 
+    this.updateLive(c, now, age, mc, hype.score, hype1);
+
     let checkpoint: string | null = null;
     while (c.checkpoints < CHECKPOINTS.length && age >= CHECKPOINTS[c.checkpoints]) {
       checkpoint = label(CHECKPOINTS[c.checkpoints]);
@@ -598,6 +665,7 @@ export class PumpfunCohort {
     this.maybeFlushTrades(c, now);
     if (age >= TRACK_MS) {
       this.coins.delete(c.mint);
+      this.curveToMint.delete(c.curve);
       this.forgetTrades(c.mint);
       return;
     }
@@ -686,6 +754,7 @@ export class PumpfunCohort {
       c.mayhem ??= false;
       c.vTok0 ??= null;
       this.coins.set(c.mint, c);
+      this.curveToMint.set(c.curve, c.mint);
     }
     log.info(`resumed ${this.coins.size} coins from the last run`);
   }

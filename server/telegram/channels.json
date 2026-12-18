@@ -1,0 +1,882 @@
+{
+  "version": "tg-trust-2",
+  "builtAt": "2026-12-18T05:54:21.966Z",
+  "channels": [
+    {
+      "username": "F2",
+      "label": "F2",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 64,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.7358717911005013,
+            "detail": "67 of 288 lost 90%+ in 24 h; adjusted 26%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.6057791192528617,
+            "detail": "75 of 199 came after the price had already doubled in the past hour; adjusted 39%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.8130154887030898,
+            "detail": "12 of 288 spiked within 5 min then halved within 1 h; adjusted 5%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.01748251748251748,
+            "detail": "median views per post = 0% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Very low views per post (0.2% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 100,
+          "n": 288,
+          "adjusted": 0.344,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F4",
+      "label": "F4",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 61,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.8738328437083656,
+            "detail": "21 of 293 lost 90%+ in 24 h; adjusted 13%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.5149821552493308,
+            "detail": "4 of 6 came after the price had already doubled in the past hour; adjusted 49%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.45422517545668906,
+            "detail": "43 of 293 spiked within 5 min then halved within 1 h; adjusted 14%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.3191489361702127,
+            "detail": "median views per post = 3% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Spike-and-dump pattern after 15% of calls"
+        ],
+        "hitRate": {
+          "k": 85,
+          "n": 293,
+          "adjusted": 0.295,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F6",
+      "label": "F6",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 63,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.6344214753555302,
+            "detail": "98 of 279 lost 90%+ in 24 h; adjusted 37%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.6196871830459617,
+            "detail": "51 of 145 came after the price had already doubled in the past hour; adjusted 38%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.8808487391539342,
+            "detail": "6 of 279 spiked within 5 min then halved within 1 h; adjusted 3%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.01646361540994402,
+            "detail": "median views per post = 0% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Very low views per post (0.2% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 74,
+          "n": 279,
+          "adjusted": 0.275,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F5",
+      "label": "F5",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 66,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.6143171678544528,
+            "detail": "105 of 280 lost 90%+ in 24 h; adjusted 39%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.7134642892549108,
+            "detail": "33 of 146 came after the price had already doubled in the past hour; adjusted 29%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.9175734399443768,
+            "detail": "3 of 280 spiked within 5 min then halved within 1 h; adjusted 2%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.043859649122807015,
+            "detail": "median views per post = 0% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Very low views per post (0.4% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 75,
+          "n": 280,
+          "adjusted": 0.277,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F1",
+      "label": "F1",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 41,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.24583153436542693,
+            "detail": "118 of 136 lost 90%+ in 24 h; adjusted 75%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.5367800138792505,
+            "detail": "0 of 0 came after the price had already doubled in the past hour; adjusted 46%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.6172001891486256,
+            "detail": "14 of 136 spiked within 5 min then halved within 1 h; adjusted 10%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.06006006006006006,
+            "detail": "median views per post = 1% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Spike-and-dump pattern after 10% of calls",
+          "87% of called tokens lost 90%+ within 24 h",
+          "Very low views per post (0.6% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 50,
+          "n": 136,
+          "adjusted": 0.357,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F7",
+      "label": "F7",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 63,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.8871398430803719,
+            "detail": "17 of 298 lost 90%+ in 24 h; adjusted 11%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.5458627587051476,
+            "detail": "0 of 1 came after the price had already doubled in the past hour; adjusted 45%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.5885035493725412,
+            "detail": "32 of 298 spiked within 5 min then halved within 1 h; adjusted 10%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.0816326530612245,
+            "detail": "median views per post = 1% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Spike-and-dump pattern after 11% of calls",
+          "Very low views per post (0.8% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 76,
+          "n": 298,
+          "adjusted": 0.265,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C4",
+      "label": "C4",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 51,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.5334592263309427,
+            "detail": "1675 of 3588 lost 90%+ in 24 h; adjusted 47%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.4600272732125612,
+            "detail": "749 of 1380 came after the price had already doubled in the past hour; adjusted 54%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.7363384373781321,
+            "detail": "236 of 3588 spiked within 5 min then halved within 1 h; adjusted 7%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.059665871121718374,
+            "detail": "median views per post = 1% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Late calls: 54% of calls came after the price had already doubled in the past hour",
+          "Very low views per post (0.6% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 1201,
+          "n": 3588,
+          "adjusted": 0.335,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C2",
+      "label": "C2",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 37,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.3947885746700377,
+            "detail": "451 of 732 lost 90%+ in 24 h; adjusted 61%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.4437702796481422,
+            "detail": "18 of 24 came after the price had already doubled in the past hour; adjusted 56%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.305369865961182,
+            "detail": "132 of 732 spiked within 5 min then halved within 1 h; adjusted 17%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.21599532983070635,
+            "detail": "median views per post = 2% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Late calls: 75% of calls came after the price had already doubled in the past hour",
+          "Spike-and-dump pattern after 18% of calls",
+          "62% of called tokens lost 90%+ within 24 h"
+        ],
+        "hitRate": {
+          "k": 277,
+          "n": 732,
+          "adjusted": 0.375,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F3",
+      "label": "F3",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 45,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.4390752650790892,
+            "detail": "169 of 291 lost 90%+ in 24 h; adjusted 56%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.47465714946630977,
+            "detail": "32 of 55 came after the price had already doubled in the past hour; adjusted 53%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.5917866134359071,
+            "detail": "31 of 291 spiked within 5 min then halved within 1 h; adjusted 10%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.06802721088435373,
+            "detail": "median views per post = 1% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Late calls: 58% of calls came after the price had already doubled in the past hour",
+          "Spike-and-dump pattern after 11% of calls",
+          "58% of called tokens lost 90%+ within 24 h",
+          "Very low views per post (0.7% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 93,
+          "n": 291,
+          "adjusted": 0.321,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "F8",
+      "label": "F8",
+      "group": "feed",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 43,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.4252936356186835,
+            "detail": "26 of 34 lost 90%+ in 24 h; adjusted 57%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.5328392981064737,
+            "detail": "3 of 6 came after the price had already doubled in the past hour; adjusted 47%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.4857051807338614,
+            "detail": "7 of 34 spiked within 5 min then halved within 1 h; adjusted 13%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.02212540995643448,
+            "detail": "median views per post = 0% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Spike-and-dump pattern after 21% of calls",
+          "76% of called tokens lost 90%+ within 24 h",
+          "Very low views per post (0.2% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 9,
+          "n": 34,
+          "adjusted": 0.301,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C3",
+      "label": "C3",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 35,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.3419929879464335,
+            "detail": "666 of 996 lost 90%+ in 24 h; adjusted 66%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.19658744705812792,
+            "detail": "156 of 173 came after the price had already doubled in the past hour; adjusted 80%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.6680681024681112,
+            "detail": "83 of 996 spiked within 5 min then halved within 1 h; adjusted 8%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.07089241034195162,
+            "detail": "median views per post = 1% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Late calls: 90% of calls came after the price had already doubled in the past hour",
+          "67% of called tokens lost 90%+ within 24 h",
+          "Very low views per post (0.7% of subscribers): possible inactive or bought audience"
+        ],
+        "hitRate": {
+          "k": 366,
+          "n": 996,
+          "adjusted": 0.366,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C5",
+      "label": "C5",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 60,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.6836092660220685,
+            "detail": "178 of 583 lost 90%+ in 24 h; adjusted 32%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.5021403078927615,
+            "detail": "172 of 342 came after the price had already doubled in the past hour; adjusted 50%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.7927318091337193,
+            "detail": "29 of 583 spiked within 5 min then halved within 1 h; adjusted 5%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.16823742269990008,
+            "detail": "median views per post = 2% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Late calls: 50% of calls came after the price had already doubled in the past hour"
+        ],
+        "hitRate": {
+          "k": 183,
+          "n": 583,
+          "adjusted": 0.315,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C9",
+      "label": "C9",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 75,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.7463079304379496,
+            "detail": "31 of 160 lost 90%+ in 24 h; adjusted 25%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.7967572294448702,
+            "detail": "12 of 123 came after the price had already doubled in the past hour; adjusted 20%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.9276154056268779,
+            "detail": "0 of 160 spiked within 5 min then halved within 1 h; adjusted 2%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.2053915275994865,
+            "detail": "median views per post = 2% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [],
+        "hitRate": {
+          "k": 32,
+          "n": 160,
+          "adjusted": 0.23,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C6",
+      "label": "C6",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 78,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.7807333258351141,
+            "detail": "15 of 120 lost 90%+ in 24 h; adjusted 22%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.8030699349228149,
+            "detail": "5 of 93 came after the price had already doubled in the past hour; adjusted 20%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.9105837363626139,
+            "detail": "0 of 120 spiked within 5 min then halved within 1 h; adjusted 2%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.38116047584365137,
+            "detail": "median views per post = 4% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [],
+        "hitRate": {
+          "k": 36,
+          "n": 120,
+          "adjusted": 0.308,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C7",
+      "label": "C7",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 76,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.6826357906663834,
+            "detail": "12 of 58 lost 90%+ in 24 h; adjusted 32%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.6759888965995836,
+            "detail": "6 of 40 came after the price had already doubled in the past hour; adjusted 32%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.8592521776078181,
+            "detail": "0 of 58 spiked within 5 min then halved within 1 h; adjusted 4%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 1,
+            "detail": "median views per post = 12% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [],
+        "hitRate": {
+          "k": 16,
+          "n": 58,
+          "adjusted": 0.299,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C8",
+      "label": "C8",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 82,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.7898553338865039,
+            "detail": "0 of 56 lost 90%+ in 24 h; adjusted 21%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.7751359290675973,
+            "detail": "0 of 53 came after the price had already doubled in the past hour; adjusted 22%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.8565965583173996,
+            "detail": "0 of 56 spiked within 5 min then halved within 1 h; adjusted 4%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 1,
+            "detail": "median views per post = 29% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [],
+        "hitRate": {
+          "k": 14,
+          "n": 56,
+          "adjusted": 0.286,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C11",
+      "label": "C11",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 72,
+        "lowConfidence": true,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.6628425748884641,
+            "detail": "2 of 22 lost 90%+ in 24 h; adjusted 34%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.664430565193924,
+            "detail": "1 of 22 came after the price had already doubled in the past hour; adjusted 34%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.7888782664117272,
+            "detail": "0 of 22 spiked within 5 min then halved within 1 h; adjusted 5%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.9212922371349564,
+            "detail": "median views per post = 9% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [],
+        "hitRate": {
+          "k": 6,
+          "n": 22,
+          "adjusted": 0.31,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C10",
+      "label": "C10",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 74,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.6415583782927987,
+            "detail": "34 of 107 lost 90%+ in 24 h; adjusted 36%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.6680564572093752,
+            "detail": "18 of 74 came after the price had already doubled in the past hour; adjusted 33%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.8777021349149322,
+            "detail": "1 of 107 spiked within 5 min then halved within 1 h; adjusted 3%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 1,
+            "detail": "median views per post = 12% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [],
+        "hitRate": {
+          "k": 20,
+          "n": 107,
+          "adjusted": 0.231,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    },
+    {
+      "username": "C1",
+      "label": "C1",
+      "group": "curated",
+      "trust": {
+        "version": "tg-trust-2",
+        "score": 44,
+        "lowConfidence": false,
+        "parts": [
+          {
+            "name": "Calls that did not collapse",
+            "weight": 35,
+            "value": 0.32705840610277737,
+            "detail": "43 of 47 lost 90%+ in 24 h; adjusted 67%"
+          },
+          {
+            "name": "Calls made before the rise",
+            "weight": 30,
+            "value": 0.5367800138792505,
+            "detail": "0 of 0 came after the price had already doubled in the past hour; adjusted 46%"
+          },
+          {
+            "name": "No spike-and-dump pattern",
+            "weight": 25,
+            "value": 0.554631290532416,
+            "detail": "7 of 47 spiked within 5 min then halved within 1 h; adjusted 11%; zero at 25%"
+          },
+          {
+            "name": "Real audience",
+            "weight": 10,
+            "value": 0.26924893717524795,
+            "detail": "median views per post = 3% of subscribers; full marks at 10%"
+          }
+        ],
+        "signals": [
+          "Spike-and-dump pattern after 15% of calls",
+          "91% of called tokens lost 90%+ within 24 h"
+        ],
+        "hitRate": {
+          "k": 19,
+          "n": 47,
+          "adjusted": 0.364,
+          "note": "for information only: a channel's past doubling rate did not predict its later doubling rate"
+        }
+      },
+      "copyPeers": []
+    }
+  ]
+}

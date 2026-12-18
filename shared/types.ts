@@ -233,6 +233,8 @@ export interface Token {
   hypeHistory: HypeSample[];
   topCallers: TopCaller[];
   safety: SafetyReport | null;
+  /** Calls of this token by the tracked Telegram channels (Solana tokens). */
+  telegram?: TelegramActivity | null;
   /** DexScreener market data (refreshed every few minutes for active tokens). */
   market?: MarketData | null;
   /** Social stats over the retention window (60 min). */
@@ -488,6 +490,95 @@ export interface Launch {
   sources: LaunchLink[];
   firstSeenAt: string;
   updatedAt: string;
+  /** pump.fun hype signal from the research recorder (pump.fun launches only; absent when not tracked). */
+  signal?: PumpSignal | null;
+  /** Calls of this token by the tracked Telegram channels. */
+  telegram?: TelegramActivity | null;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Research-backed signals (Phase 6)
+// ─────────────────────────────────────────────────────────────
+
+/** Who is buying a pump.fun coin, from on-chain trade events. */
+export interface WalletInfo {
+  buyers: number;
+  sellers: number;
+  boughtSol: number;
+  soldSol: number;
+  /** Share of SOL bought that came from the 3 biggest buyers (0-1). */
+  top3Share: number;
+  /** Buys in the first moments of trading by wallets other than the creator. */
+  snipers: number;
+  sniperSol: number;
+  /** SOL the creator wallet has sold. */
+  creatorSoldSol: number;
+  /** Buyers that bought 20+ different coins in the last hour. */
+  botBuyers: number;
+  /** True when the recorder restarted after the coin launched, so early trades are missing. */
+  partial: boolean;
+}
+
+export interface PumpSignal {
+  /** pf-hype-1 tier: 95, 90, 80, 60, or 0. */
+  score: number;
+  version: string;
+  /** The conditions of the tier shown (the one reached, or the next one up), each met or not. */
+  why: { tier: number; conditions: { text: string; met: boolean }[] };
+  /** Highest tier this coin has reached so far, and when. */
+  peak: { score: number; at: string } | null;
+  /** The older pf-hype-0 score, for comparison. */
+  oldScore: number;
+  wallets: WalletInfo | null;
+  marketCapSol: number;
+  bondingPct: number;
+  ageMin: number;
+  at: string;
+}
+
+/** One coin in the "strongest signals now" list. */
+export interface SignalRow {
+  mint: string;
+  name: string | null;
+  symbol: string | null;
+  signal: PumpSignal;
+  telegram: TelegramActivity | null;
+  pumpUrl: string;
+}
+
+export interface TelegramCall {
+  /** Channel shown to the user (a label, or the @name once names are enabled). */
+  channel: string;
+  /** Channel Trust Score (0-100, higher = cleaner record); null if not rated. */
+  trust: number | null;
+  /** Call Risk (0-100) and the risk signals observed at the call. */
+  risk: number;
+  signals: string[];
+  info: string[];
+  at: string;
+  /** Link to the post (only when channel names are shown). */
+  url: string | null;
+  /** The channel later deleted the post. */
+  deleted: boolean;
+}
+
+export interface TelegramActivity {
+  /** Telegram hype (0-100): distinct channels calling, weighted by trust. */
+  hype: number;
+  calls: TelegramCall[];
+}
+
+/** A channel's trust card (GET /api/telegram/channels). */
+export interface ChannelTrustCard {
+  channel: string;
+  url: string | null;
+  group: 'curated' | 'feed';
+  trust: number;
+  lowConfidence: boolean;
+  parts: { name: string; weight: number; value: number; detail: string }[];
+  signals: string[];
+  hitRate: { k: number; n: number; note: string };
+  version: string;
 }
 
 /** GET/POST /api/settings/mode */
