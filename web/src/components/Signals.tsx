@@ -2,14 +2,14 @@
  * Research-backed panels: the pump.fun hype signal (pf-hype-1) with its reasons, who is buying,
  * Telegram calls with channel trust and call risk, the "strongest signals now" strip,
  * channel trust cards and the methodology page. Every number shown here comes from a recorded,
- * held-out test; anything not yet confirmed says so.
+ * test (pf-hype-1: a first, not fully clean test; Study III confirms); anything not yet confirmed says so.
  */
 import { type ReactNode, useEffect, useState } from 'react';
 import type { ChannelTrustCard, PumpSignal, SignalRow, TelegramActivity, WalletInfo } from '../../../shared/types';
 import { timeAgo } from '../lib/format';
 import { usePlan } from '../lib/plan';
 
-/** Held-out results (Study I days 5–8, coins the rules never saw). Updated after Study III. */
+/** Study I days 5–8 results (not a fully clean test: those days were viewed during design). Updated after Study III. */
 export const TIER_RESULTS: Record<number, { doubled: string; detail: string }> = {
   95: { doubled: '44%', detail: '45 of 103 coins doubled within 24 h (95% range 35–53%)' },
   90: { doubled: '34%', detail: '34% doubled within 24 h' },
@@ -84,7 +84,7 @@ export function SignalPanel({ signal, now }: { signal: PumpSignal; now: number }
           <div className="min-w-0 flex-1 space-y-1 text-sm">
             {reached ? (
               <p className="text-ink-100">
-                In testing on coins the rules had never seen, <b>{result.detail}</b> at this signal.
+                In our first test, <b>{result.detail}</b> at this signal. That test is not fully clean; a live test of fresh coins runs until 25 December.
               </p>
             ) : (
               <p className="text-ink-300">No signal right now. Most new coins never get one.</p>
@@ -148,7 +148,7 @@ export function TelegramPanel({ activity, now }: { activity: TelegramActivity; n
               ) : (
                 <span className="font-medium text-ink-100">{c.channel}</span>
               )}
-              <span className="num text-ink-400">trust {c.trust ?? 'not rated'}</span>
+              <span className="num text-ink-400" title="How the channel's past calls behaved (collapses, late calls, spike-and-dump). Not how often it picks winners.">trust {c.trust ?? 'not rated'}</span>
               <span className={`num rounded px-1.5 ${c.risk >= 40 ? 'bg-rose-500/15 text-rose-300' : c.risk >= 20 ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-300'}`}>call risk {c.risk}</span>
               {c.deleted && <span className="rounded bg-rose-500/15 px-1.5 text-rose-300">post deleted</span>}
               {c.reposts.length > 0 && (
@@ -311,7 +311,8 @@ export function ChannelTrustPage({ onClose }: { onClose: () => void }) {
     <Page title="Telegram channel trust" onClose={onClose}>
       <p className="text-sm text-ink-300">
         How cleanly each tracked channel's past calls behaved: how often called coins collapsed, how late the calls came, and how often a spike was
-        followed by a dump. Only habits that held up across separate time periods count. A low score means risk signals were observed, with the
+        followed by a dump. Only habits that held up across separate time periods count. It does not measure how often a channel picks winners:
+        that did not hold up from one period to the next. A low score means risk signals were observed, with the
         evidence listed: it is not an accusation.
       </p>
       {locked ? (
@@ -397,8 +398,8 @@ export function MethodologyPage({ onClose }: { onClose: () => void }) {
         <div className="space-y-2 text-sm text-ink-300">
           <p>
             Every new pump.fun coin is followed for 24 hours: price, bonding curve, buying and selling, every minute for the first hour. The signal
-            is a set of plain rules (shown on each coin as "why it scored") learned from 4 days of coins and then tested on 4 later days the rules
-            had never seen. The numbers below are from those unseen days.
+            is a set of plain rules (shown on each coin as "why it scored") learned from 4 days of coins and then tested on 4 later days. Those later
+            days had already been looked at while designing the rules, so this is not a fully clean test: treat the numbers as a first estimate.
           </p>
           <table className="w-full text-sm">
             <thead>
@@ -409,7 +410,7 @@ export function MethodologyPage({ onClose }: { onClose: () => void }) {
               </tr>
             </thead>
             <tbody>
-              {row('95', '44%', '103 coins, about 30 a day; 95% range 35–53%')}
+              {row('95', '44%', '103 coins, about 34 a day; 95% range 35–53%')}
               {row('90', '34%', '')}
               {row('80', '30%', '')}
               {row('60', '24%', '')}

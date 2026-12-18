@@ -60,13 +60,12 @@ export function FilterBar({
       </button>
 
       <PillSelect
-        label="Minimum safety"
-        value={filters.minSafety}
+        label="Safety check"
+        value={filters.minSafety === 80 ? 50 : filters.minSafety}
         onChange={(minSafety) => set({ minSafety })}
         options={[
-          { value: 0 as const, label: 'Any safety' },
-          { value: 50 as const, label: 'Safety ≥ 50' },
-          { value: 80 as const, label: 'Safety ≥ 80' },
+          { value: 0 as const, label: 'All coins' },
+          { value: 50 as const, label: 'Hide red flags' },
         ]}
       />
 
