@@ -151,3 +151,7 @@ Analysis rules fixed while building the analysis script (`scripts/study1-analyze
 ## Study III incident 3 (2026-12-18, logged at deploy)
 - **Planned restart for Telegram dashboard fixes** (deployment 82a57aff: called coins always listed, repeat posts kept, calls reloaded on start-up). Server stopped at about 09:15 UTC and resumed at 09:16:21 UTC (16,365 tokens resumed; 128 Telegram calls restored). Rows and scoring unchanged.
 - **Effect:** same handling as incident 1; tokens created 08:16-09:16 UTC are excluded from the wallet analysis. Live call logging now also writes `repost` rows.
+
+## Study III incident 4 (2026-12-18, logged at deploy)
+- **Planned restart for wording fixes** (deployment 7a50549e, branch `live-honesty` at 6995413, built on 85681dd: safety grades shown as "No red flags" / "Red flags", no "never seen" claim, channel-trust wording). Deployed at 23:28 UTC; the new process resumed at 23:29:26 UTC (16,410 coins resumed; 2,213 Telegram calls restored; new-coin and trade feeds reconnected within a second). Display text only: recorder, rows and scoring unchanged.
+- **Effect:** same handling as incident 1; tokens created 22:29-23:29 UTC are excluded from the wallet analysis.
