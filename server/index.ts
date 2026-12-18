@@ -223,6 +223,22 @@ async function main() {
           record: recorder ? (row) => recorder.store.append('telegram', row) : undefined,
         })
       : null;
+  // Reload the last 48 h of calls so a restart doesn't empty the Telegram panels.
+  if (listener && recorder) {
+    const dir = path.resolve(config.research.dir);
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^telegram-\d{4}-\d{2}-\d{2}\.ndjson$/.test(f)).sort().slice(-3) : [];
+    const rows: object[] = [];
+    for (const f of files)
+      for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n'))
+        if (line.trim())
+          try {
+            rows.push(JSON.parse(line));
+          } catch {
+            /* a half-written last line */
+          }
+    const n = listener.restore(rows as Parameters<typeof listener.restore>[0]);
+    if (n) log.info(`telegram: restored ${n} calls from the last 48 h`);
+  }
   // Coins called on Telegram stay on the Pump.fun tab while the recorder follows them (24 h).
   if (listener && recorder) launchTrackers.pumpfun.setPinned(() => recorder.pumpfun.feedCoins(listener.calledMints()));
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));

@@ -159,7 +159,7 @@ export class TelegramListener {
       list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk });
       this.byMint.set(mint, list);
       this.stats.calls++;
-      this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, views: m.views, text: parts.text.slice(0, 500) });
+      this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, sig: risk.signals, info: risk.info, views: m.views, text: parts.text.slice(0, 500) });
     }
   }
 
@@ -198,6 +198,38 @@ export class TelegramListener {
     const c = this.channels.find((x) => x.username === ch);
     if (this.opts.showNames) return { name: `@${ch}`, url: (id) => `https://t.me/${ch}/${id}` };
     return { name: `Channel ${c?.label ?? '?'}`, url: () => null };
+  }
+
+  /**
+   * Rebuild the last 48 h of calls from the research log (telegram-*.ndjson rows written by this listener), so a
+   * restart does not empty the dashboard. Rows are replayed oldest first; older rows without stored risk reasons are
+   * re-scored from their text. Returns the number of calls restored.
+   */
+  restore(rows: { ev?: string; t?: string; ch?: string; postId?: number; mint?: string; text?: string; risk?: number; sig?: string[]; info?: string[] }[]): number {
+    const cutoff = Date.now() - KEEP_MS;
+    let n = 0;
+    const sorted = rows.filter((r) => r.t && r.ch && r.mint).sort((a, b) => Date.parse(a.t!) - Date.parse(b.t!));
+    for (const r of sorted) {
+      const t = Date.parse(r.t!);
+      if (r.ev === 'deleted') {
+        const x = this.byMint.get(r.mint!)?.find((c) => c.ch === r.ch && c.postId === r.postId);
+        if (x) x.deleted = true;
+        continue;
+      }
+      if (r.ev !== 'call' || t < cutoff || typeof r.postId !== 'number') continue;
+      const c = this.channels.find((x) => x.username === r.ch);
+      if (!c) continue;
+      const list = this.byMint.get(r.mint!) ?? [];
+      if (list.some((x) => x.ch === r.ch)) continue;
+      const risk =
+        r.sig && typeof r.risk === 'number'
+          ? { score: r.risk, signals: r.sig, info: r.info ?? [] }
+          : callRisk({ preRun1h: null, text: r.text ?? '', safetyGrade: null, copiedFromNetwork: false, channelTrust: c.trust?.score ?? null });
+      list.push({ ch: r.ch!, postId: r.postId, t, mint: r.mint!, text: (r.text ?? '').slice(0, 300), deleted: false, risk: risk as StoredCall['risk'] });
+      this.byMint.set(r.mint!, list);
+      n++;
+    }
+    return n;
   }
 
   /** Mints called by a tracked channel in the last 48 h. */

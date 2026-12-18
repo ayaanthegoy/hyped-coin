@@ -28,3 +28,27 @@ test('channel cards are anonymous unless names are switched on', () => {
   // Sorted best first.
   for (let i = 1; i < anon.length; i++) assert.ok(anon[i - 1].trust >= anon[i].trust);
 });
+
+test('listener restore rebuilds recent calls and deleted marks, skips old ones', async () => {
+  const { TelegramListener } = await import('../server/telegram/listener.ts');
+  const ch = loadChannels();
+  const l = new TelegramListener({ showNames: true, resolve: () => null }, ch);
+  const now = Date.now();
+  const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
+  const a = ch[0].username;
+  const b = ch[1].username;
+  const n = l.restore([
+    { ev: 'call', t: iso(3_600_000), ch: a, postId: 10, mint: 'MintA', text: 'buy', risk: 12, sig: ['x'], info: [] },
+    { ev: 'call', t: iso(1_800_000), ch: b, postId: 20, mint: 'MintA', text: 'buy' },
+    { ev: 'call', t: iso(3 * 86_400_000), ch: a, postId: 5, mint: 'Old', text: 'old' },
+    { ev: 'deleted', t: iso(60_000), ch: b, postId: 20, mint: 'MintA' },
+    { ev: 'call', t: iso(60_000), ch: 'not_tracked', postId: 1, mint: 'MintB', text: '' },
+  ]);
+  assert.equal(n, 2);
+  assert.deepEqual(l.calledMints(), ['MintA']);
+  const act = l.activityFor('MintA')!;
+  assert.equal(act.calls.length, 2);
+  assert.equal(act.calls[0].risk, 12);
+  assert.equal(act.calls[1].deleted, true);
+  assert.match(act.calls[0].url!, /^https:\/\/t\.me\//);
+});
