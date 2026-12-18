@@ -8,7 +8,7 @@
  * Output: data/analysis/pfhype1-days<range>[-live].{json,md}
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { DAY, loadPumpfun, entryAfter, outcome, summarise, bySplit, stateAt, MIN, type Coin, type Outcome, type Summary } from './lib/study1Core.js';
+import { DAY, start, loadPumpfun, entryAfter, outcome, summarise, bySplit, stateAt, MIN, type Coin, type Outcome, type Summary } from './lib/study1Core.js';
 import { featureRows } from './lib/pfhype1Offline.js';
 import { TIERS, holds } from '../server/research/pfHypeV1.js';
 
@@ -16,14 +16,17 @@ const arg = (k: string) => {
   const i = process.argv.indexOf(k);
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
-const [dFrom, dTo] = (arg('--days') ?? '1-4').split('-').map(Number);
 const LIVE = process.argv.includes('--live');
-const label = `days${dFrom}-${dTo}${LIVE ? '-live' : ''}`;
+/** Study III: --window <ISO start>,<ISO end> selects coins created in that window (overrides --days). */
+const WINDOW = arg('--window')?.split(',').map((x) => Date.parse(x));
+const dayOf = (t: number) => Math.floor((t - start) / DAY) + 1;
+const [dFrom, dTo] = WINDOW ? [dayOf(WINDOW[0]), dayOf(WINDOW[1] - 1)] : (arg('--days') ?? '1-4').split('-').map(Number);
+const label = WINDOW ? `study3${LIVE ? '-live' : ''}` : `days${dFrom}-${dTo}${LIVE ? '-live' : ''}`;
 const THRESHOLDS = [60, 80, 90, 95];
 
 async function main() {
-  const coins = [...(await loadPumpfun(dFrom, dTo)).values()].filter((c) => c.complete);
-  const days = new Set(coins.map((c) => c.day)).size;
+  const coins = [...(await loadPumpfun(dFrom, dTo)).values()].filter((c) => c.complete && (!WINDOW || (c.created >= WINDOW[0] && c.created < WINDOW[1])));
+  const days = WINDOW ? (WINDOW[1] - WINDOW[0]) / DAY : new Set(coins.map((c) => c.day)).size;
 
   const base: Outcome[] = [];
   for (const c of coins) {
@@ -59,7 +62,7 @@ async function main() {
     return null;
   };
 
-  const res: any = { label, days: [dFrom, dTo], completeCoins: coins.length, base: baseS, tiers: {} };
+  const res: any = { label, days: [dFrom, dTo], window: WINDOW?.map((t) => new Date(t).toISOString()) ?? null, completeCoins: coins.length, base: baseS, tiers: {} };
   for (const T of THRESHOLDS) {
     const outs: Outcome[] = [];
     const dips: number[] = [];

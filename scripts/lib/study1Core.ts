@@ -46,6 +46,8 @@ export interface Row {
   tx: number | null;
   txc: boolean;
   soc: number | null;
+  /** pf-hype-1 score written live by the recorder (rows from Study III on). */
+  hype1?: number;
   cp?: string;
   changed: boolean; // a non-checkpoint row (written because something changed)
 }
@@ -120,6 +122,7 @@ export async function loadPumpfun(dFrom: number, dTo: number): Promise<Map<strin
         tx: r.tx ?? null,
         txc: !!r.txc,
         soc: r.soc ?? null,
+        ...(r.hype1 !== undefined ? { hype1: r.hype1 } : {}),
         ...(r.cp ? { cp: r.cp } : {}),
         changed: !r.cp,
       });
