@@ -23,6 +23,7 @@ import { scorePumpfun } from '../security/launchSafety.js';
 import type { SecurityProvider } from '../security/providers/SecurityProvider.js';
 import { scoreSafety } from '../security/safetyScorer.js';
 import { PF_HYPE_VERSION, pfHypeV0 } from './pfHypeV0.js';
+import { PF_HYPE1_VERSION, pfHypeV1 } from './pfHypeV1.js';
 import {
   coinMetadata,
   curveMcapSol,
@@ -96,6 +97,10 @@ interface Coin {
   safety: LaunchSafety | null;
   safetyChecks: number;
   liquidityUsd: number | null;
+  /** Coins by this creator when this one launched (as written on the create row); pf-hype-1 input. */
+  creatorCoins?: number;
+  /** pf-hype-1 history (11 min, so a 5-minute lookback always finds an earlier snapshot); kept apart from v0's `hist`. */
+  hist1?: Sample[];
 }
 
 export interface PumpfunCohortOptions {
@@ -219,6 +224,7 @@ export class PumpfunCohort {
       const creator = String(m.traderPublicKey ?? '');
       this.creators.set(creator, (this.creators.get(creator) ?? 0) + 1);
       const coin: Coin = {
+        creatorCoins: this.creators.get(creator),
         mint: m.mint,
         curve: m.bondingCurveKey,
         creator,
@@ -426,6 +432,29 @@ export class PumpfunCohort {
       drawdownFromPeak: c.peak > 0 ? 1 - mc / c.peak : 0,
     };
     const hype = pfHypeV0(features);
+    c.hist1 = [...(c.hist1 ?? []), { t: now, rs, mc }].filter((h) => now - h.t <= 11 * MIN);
+    // pf-hype-1: same inputs as the offline backtest (scripts/lib/pfhype1Offline.ts), values k minutes ago carried forward.
+    const hype1 = pfHypeV1({
+      ageMs: age,
+      rs,
+      mc,
+      peak: c.peak,
+      progress: c.progress,
+      status: c.status,
+      txPerMin: features.txPerMin,
+      txCapped: features.txPerMin !== null && !!c.tx?.capped,
+      socials: features.socials,
+      mayhem: c.mayhem,
+      devBuySol: c.base.rs,
+      creatorCoins: c.creatorCoins ?? this.creators.get(c.creator) ?? 1,
+      at: (msAgo) => {
+        // Last snapshot at or before then; the launch values if the coin is younger; if history is missing
+        // (e.g. just after a restart), the oldest snapshot kept, so a gap never looks like a jump from launch.
+        let s: Sample | null = null;
+        for (const h of c.hist1 ?? []) if (h.t <= now - msAgo) s = h;
+        return s ?? (age < msAgo ? c.base : (c.hist1?.[0] ?? c.base));
+      },
+    });
 
     let checkpoint: string | null = null;
     while (c.checkpoints < CHECKPOINTS.length && age >= CHECKPOINTS[c.checkpoints]) {
@@ -460,6 +489,8 @@ export class PumpfunCohort {
         hype: hype.score,
         hc: hype.components,
         hv: PF_HYPE_VERSION,
+        hype1: hype1.score,
+        hv1: PF_HYPE1_VERSION,
         sf,
         sg: c.safety?.grade ?? null,
         sv: c.safety ? PF_SAFETY_VERSION : null,

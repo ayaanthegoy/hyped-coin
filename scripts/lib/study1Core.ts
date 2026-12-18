@@ -43,6 +43,9 @@ export interface Row {
   hc: Record<string, number> | null;
   sf: number | null;
   sg: string | null;
+  tx: number | null;
+  txc: boolean;
+  soc: number | null;
   cp?: string;
   changed: boolean; // a non-checkpoint row (written because something changed)
 }
@@ -52,6 +55,8 @@ export interface Coin {
   day: number;
   mayhem: boolean;
   createMc: number;
+  devBuySol: number;
+  creatorCoins: number;
   launchMc: number | null;
   custom: boolean | null;
   rows: Row[];
@@ -90,7 +95,7 @@ export async function loadPumpfun(dFrom: number, dTo: number): Promise<Map<strin
         const created = Date.parse(r.t);
         const day = Math.floor((created - start) / DAY) + 1;
         if (day < dFrom || day > dTo) return;
-        coins.set(r.mint, { mint: r.mint, created, day, mayhem: !!r.mayhem, createMc: r.mc, launchMc: null, custom: null, rows: [], complete: false });
+        coins.set(r.mint, { mint: r.mint, created, day, mayhem: !!r.mayhem, createMc: r.mc, devBuySol: r.devBuySol ?? 0, creatorCoins: r.creatorCoins ?? 1, launchMc: null, custom: null, rows: [], complete: false });
         return;
       }
       if (r.ev === 'launch') {
@@ -112,6 +117,9 @@ export async function loadPumpfun(dFrom: number, dTo: number): Promise<Map<strin
         hc: r.hc ?? null,
         sf: r.sf ?? null,
         sg: r.sg ?? null,
+        tx: r.tx ?? null,
+        txc: !!r.txc,
+        soc: r.soc ?? null,
         ...(r.cp ? { cp: r.cp } : {}),
         changed: !r.cp,
       });
