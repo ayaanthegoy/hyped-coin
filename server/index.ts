@@ -31,6 +31,7 @@ import type { SecurityProvider } from './security/providers/SecurityProvider.js'
 import { ScannerWorker } from './worker.js';
 import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
+import { CalledCoinDetails } from './launch/calledCoins.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -240,7 +241,18 @@ async function main() {
     if (n) log.info(`telegram: restored ${n} calls from the last 48 h`);
   }
   // Coins called on Telegram stay on the Pump.fun tab while the recorder follows them (24 h).
-  if (listener && recorder) launchTrackers.pumpfun.setPinned(() => recorder.pumpfun.feedCoins(listener.calledMints()));
+  // Called coins the recorder no longer follows (older than 24 h) get their details from DexScreener.
+  // (Also coins the recorder holds but can't show, e.g. lost track of after graduation.)
+  const fromRecorder = () => (listener && recorder ? recorder.pumpfun.feedCoins(listener.calledMints()) : []);
+  const calledDetails =
+    listener && recorder
+      ? new CalledCoinDetails(() => {
+          const shown = new Set(fromRecorder().map((c) => c.mint));
+          return listener.calledMints().filter((m) => !shown.has(m));
+        })
+      : null;
+  calledDetails?.start();
+  if (listener && recorder) launchTrackers.pumpfun.setPinned(() => [...fromRecorder(), ...(calledDetails?.list() ?? [])]);
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
   const shippedChannels = loadChannels();
 
@@ -259,6 +271,7 @@ async function main() {
     worker.stop();
     telegram?.stop();
     void listener?.stop();
+    calledDetails?.stop();
     recorder?.stop();
     db.save();
     server.close(() => process.exit(0));

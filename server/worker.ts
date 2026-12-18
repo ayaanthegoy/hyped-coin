@@ -424,7 +424,13 @@ export class ScannerWorker extends EventEmitter {
       // Open sales ending soonest, then upcoming sales starting soonest (undated last).
       list.sort((a, b) => Number(b.status === 'sale-open') - Number(a.status === 'sale-open') || t(a.endsAt ?? a.launchAt) - t(b.endsAt ?? b.launchAt));
     }
-    return list.slice(0, MAX_LAUNCHES_IN_SNAPSHOT).map((l) => ({ ...l, posts: l.posts.slice(0, 2) }));
+    const shown = list.slice(0, MAX_LAUNCHES_IN_SNAPSHOT);
+    // Coins called on Telegram are always sent, even past the cap (the "Called on Telegram" filter needs them).
+    if (kind === 'pumpfun') {
+      const ids = new Set(shown.map((l) => l.id));
+      for (const l of list) if (!ids.has(l.id) && this.launch.pumpfun.isPinned(l.id)) shown.push(l);
+    }
+    return shown.map((l) => ({ ...l, posts: l.posts.slice(0, 2) }));
   }
 
   private launchError(mode: ScanMode): string | null {

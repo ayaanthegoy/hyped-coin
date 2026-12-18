@@ -74,6 +74,9 @@ export class PumpfunTracker {
   setPinned(fn: () => PumpCoin[]): void {
     this.pinned = fn;
   }
+  isPinned(id: string): boolean {
+    return this.pinnedIds.has(id);
+  }
 
   constructor(
     private readonly db: JsonDb,

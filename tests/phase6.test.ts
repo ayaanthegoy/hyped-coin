@@ -56,3 +56,19 @@ test('listener restore rebuilds recent calls and deleted marks, skips old ones',
   assert.match(act.calls[0].reposts[0].url!, /\/11$/);
   assert.match(act.calls[0].url!, /^https:\/\/t\.me\//);
 });
+
+test('called coins from DexScreener: curve vs graduated, best pair, socials', async () => {
+  const { toCalledCoins } = await import('../server/launch/calledCoins.ts');
+  const pairs = [
+    { dexId: 'pumpfun', baseToken: { address: 'Apump', name: 'A', symbol: 'A' }, liquidity: { usd: 10 }, pairCreatedAt: 1000, marketCap: 5000 },
+    { dexId: 'pumpswap', baseToken: { address: 'Bpump', name: 'B', symbol: 'B' }, liquidity: { usd: 900 }, pairCreatedAt: 2000, marketCap: 90000, info: { socials: [{ type: 'twitter', url: 'https://x.com/b' }] } },
+    { dexId: 'raydium', baseToken: { address: 'Bpump', name: 'B', symbol: 'B' }, liquidity: { usd: 5 }, pairCreatedAt: 1500 },
+  ];
+  const [a, b] = toCalledCoins(pairs, ['Apump', 'Bpump', 'Missing']);
+  assert.equal(a.complete, false);
+  assert.equal(a.progressPct, undefined);
+  assert.equal(b.complete, true);
+  assert.equal(b.usd_market_cap, 90000);
+  assert.equal(b.twitter, 'https://x.com/b');
+  assert.equal(b.created_timestamp, 1500);
+});
