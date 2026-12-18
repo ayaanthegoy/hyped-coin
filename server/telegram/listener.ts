@@ -1,23 +1,28 @@
 /**
- * Live Telegram listener (read-only). Every POLL_MS it fetches new posts from the tracked channels
- * (server/telegram/channels.json), finds token calls, scores each call (trust.ts) and keeps 48 h of calls
- * per token for the dashboard. Every DELETE_CHECK_MS it re-reads recent calls to spot posts the channel deleted.
+ * Live Telegram listener (read-only, no login). Every POLL_MS it reads the tracked channels' public web preview
+ * (t.me/s/<channel>, see webPreview.ts), finds token calls, scores each call (trust.ts) and keeps 48 h of calls
+ * per token for the dashboard. Every DELETE_CHECK_MS it re-checks recent calls to spot posts the channel deleted.
  *
- * Read-only: only messages.getHistory / channels.getMessages through GramJS. It never sends, joins, reacts or
- * marks anything read. Calls are also written to the research store (telegram-*.ndjson) for later study.
+ * It uses no Telegram account: only public pages anyone can open in a browser. Calls are also written to the
+ * research store (telegram-*.ndjson) for later study.
  */
 import fs from 'node:fs';
-import { Api, TelegramClient } from 'telegram';
-import bigInt from 'big-integer';
 import { createLogger } from '../lib/logger.js';
 import type { TelegramActivity, TelegramCall, ChannelTrustCard } from '../../shared/types.js';
 import { addressesInPost, isPubkey } from './extract.js';
-import { postParts } from './client.js';
 import { callRisk, telegramHype, type TrustResult } from './trust.js';
+import { type PreviewPost, WebPreviewReader } from './webPreview.js';
 
 const log = createLogger('telegram:listen');
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const POLL_MS = 90_000;
+const POLL_MS = 60_000;
+/** Pause between page reads, to stay polite to t.me. */
+const GAP_MS = 1_200;
+/** Extra pages read back when a busy channel posted more than one page since the last poll. */
+const MAX_BACK_PAGES = 3;
+/** Deleted-post checks cover calls up to this old. */
+const DELETE_CHECK_AGE_MS = 12 * 3_600_000;
 const DELETE_CHECK_MS = 30 * 60_000;
 const KEEP_MS = 48 * 3_600_000;
 const COPY_WINDOW_MS = 10 * 60_000;
@@ -27,8 +32,6 @@ const MAX_POST_AGE_MS = 30 * 60_000;
 export interface ShippedChannel {
   username: string;
   label: string;
-  id: string | null;
-  accessHash: string | null;
   group: 'curated' | 'feed';
   trust: (TrustResult & { hitRate: { k: number; n: number; note: string } }) | null;
   copyPeers: string[];
@@ -53,9 +56,6 @@ interface StoredCall {
 }
 
 export interface ListenerOptions {
-  apiId: number;
-  apiHash: string;
-  session: string;
   /** Show channel @names and post links (false = labels such as "C4"). */
   showNames: boolean;
   /** Map a posted address to a token mint (e.g. a bonding curve to its mint). */
@@ -67,7 +67,8 @@ export interface ListenerOptions {
 }
 
 export class TelegramListener {
-  private client: TelegramClient | null = null;
+  private readonly reader = new WebPreviewReader();
+  private running = false;
   private readonly channels: ShippedChannel[];
   private readonly lastId = new Map<string, number>();
   private readonly byMint = new Map<string, StoredCall[]>();
@@ -77,64 +78,62 @@ export class TelegramListener {
   readonly stats = { connected: false, polls: 0, posts: 0, calls: 0, deleted: 0, errors: 0, lastError: null as string | null, lastPollAt: null as string | null };
 
   constructor(private readonly opts: ListenerOptions, channels = loadChannels()) {
-    this.channels = channels.filter((c) => c.id && c.accessHash);
+    this.channels = channels;
   }
 
   async start(): Promise<void> {
-    const { StringSession } = await import('telegram/sessions/index.js');
-    const { LogLevel } = await import('telegram/extensions/Logger.js');
-    this.client = new TelegramClient(new StringSession(this.opts.session), this.opts.apiId, this.opts.apiHash, {
-      connectionRetries: 10,
-      deviceModel: 'HypedCoin Listener',
-      appVersion: '1.0',
-      systemVersion: 'server',
-      floodSleepThreshold: 120,
-    });
-    this.client.setLogLevel(LogLevel.ERROR);
-    await this.client.connect();
+    this.running = true;
     this.stats.connected = true;
-    log.info(`connected; following ${this.channels.length} channels (read-only)`);
+    log.info(`reading ${this.channels.length} public channels from t.me (no login, read-only)`);
     void this.poll();
     this.pollTimer = setInterval(() => void this.poll(), POLL_MS);
     this.delTimer = setInterval(() => void this.checkDeleted(), DELETE_CHECK_MS);
   }
 
   async stop(): Promise<void> {
+    this.running = false;
     if (this.pollTimer) clearInterval(this.pollTimer);
     if (this.delTimer) clearInterval(this.delTimer);
-    await this.client?.disconnect().catch(() => undefined);
     this.stats.connected = false;
-  }
-
-  private peer(c: ShippedChannel) {
-    return new Api.InputPeerChannel({ channelId: bigInt(c.id!), accessHash: bigInt(c.accessHash!) });
   }
 
   /**
    * A channel's first successful read only remembers its newest post id (no backfill), so old posts are never
-   * treated as live calls, even when that first read fails and is retried later.
+   * treated as live calls, even when that first read fails and is retried later. A busy channel that posted more
+   * than a page since the last read is paged back (up to MAX_BACK_PAGES).
    */
   private async poll(): Promise<void> {
-    if (this.busy || !this.client) return;
+    if (this.busy || !this.running) return;
     this.busy = true;
     try {
       for (const c of this.channels) {
+        if (!this.running) break;
         try {
-          const first = !this.lastId.has(c.username);
-          const minId = this.lastId.get(c.username) ?? 0;
-          const msgs = await this.client.getMessages(this.peer(c), first ? { limit: 1 } : { limit: 100, minId });
-          if (first && !msgs.length) this.lastId.set(c.username, 0);
-          for (const m of [...msgs].reverse()) {
-            if (!(m instanceof Api.Message)) continue;
+          const last = this.lastId.get(c.username);
+          let posts = await this.reader.page(c.username);
+          if (last === undefined) {
+            this.lastId.set(c.username, posts.length ? posts[posts.length - 1].id : 0);
+            await sleep(GAP_MS);
+            continue;
+          }
+          for (let i = 0; i < MAX_BACK_PAGES && posts.length && posts[0].id > last + 1; i++) {
+            await sleep(GAP_MS);
+            const older = await this.reader.page(c.username, posts[0].id);
+            if (!older.length) break;
+            posts = [...older.filter((p) => p.id < posts[0].id), ...posts];
+          }
+          for (const m of posts) {
+            if (m.id <= last) continue;
             this.lastId.set(c.username, Math.max(this.lastId.get(c.username) ?? 0, m.id));
-            if (first || Date.now() - m.date * 1000 > MAX_POST_AGE_MS) continue;
+            if (!(Date.now() - m.date <= MAX_POST_AGE_MS)) continue;
             this.stats.posts++;
             this.onPost(c, m);
           }
         } catch (err) {
           this.stats.errors++;
-          this.stats.lastError = `@${c.username}: ${(err as Error).message}`;
+          this.stats.lastError = `${c.label}: ${(err as Error).message}`;
         }
+        await sleep(GAP_MS);
       }
       this.stats.polls++;
       this.stats.lastPollAt = new Date().toISOString();
@@ -144,9 +143,9 @@ export class TelegramListener {
     }
   }
 
-  private onPost(c: ShippedChannel, m: Api.Message): void {
-    const parts = postParts(m);
-    const t = m.date * 1000;
+  private onPost(c: ShippedChannel, m: PreviewPost): void {
+    const parts = m.parts;
+    const t = m.date;
     const seen = new Set<string>();
     for (const a of addressesInPost(parts)) {
       if (!isPubkey(a.address)) continue;
@@ -160,34 +159,28 @@ export class TelegramListener {
       list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk });
       this.byMint.set(mint, list);
       this.stats.calls++;
-      this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, views: m.views ?? null, text: parts.text.slice(0, 500) });
+      this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, views: m.views, text: parts.text.slice(0, 500) });
     }
   }
 
-  /** Re-read recent calls; a post that is gone was deleted by the channel (a risk signal, shown with evidence). */
+  /** Re-check recent calls; a post that is gone was deleted by the channel (a risk signal, shown with evidence). */
   private async checkDeleted(): Promise<void> {
-    if (!this.client) return;
-    const byCh = new Map<string, StoredCall[]>();
-    for (const list of this.byMint.values()) for (const x of list) if (!x.deleted) (byCh.get(x.ch) ?? byCh.set(x.ch, []).get(x.ch)!).push(x);
-    for (const [ch, calls] of byCh) {
-      const c = this.channels.find((x) => x.username === ch);
-      if (!c) continue;
-      try {
-        for (let i = 0; i < calls.length; i += 100) {
-          const batch = calls.slice(i, i + 100);
-          const got = await this.client.getMessages(this.peer(c), { ids: batch.map((x) => x.postId) });
-          batch.forEach((x, j) => {
-            const m = got[j];
-            if (!m || m instanceof Api.MessageEmpty) {
-              x.deleted = true;
-              this.stats.deleted++;
-              this.opts.record?.({ ev: 'deleted', t: new Date().toISOString(), ch, postId: x.postId, mint: x.mint, postedAt: new Date(x.t).toISOString() });
-            }
-          });
+    if (!this.running) return;
+    const cutoff = Date.now() - DELETE_CHECK_AGE_MS;
+    for (const list of [...this.byMint.values()]) {
+      for (const x of list) {
+        if (x.deleted || x.t < cutoff || !this.running) continue;
+        try {
+          if ((await this.reader.gone(x.ch, x.postId)) === true) {
+            x.deleted = true;
+            this.stats.deleted++;
+            this.opts.record?.({ ev: 'deleted', t: new Date().toISOString(), ch: x.ch, postId: x.postId, mint: x.mint, postedAt: new Date(x.t).toISOString() });
+          }
+        } catch (err) {
+          this.stats.errors++;
+          this.stats.lastError = `delete check: ${(err as Error).message}`;
         }
-      } catch (err) {
-        this.stats.errors++;
-        this.stats.lastError = `delete check @${ch}: ${(err as Error).message}`;
+        await sleep(GAP_MS);
       }
     }
   }

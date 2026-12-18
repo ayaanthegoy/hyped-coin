@@ -212,21 +212,17 @@ async function main() {
   void telegram?.start();
   recorder?.start();
 
-  // Live Telegram listener (read-only), off unless TELEGRAM_LISTENER=on and a session is configured.
+  // Live Telegram listener: public t.me pages, no login. Off unless TELEGRAM_LISTENER=on.
   const tl = config.telegramListener;
   const listener =
-    tl.enabled && tl.apiId && tl.apiHash && tl.session
+    tl.enabled
       ? new TelegramListener({
-          apiId: tl.apiId,
-          apiHash: tl.apiHash,
-          session: tl.session,
           showNames: tl.showNames,
           resolve: (a) => recorder?.pumpfun.mintForCurve(a) ?? null,
           safetyOf: (m) => recorder?.pumpfun.safetyGrade(m) ?? null,
           record: recorder ? (row) => recorder.store.append('telegram', row) : undefined,
         })
       : null;
-  if (tl.enabled && !listener) log.warn('TELEGRAM_LISTENER=on but TELEGRAM_API_ID / TELEGRAM_API_HASH / session are missing: listener off');
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
   const shippedChannels = loadChannels();
 
