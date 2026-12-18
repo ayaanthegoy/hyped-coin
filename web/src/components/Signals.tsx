@@ -151,8 +151,29 @@ export function TelegramPanel({ activity, now }: { activity: TelegramActivity; n
               <span className="num text-ink-400">trust {c.trust ?? 'not rated'}</span>
               <span className={`num rounded px-1.5 ${c.risk >= 40 ? 'bg-rose-500/15 text-rose-300' : c.risk >= 20 ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-300'}`}>call risk {c.risk}</span>
               {c.deleted && <span className="rounded bg-rose-500/15 px-1.5 text-rose-300">post deleted</span>}
+              {c.reposts.length > 0 && (
+                <span className="num rounded bg-sky-500/15 px-1.5 text-sky-300" title="The same channel posted this coin again">
+                  posted {c.reposts.length + 1} times
+                </span>
+              )}
               <span className="ml-auto text-ink-400">{timeAgo(c.at, now)}</span>
             </div>
+            {c.reposts.length > 0 && (
+              <p className="mt-1 flex flex-wrap gap-x-2 text-[11px] text-ink-400">
+                <span>Also posted:</span>
+                {c.reposts.map((r) =>
+                  r.url ? (
+                    <a key={r.at + r.url} href={r.url} target="_blank" rel="noreferrer" className="num hover:text-ink-100 hover:underline">
+                      {timeAgo(r.at, now)}
+                    </a>
+                  ) : (
+                    <span key={r.at} className="num">
+                      {timeAgo(r.at, now)}
+                    </span>
+                  ),
+                )}
+              </p>
+            )}
             {(c.signals.length > 0 || c.info.length > 0) && (
               <ul className="mt-1 space-y-0.5 text-xs">
                 {c.signals.map((s) => (
@@ -229,7 +250,11 @@ export function TopSignals({ onOpenMint }: { onOpenMint?: (mint: string) => void
               <SignalChip signal={r.signal} />
               <span className="max-w-[9rem] truncate text-sm text-ink-100">{r.symbol ? `$${r.symbol}` : r.name ?? r.mint.slice(0, 6)}</span>
               <span className="num text-[11px] text-ink-400">{r.signal.ageMin}m</span>
-              {r.telegram && <span className="num rounded bg-sky-500/15 px-1.5 text-[11px] text-sky-300">TG {r.telegram.calls.length}</span>}
+              {r.telegram && (
+                <span className="num rounded bg-sky-500/15 px-1.5 text-[11px] text-sky-300">
+                  TG {r.telegram.calls.reduce((n, c) => n + 1 + c.reposts.length, 0)}
+                </span>
+              )}
             </button>
           ))}
         </div>

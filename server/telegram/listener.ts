@@ -53,6 +53,8 @@ interface StoredCall {
   text: string;
   deleted: boolean;
   risk: ReturnType<typeof callRisk>;
+  /** Later posts of the same token by the same channel (the first post is the call; these are shown, not scored). */
+  reposts: { postId: number; t: number }[];
 }
 
 export interface ListenerOptions {
@@ -153,10 +155,18 @@ export class TelegramListener {
       if (seen.has(mint)) continue;
       seen.add(mint);
       const list = this.byMint.get(mint) ?? [];
-      if (list.some((x) => x.ch === c.username)) continue; // a channel's first post of a token is the call
+      // A channel's first post of a token is the call; later posts of it are kept as reposts.
+      const prior = list.find((x) => x.ch === c.username);
+      if (prior) {
+        if (m.id !== prior.postId && !prior.reposts.some((r) => r.postId === m.id)) {
+          prior.reposts.push({ postId: m.id, t });
+          this.opts.record?.({ ev: 'repost', t: new Date(t).toISOString(), ch: c.username, postId: m.id, mint, firstPostId: prior.postId, views: m.views });
+        }
+        continue;
+      }
       const copied = list.some((x) => c.copyPeers.includes(x.ch) && t - x.t <= COPY_WINDOW_MS && x.t <= t);
       const risk = callRisk({ preRun1h: null, text: parts.text, safetyGrade: this.opts.safetyOf?.(mint) ?? null, copiedFromNetwork: copied, channelTrust: c.trust?.score ?? null });
-      list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk });
+      list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk, reposts: [] });
       this.byMint.set(mint, list);
       this.stats.calls++;
       this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, sig: risk.signals, info: risk.info, views: m.views, text: parts.text.slice(0, 500) });
@@ -211,6 +221,11 @@ export class TelegramListener {
     const sorted = rows.filter((r) => r.t && r.ch && r.mint).sort((a, b) => Date.parse(a.t!) - Date.parse(b.t!));
     for (const r of sorted) {
       const t = Date.parse(r.t!);
+      if (r.ev === 'repost') {
+        const x = this.byMint.get(r.mint!)?.find((c) => c.ch === r.ch);
+        if (x && typeof r.postId === 'number' && !x.reposts.some((p) => p.postId === r.postId)) x.reposts.push({ postId: r.postId, t });
+        continue;
+      }
       if (r.ev === 'deleted') {
         const x = this.byMint.get(r.mint!)?.find((c) => c.ch === r.ch && c.postId === r.postId);
         if (x) x.deleted = true;
@@ -225,7 +240,7 @@ export class TelegramListener {
         r.sig && typeof r.risk === 'number'
           ? { score: r.risk, signals: r.sig, info: r.info ?? [] }
           : callRisk({ preRun1h: null, text: r.text ?? '', safetyGrade: null, copiedFromNetwork: false, channelTrust: c.trust?.score ?? null });
-      list.push({ ch: r.ch!, postId: r.postId, t, mint: r.mint!, text: (r.text ?? '').slice(0, 300), deleted: false, risk: risk as StoredCall['risk'] });
+      list.push({ ch: r.ch!, postId: r.postId, t, mint: r.mint!, text: (r.text ?? '').slice(0, 300), deleted: false, risk: risk as StoredCall['risk'], reposts: [] });
       this.byMint.set(r.mint!, list);
       n++;
     }
@@ -253,6 +268,7 @@ export class TelegramListener {
         at: new Date(x.t).toISOString(),
         url: d.url(x.postId),
         deleted: x.deleted,
+        reposts: x.reposts.map((r) => ({ at: new Date(r.t).toISOString(), url: d.url(r.postId) })),
       };
     });
     return { hype: telegramHype(list.map((x) => ({ channel: x.ch, trust: this.channels.find((c) => c.username === x.ch)?.trust?.score ?? null }))), calls };

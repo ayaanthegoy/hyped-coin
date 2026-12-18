@@ -42,6 +42,8 @@ test('listener restore rebuilds recent calls and deleted marks, skips old ones',
     { ev: 'call', t: iso(1_800_000), ch: b, postId: 20, mint: 'MintA', text: 'buy' },
     { ev: 'call', t: iso(3 * 86_400_000), ch: a, postId: 5, mint: 'Old', text: 'old' },
     { ev: 'deleted', t: iso(60_000), ch: b, postId: 20, mint: 'MintA' },
+    { ev: 'repost', t: iso(120_000), ch: a, postId: 11, mint: 'MintA' },
+    { ev: 'repost', t: iso(110_000), ch: a, postId: 11, mint: 'MintA' },
     { ev: 'call', t: iso(60_000), ch: 'not_tracked', postId: 1, mint: 'MintB', text: '' },
   ]);
   assert.equal(n, 2);
@@ -50,5 +52,7 @@ test('listener restore rebuilds recent calls and deleted marks, skips old ones',
   assert.equal(act.calls.length, 2);
   assert.equal(act.calls[0].risk, 12);
   assert.equal(act.calls[1].deleted, true);
+  assert.equal(act.calls[0].reposts.length, 1);
+  assert.match(act.calls[0].reposts[0].url!, /\/11$/);
   assert.match(act.calls[0].url!, /^https:\/\/t\.me\//);
 });

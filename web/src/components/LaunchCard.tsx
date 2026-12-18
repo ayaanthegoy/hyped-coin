@@ -207,8 +207,8 @@ export function LaunchCard({ launch, now, onOpen, dimmed = false }: { launch: La
             {launch.platform && <span className="text-[11px] text-ink-400">on {launch.platform}</span>}
             {launch.signal && launch.signal.score > 0 && <SignalChip signal={launch.signal} />}
             {launch.telegram && (
-              <span className="num rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title={`Called by ${launch.telegram.calls.length} tracked Telegram channel(s)`}>
-                TG {launch.telegram.calls.length}
+              <span className="num rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title={`${launch.telegram.calls.length} channel(s), ${launch.telegram.calls.reduce((n, c) => n + 1 + c.reposts.length, 0)} post(s)`}>
+                TG {launch.telegram.calls.reduce((n, c) => n + 1 + c.reposts.length, 0)}
               </span>
             )}
           </div>

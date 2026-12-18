@@ -560,6 +560,8 @@ export interface TelegramCall {
   url: string | null;
   /** The channel later deleted the post. */
   deleted: boolean;
+  /** Later posts of the same token by this channel (oldest first). */
+  reposts: { at: string; url: string | null }[];
 }
 
 export interface TelegramActivity {
