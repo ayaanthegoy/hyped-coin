@@ -138,3 +138,8 @@ Analysis rules fixed while building the analysis script (`scripts/study1-analyze
 - **Wallet rules (secondary, learn then test):** wallet features and a smart-wallet list (wallets that bought early in tokens that doubled) are learned from **window days 1-4 only**, frozen with a commit, then measured once on **days 5-7**. The smart-wallet list is never built from days it is tested on.
 - **Telegram:** the 19 approved channels are pulled read-only after the window; calls are linked by mint or curve with the entry at the call that completes a condition. Deleted posts cannot be seen (stated caveat).
 - **Storage:** day files older than 1 day are deleted on the server only after being downloaded in full (`RESEARCH_SERVED_KEEP_DAYS=1`); data are pulled daily.
+
+## Study III incident 1 (2026-12-18, logged at deploy)
+- **Planned restart for the dashboard deploy** (deployment d00f955c): the server stopped at about 08:12 UTC and resumed at 08:13:24 UTC (15,749 tokens resumed). Rows, pf-hype-1 and C1/C2 are unchanged by this deploy (it adds the dashboard, a live Telegram reader of public channel pages, and the Pump.fun tab feed).
+- **Effect:** snapshots missed for about 1-2 minutes, handled by the existing incident rule. Tokens created before 08:13:24 UTC have trade data only from then on and carry `wi = 1`; for the wallet analysis, tokens created 07:13-08:13 UTC are excluded (their first-hour wallet data are incomplete).
+- **Telegram, new:** calls are now also recorded live (`telegram-*.ndjson`, including deleted-post checks), in addition to the read-only pull after the window. The post-hoc pull stays the primary source for the analysis so the method matches Study I.
