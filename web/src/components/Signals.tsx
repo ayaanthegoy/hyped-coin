@@ -259,7 +259,7 @@ export function TopSignals({ onOpenMint }: { onOpenMint?: (mint: string) => void
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-xs text-ink-400">No coin is at {min}+ right now. Strong signals are rare (about 30 a day at 95).</p>
+        <p className="mt-3 text-xs text-ink-400">No coin is at {min}+ right now. Strong signals are rare (about 34 a day at 95).</p>
       )}
     </div>
   );
