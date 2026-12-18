@@ -117,6 +117,10 @@ export class CoinWallets {
 
   constructor(private readonly creator: string) {}
 
+  hasBought(wallet: string): boolean {
+    return this.bought.has(wallet);
+  }
+
   add(ev: TradeEvent, slot: number): void {
     if (this.firstSlot === null) this.firstSlot = slot;
     if (ev.isBuy) {

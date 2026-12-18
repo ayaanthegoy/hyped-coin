@@ -112,7 +112,10 @@ export interface PumpfunCohortOptions {
   tradesWsUrl?: string | null;
 }
 
-/** Trades are written to trades-*.ndjson only for a coin's first hour, and only once its curve passes this %. */
+/**
+ * Each wallet's FIRST buy of a coin is written to buyers-*.ndjson (bots re-trade the same coin many times; the first
+ * buy is what the smart-wallet list needs), only in the coin's first hour and once its curve passes this %.
+ */
 const TRADES_MIN_PROGRESS = 10;
 const TRADES_BUFFER_MAX = 3_000;
 
@@ -206,11 +209,12 @@ export class PumpfunCohort {
     if (!c) return;
     let w = this.wallets.get(c.mint);
     if (!w) this.wallets.set(c.mint, (w = new CoinWallets(c.creator)));
+    const firstBuy = ev.isBuy && !w.hasBought(ev.user);
     w.add(ev, slot);
-    if (now - c.createdAt > HOUR) return;
-    const row = JSON.stringify({ t: ev.ts * 1000, m: c.mint, w: ev.user, s: Math.round(ev.sol * 1e6) / 1e6, b: ev.isBuy ? 1 : 0, sl: slot });
+    if (!firstBuy || now - c.createdAt > HOUR) return;
+    const row = JSON.stringify({ t: ev.ts * 1000, m: c.mint, w: ev.user, s: Math.round(ev.sol * 1e6) / 1e6, sl: slot });
     if (this.tradeFlushed.has(c.mint)) {
-      this.store.appendRaw('trades', row);
+      this.store.appendRaw('buyers', row);
       this.tradeRows++;
       return;
     }
@@ -229,7 +233,7 @@ export class PumpfunCohort {
     if (c.progress < TRADES_MIN_PROGRESS && c.status === 'curve') return;
     this.tradeFlushed.add(c.mint);
     for (const r of this.tradeBuf.get(c.mint) ?? []) {
-      this.store.appendRaw('trades', r);
+      this.store.appendRaw('buyers', r);
       this.tradeRows++;
     }
     this.tradeBuf.delete(c.mint);

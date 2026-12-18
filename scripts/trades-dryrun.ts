@@ -57,7 +57,7 @@ if (!process.argv.includes('--check')) {
   const q = (p: number) => ratios[Math.floor(p * (ratios.length - 1))]?.toFixed(3);
   const within = ratios.filter((x) => Math.abs(x - 1) <= 0.05).length;
   let tradeBytes = 0;
-  for (const f of files.filter((f) => f.startsWith('trades-'))) tradeBytes += fs.statSync(path.join(dir, f)).size;
+  for (const f of files.filter((f) => f.startsWith('trades-') || f.startsWith('buyers-'))) tradeBytes += fs.statSync(path.join(dir, f)).size;
   let pfBytes = 0;
   for (const f of files.filter((f) => f.startsWith('pumpfun-'))) pfBytes += fs.statSync(path.join(dir, f)).size;
   console.log({ rows, coinsWithRows: last.size, coinsWithWallets: withW, activeCoinsChecked: ratios.length, netTradesVsCurveSol: { p10: q(0.1), p50: q(0.5), p90: q(0.9) }, within5pct: `${((100 * within) / Math.max(1, ratios.length)).toFixed(1)}%`, tradesMB: (tradeBytes / 1e6).toFixed(1), pumpfunMB: (pfBytes / 1e6).toFixed(1) });
