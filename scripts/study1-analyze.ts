@@ -17,7 +17,9 @@ const OUT = 'data/analysis';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
-const THRESHOLDS = [60, 70, 80];
+// Pre-registered thresholds. STUDY1_THRESHOLDS (e.g. "80,90") gives an exploratory run written to separate *-explore files.
+const EXPLORE = process.env.STUDY1_THRESHOLDS;
+const THRESHOLDS = EXPLORE ? EXPLORE.split(',').map(Number) : [60, 70, 80];
 const MULTS = [2, 5, 10];
 const MIN_N = 100;
 const COST = 0.02;
@@ -47,7 +49,7 @@ const arg = (k: string) => {
 const [dFrom, dTo] = (arg('--days') ?? '1-4').split('-').map(Number);
 // Day 8 is the replacement held-out day recorded after the storage outage (Amendment 6).
 if (!(dFrom >= 1 && dTo <= 8 && dFrom <= dTo)) throw new Error('--days must be within 1-8, e.g. 1-4 or 5-8');
-const label = `days${dFrom}-${dTo}`;
+const label = `days${dFrom}-${dTo}${EXPLORE ? '-explore' : ''}`;
 
 // ---------- types ----------
 interface Row {
