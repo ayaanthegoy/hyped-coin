@@ -134,3 +134,11 @@ export function capNote(newestCap: number | undefined, tracked: number | undefin
   if (!newestCap || !tracked) return null;
   return `From the newest ${Math.min(newestCap, tracked).toLocaleString('en-US')} of ${tracked.toLocaleString('en-US')} coins tracked in the last 24 h`;
 }
+
+/** Phase 1.10: tier rates from the methodology page (first test), per selected tier. */
+export const TIER_RATE_PER_DAY: Record<number, number> = { 95: 34, 90: 81, 80: 201, 60: 480 };
+
+export function noSignalText(min: number): string {
+  const rate = TIER_RATE_PER_DAY[min];
+  return `No coin is at ${min}+ right now. In testing about ${rate ?? '?'} coins a day reached ${min}, and most stay there only a minute or two, so this list is often empty.`;
+}

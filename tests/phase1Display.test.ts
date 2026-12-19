@@ -138,3 +138,12 @@ test('9. never more than the cap (300 → 482 → 300): oldest dropped, graduati
   assert.ok(drop.includes('c2'));
   assert.deepEqual(overCap(list.slice(0, 10) as never, 300), []);
 });
+
+import { noSignalText } from '../web/src/lib/display';
+
+test('10. the empty-strip message matches the selected tier', () => {
+  assert.match(noSignalText(80), /80\+ right now.*about 201 coins a day reached 80/);
+  assert.match(noSignalText(90), /about 81 coins a day/);
+  assert.match(noSignalText(95), /about 34 coins a day/);
+  assert.doesNotMatch(noSignalText(80), /34/);
+});

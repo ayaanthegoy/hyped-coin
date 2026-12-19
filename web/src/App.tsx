@@ -14,7 +14,7 @@ import { useNow } from './hooks/useNow';
 import { useWatchlist } from './lib/watchlist';
 import { usePlan } from './lib/plan';
 import { LockedPanel } from './components/Locked';
-import { ChannelTrustPage, MethodologyPage } from './components/Signals';
+import { ChannelTrustPage, MethodologyPage, TopSignals } from './components/Signals';
 import { Board } from './components/board/Board';
 
 const MODE_KEY = 'hc-mode';
@@ -52,6 +52,8 @@ export default function App() {
   const { snapshot, state } = useLiveFeed(mode, info ? `${info.plan}:${info.signedIn}` : '');
   const [filters, setFilters] = useState<Filters>({ chain: 'all', highHypeOnly: false, minSafety: 0, search: '' });
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** "Strongest signals now" → open that coin on the board. */
+  const [focusMint, setFocusMint] = useState<{ mint: string; n: number } | null>(null);
   const [page, setPage] = useState<'trust' | 'method' | null>(null);
   const closePage = useCallback(() => setPage(null), []);
   const [range, setRange] = useState<Range>(() => fullRange(AGE_STOPS));
@@ -111,7 +113,10 @@ export default function App() {
       {mode && locked && locked.requiredPlan !== 'free' ? (
         <LockedPanel mode={mode} requiredPlan={locked.requiredPlan} />
       ) : mode === 'pumpfun' ? (
-        <Board />
+        <section className="space-y-4">
+          <TopSignals onOpenMint={(mint) => setFocusMint({ mint, n: Date.now() })} />
+          <Board focus={focusMint} />
+        </section>
       ) : mode && mode !== 'hype' ? (
         <LaunchView key={mode} mode={mode} launches={launches} error={snapshot?.mode === mode ? snapshot.launchSourceError : null} controls={controls} />
       ) : (

@@ -4,7 +4,7 @@
  * channel trust cards and the methodology page. Every number shown here comes from a recorded,
  * test (pf-hype-1: a first, not fully clean test; Study III confirms); anything not yet confirmed says so.
  */
-import { conditionText, flowNote, SIGNAL_FRESH_MS } from '../lib/display';
+import { conditionText, flowNote, noSignalText, SIGNAL_FRESH_MS } from '../lib/display';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { ChannelTrustCard, PumpSignal, SignalRow, TelegramActivity, WalletInfo } from '../../../shared/types';
 import { timeAgo } from '../lib/format';
@@ -267,7 +267,7 @@ export function TopSignals({ onOpenMint }: { onOpenMint?: (mint: string) => void
           ))}
         </div>
       ) : (
-        <p className="mt-3 text-xs text-ink-400">No coin is at {min}+ right now. Strong signals are rare (about 34 a day at 95).</p>
+        <p className="mt-3 text-xs text-ink-400">{noSignalText(min)}</p>
       )}
     </div>
   );

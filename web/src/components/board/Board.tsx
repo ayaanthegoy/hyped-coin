@@ -192,7 +192,7 @@ function Column({
   );
 }
 
-export function Board() {
+export function Board({ focus }: { focus?: { mint: string; n: number } | null } = {}) {
   const [data, setData] = useState<BoardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [setup, setSetup] = useState<BoardSetup>(loadSetup);
@@ -206,6 +206,14 @@ export function Board() {
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(Date.now());
   const lastRows = useRef<Map<string, BoardRow>>(new Map());
+
+  // Open a coin picked outside the board (the strongest-signals strip).
+  // A coin that isn't on the board opens on pump.fun instead of doing nothing.
+  useEffect(() => {
+    if (!focus) return;
+    if (lastRows.current.has(focus.mint)) setSelected(focus.mint);
+    else window.open(`https://pump.fun/coin/${focus.mint}`, '_blank', 'noreferrer');
+  }, [focus]);
 
   // Live data.
   useEffect(() => {
