@@ -90,3 +90,41 @@ export function safetyHeadline(s: { grade: Grade; headline: string; factors: { s
   if (unknown) return `No red flags found; ${checks(unknown)} could not be verified.`;
   return 'No red flags found by these checks. That is not a sign of safety: most new coins still go to zero.';
 }
+
+// ── Phase 1.8: one search matcher for every tab ────────────────────────────
+/** Cyrillic and Greek letters that look like Latin ones (common in pump.fun tickers). */
+const CONFUSABLE: Record<string, string> = {
+  а: 'a', в: 'b', е: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's', ԁ: 'd',
+  α: 'a', β: 'b', ε: 'e', ι: 'i', κ: 'k', ν: 'v', ο: 'o', ρ: 'p', τ: 't', υ: 'u', χ: 'x',
+};
+
+/** Case, width (full-width digits), invisible characters, lookalike letters and $ / @ / # prefixes don't matter. */
+export function normalizeSearch(s: string | null | undefined): string {
+  return (s ?? '')
+    .normalize('NFKC')
+    .replace(/[​-‍⁠﻿]/g, '')
+    .toLowerCase()
+    .replace(/./gu, (ch) => CONFUSABLE[ch] ?? ch)
+    .replace(/(^|\s)[$@#]+/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * True when the query matches any field: name, ticker, full or partial contract address, @handle. The whole query
+ * may match one field ("the trench"), or every word may match some field ("trench t100").
+ */
+export function matchesQuery(query: string, fields: (string | null | undefined)[]): boolean {
+  const q = normalizeSearch(query);
+  if (!q) return true;
+  const hay = fields.map(normalizeSearch).filter(Boolean);
+  if (hay.some((h) => h.includes(q))) return true;
+  const words = q.split(' ');
+  return words.length > 1 && words.every((w) => hay.some((h) => h.includes(w)));
+}
+
+/** "@name" from an x.com / twitter.com link, for handle search. */
+export function handleFromUrl(url: string | null | undefined): string | null {
+  const m = /(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})(?:[/?#]|$)/.exec(url ?? '');
+  return m ? m[1] : null;
+}

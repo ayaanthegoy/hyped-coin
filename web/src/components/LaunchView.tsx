@@ -3,6 +3,7 @@
  * of launch cards. Low-safety launches stay visible unless a safety filter is
  * picked; they carry their red flags instead of being hidden.
  */
+import { matchesQuery } from '../lib/display';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import type { Launch, ScanMode } from '../../../shared/types';
 import { useNow } from '../hooks/useNow';
@@ -88,13 +89,12 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
 
   // Every filter except time removes cards; the time slider only dims them (matches first, dimmed after).
   const { cards, inWindow } = useMemo(() => {
-    const q = search.trim().toLowerCase();
     const base = launches.filter(
       (l) =>
         (win === 'watch' ? watched.has(l.id) : activeWin.test(l, now)) &&
         (chain === 'all' || l.chain === chain) &&
         (!minSafety || l.safety?.grade !== 'red') &&
-        (!q || [l.name, l.ticker, l.ca, l.owner.handle, l.platform].some((v) => v?.toLowerCase().includes(q))),
+        matchesQuery(search, [l.name, l.ticker, l.ca, l.owner.handle, l.platform]),
     );
     const fits = (l: Launch) =>
       mode === 'token-sales'

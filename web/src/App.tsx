@@ -1,3 +1,4 @@
+import { matchesQuery } from './lib/display';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ScanMode } from '../../shared/types';
 import { FilterBar, type Filters } from './components/FilterBar';
@@ -65,14 +66,13 @@ export default function App() {
   // Server already sorts by velocity; filtering keeps that order. The time slider dims
   // (rather than removes) coins outside its window: matches first, faded ones after.
   const { cards, tokens } = useMemo(() => {
-    const q = filters.search.trim().toLowerCase();
     const base = allTokens.filter(
       (t) =>
         (filters.chain === 'all' || t.chain === filters.chain) &&
         (!filters.highHypeOnly || t.hype.isHighHype) &&
         (!filters.watchOnly || watched.has(t.id)) &&
         (!filters.minSafety || t.safety?.grade !== 'red') &&
-        (!q || [t.name, t.symbol, t.address].some((v) => v?.toLowerCase().includes(q))),
+        matchesQuery(filters.search, [t.name, t.symbol, t.address, t.projectHandle]),
     );
     const yes = base.filter((t) => inRange(t.firstSeenAt, AGE_STOPS, range, now));
     const no = base.filter((t) => !inRange(t.firstSeenAt, AGE_STOPS, range, now));

@@ -92,3 +92,31 @@ test('7. the tested rug statistic appears only on Pump.fun', () => {
   assert.doesNotMatch(redFlagSub('token-sales'), /4×|rugged/);
   assert.doesNotMatch(redFlagSub('x-launches'), /4×|rugged/);
 });
+
+import { matchesQuery, normalizeSearch, handleFromUrl } from '../web/src/lib/display';
+import { emptyFilters, matches } from '../web/src/lib/boardFilters';
+
+const trench = ['The Trench 100', 'T100', '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', 'trench100sol'];
+
+test('8. ticker search: "T100" finds $T100 (case, $ prefix, digits)', () => {
+  for (const q of ['T100', 't100', '$T100', '$t100', ' T100 ', 'Trench', 'the trench', 'trench t100']) assert.ok(matchesQuery(q, trench), q);
+  assert.ok(!matchesQuery('T101', trench));
+});
+test('8. lookalike and invisible characters in tickers still match', () => {
+  assert.ok(matchesQuery('T100', ['Т100'])); // Cyrillic Т
+  assert.ok(matchesQuery('T100', ['T１００'])); // full-width digits
+  assert.ok(matchesQuery('T100', ['T​100'])); // zero-width space
+  assert.equal(normalizeSearch('$GROOM'), 'groom');
+});
+test('8. full and partial contract addresses, and @handles', () => {
+  assert.ok(matchesQuery('7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', trench));
+  assert.ok(matchesQuery('JosgAsU', trench));
+  assert.ok(matchesQuery('@trench100sol', trench));
+  assert.equal(handleFromUrl('https://x.com/trench100sol/status/1'), 'trench100sol');
+});
+test('8. board search uses the same matcher', () => {
+  const r = baseRow({ name: 'The Trench 100', symbol: 'T100', socials: { x: 'https://x.com/trench100sol', telegram: null, web: null } });
+  assert.ok(matches(r, { ...emptyFilters(), include: 'T100' }, Date.now()));
+  assert.ok(matches(r, { ...emptyFilters(), include: '@trench100sol' }, Date.now()));
+  assert.ok(!matches(r, { ...emptyFilters(), exclude: '$t100' }, Date.now()));
+});

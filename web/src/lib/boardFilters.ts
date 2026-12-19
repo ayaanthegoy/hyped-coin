@@ -2,6 +2,7 @@
  * Board filters: what the user can set per column, how a row is tested, and how a setup is saved
  * (named presets in this browser, and the page link). Pure functions, unit-tested.
  */
+import { handleFromUrl, matchesQuery } from './display';
 import type { BoardRow } from '../../../shared/types';
 
 export type Range = { min: number | null; max: number | null };
@@ -41,7 +42,7 @@ export interface Filters {
 
 export const emptyFilters = (): Filters => ({ ranges: {}, need: { x: false, telegram: false, web: false }, hideMayhem: false, includeUnknown: false, include: '', exclude: '' });
 
-const words = (s: string) => s.toLowerCase().split(/[\s,]+/).filter(Boolean);
+const words = (s: string) => s.split(/[\s,]+/).filter(Boolean);
 
 export function matches(r: BoardRow, f: Filters, now: number): boolean {
   for (const field of RANGE_FIELDS) {
@@ -60,11 +61,12 @@ export function matches(r: BoardRow, f: Filters, now: number): boolean {
     if (r.socialsKnown && ((f.need.x && !r.socials.x) || (f.need.telegram && !r.socials.telegram) || (f.need.web && !r.socials.web))) return false;
   }
   if (f.hideMayhem && r.mayhem) return false;
-  const hay = [r.name, r.symbol, r.mint].filter(Boolean).join(' ').toLowerCase();
+  // Any include word may match name, ticker, (partial) address or the X handle; see matchesQuery.
+  const fields = [r.name, r.symbol, r.mint, handleFromUrl(r.socials.x)];
   const inc = words(f.include);
-  if (inc.length && !inc.some((w) => hay.includes(w))) return false;
+  if (inc.length && !inc.some((w) => matchesQuery(w, fields))) return false;
   const exc = words(f.exclude);
-  if (exc.some((w) => hay.includes(w))) return false;
+  if (exc.some((w) => matchesQuery(w, fields))) return false;
   return true;
 }
 
