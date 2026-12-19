@@ -14,7 +14,7 @@ const RULE_TEXT: Record<AlertRule, { title: string; sub: string }> = {
   launchSoon: { title: 'Starting in 15 minutes', sub: 'Launches and token sales about to open' },
   saleEnding: { title: 'Sale ending in 15 minutes', sub: 'Last call for open token sales' },
   graduating: { title: 'Pump.fun graduation', sub: 'Bonding curve passes 90%, or the coin graduates' },
-  turnedRisky: { title: 'Safety turns red', sub: 'The score drops into High risk' },
+  turnedRisky: { title: 'Safety turns red', sub: 'The score drops into Red flags' },
 };
 
 async function api<T>(method: string, url: string, body?: unknown): Promise<T> {

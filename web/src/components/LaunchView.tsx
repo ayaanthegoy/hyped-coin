@@ -157,7 +157,7 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
           {mode !== 'x-launches' && <CurrencyToggle />}
           <span className="num text-xs text-slate-400">
             {inWindow.length} of {launches.length}
-            {risky > 0 && <span className="text-red-400"> · {risky} high risk</span>}
+            {risky > 0 && <span className="text-red-400"> · {risky} with red flags</span>}
           </span>
           <SearchPill value={search} onChange={setSearch} placeholder="Search name, ticker, CA, @handle…" />
           {controls}

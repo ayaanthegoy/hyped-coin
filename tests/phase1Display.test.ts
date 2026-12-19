@@ -167,3 +167,9 @@ test('6. a red grade from unverified checks says so (browser check: "Red flags: 
   assert.equal(h, 'Red flags: 2 checks could not be verified. Shown so you can see it, not because it looks safe.');
   assert.match(safetyHeadline({ grade: 'red', headline: '', factors: [{ status: 'fail' }] }), /^Red flags: 1 check failed\./);
 });
+
+test('6. alert messages use the dashboard wording, not the scorer\'s HIGH RISK text', async () => {
+  const { redFlagReason } = await import('../server/alerts/engine.js');
+  assert.equal(redFlagReason({ factors: [{ status: 'fail' }, { status: 'unknown' }, { status: 'unknown' }] }), '1 check failed, 2 checks could not be verified');
+  assert.equal(redFlagReason({ factors: [] }), 'score below the red line');
+});

@@ -34,6 +34,14 @@ const label = (l: { ticker?: string | null; name?: string | null; symbol?: strin
   'ticker' in l && l.ticker ? `$${l.ticker}` : 'symbol' in l && l.symbol ? `$${l.symbol}` : l.name ?? 'A coin';
 const mins = (ms: number) => Math.max(1, Math.round(ms / 60_000));
 
+/** Why a coin is graded red, in the same words as the dashboard (the scorers' "HIGH RISK" text is not sent). */
+export function redFlagReason(s: { factors?: { status: string }[] }): string {
+  const n = (k: string) => (s.factors ?? []).filter((f) => f.status === k).length;
+  const checks = (c: number) => `${c} check${c === 1 ? '' : 's'}`;
+  const parts = [n('fail') ? `${checks(n('fail'))} failed` : '', n('unknown') ? `${checks(n('unknown'))} could not be verified` : ''].filter(Boolean);
+  return parts.length ? parts.join(', ') : 'score below the red line';
+}
+
 export class AlertEngine {
   private readonly seen = new Map<string, Seen>();
 
@@ -187,7 +195,7 @@ export class AlertEngine {
       }
     }
     if (prev && prev.grade && prev.grade !== 'red' && l.safety?.grade === 'red') {
-      out.push({ key: `${l.id}|red|${l.safety.checkedAt}`, rule: 'turnedRisky', text: `⚠️ ${name} safety dropped to ${l.safety.score}/100 (High risk): ${l.safety.headline}\n${link}` });
+      out.push({ key: `${l.id}|red|${l.safety.checkedAt}`, rule: 'turnedRisky', text: `⚠️ ${name} now shows red flags (Safety ${l.safety.score}) · ${redFlagReason(l.safety)}\n${link}` });
     }
     return out;
   }
@@ -195,7 +203,7 @@ export class AlertEngine {
   private tokenAlerts(t: Token): Alert[] {
     const prev = this.remember(t.id, { ca: true, grade: t.safety?.grade ?? null, curve: 0, graduated: false });
     if (prev && prev.grade && prev.grade !== 'red' && t.safety?.grade === 'red') {
-      return [{ key: `${t.id}|red|${t.safety.checkedAt}`, rule: 'turnedRisky', text: `⚠️ ${label(t)} safety dropped to ${t.safety.score}/100 (High risk): ${t.safety.headline}\n${this.publicUrl}` }];
+      return [{ key: `${t.id}|red|${t.safety.checkedAt}`, rule: 'turnedRisky', text: `⚠️ ${label(t)} now shows red flags (Safety ${t.safety.score}) · ${redFlagReason(t.safety)}\n${this.publicUrl}` }];
     }
     return [];
   }
