@@ -74,9 +74,10 @@ export function ChainChip({ chain }: { chain: string | null }) {
 }
 
 const GRADE_STYLE: Record<SafetyGrade, { label: string; className: string; dot: string }> = {
-  green: { label: 'Safer', className: 'bg-emerald-500/10 text-emerald-400', dot: 'bg-emerald-400' },
-  yellow: { label: 'Caution', className: 'bg-amber-500/10 text-amber-400', dot: 'bg-amber-400' },
-  red: { label: 'High risk', className: 'bg-red-500/10 text-red-400', dot: 'bg-red-400' },
+  // Study I: green coins rugged no less often than yellow (8.0% vs 4.7%) and most died within 24 h, so neither is shown as safer.
+  green: { label: 'No red flags', className: 'bg-slate-500/10 text-ink-300', dot: 'bg-ink-400' },
+  yellow: { label: 'No red flags', className: 'bg-slate-500/10 text-ink-300', dot: 'bg-ink-400' },
+  red: { label: 'Red flags', className: 'bg-red-500/10 text-red-400', dot: 'bg-red-400' },
 };
 
 /** Safety badge: soft pill, score + label (never colour alone). */

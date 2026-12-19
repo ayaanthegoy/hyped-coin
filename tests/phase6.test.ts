@@ -21,7 +21,7 @@ test('channel cards are anonymous unless names are switched on', () => {
   const anon = channelCards(ch, false);
   assert.ok(anon.length > 0);
   for (const c of anon) {
-    assert.match(c.channel, /^Channel [CF]\d+$/);
+    assert.match(c.channel, /^TG\d+$/);
     assert.equal(c.url, null);
   }
   assert.ok(channelCards(ch, true).every((c) => c.channel.startsWith('@')));

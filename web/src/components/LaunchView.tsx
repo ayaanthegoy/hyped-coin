@@ -93,7 +93,7 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
       (l) =>
         (win === 'watch' ? watched.has(l.id) : activeWin.test(l, now)) &&
         (chain === 'all' || l.chain === chain) &&
-        (!minSafety || (l.safety?.score ?? 0) >= minSafety) &&
+        (!minSafety || l.safety?.grade !== 'red') &&
         (!q || [l.name, l.ticker, l.ca, l.owner.handle, l.platform].some((v) => v?.toLowerCase().includes(q))),
     );
     const fits = (l: Launch) =>
@@ -140,13 +140,12 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
         />
         {info?.safety !== false && (
           <PillSelect
-          label="Minimum safety"
+          label="Safety check"
           value={minSafety}
           onChange={setMinSafety}
           options={[
-            { value: 0, label: 'Any safety' },
-            { value: 50, label: 'Score ≥ 50' },
-            { value: 80, label: 'Score ≥ 80' },
+            { value: 0, label: 'All coins' },
+            { value: 50, label: 'Hide red flags' },
           ]}
         />
         )}

@@ -37,6 +37,16 @@ export interface ShippedChannel {
   copyPeers: string[];
 }
 
+/**
+ * Public label for a channel when names are hidden: TG1-TG11 for call channels (C1-C11), TG12-TG19 for automated
+ * feeds (F1-F8). Fixed order, so a channel keeps its label across restarts. The key to names is private.
+ */
+export function tgLabel(label: string): string {
+  const m = /^([CF])(\d+)$/.exec(label);
+  if (!m) return 'TG?';
+  return `TG${m[1] === 'C' ? Number(m[2]) : 11 + Number(m[2])}`;
+}
+
 export function loadChannels(file = new URL('./channels.json', import.meta.url)): ShippedChannel[] {
   try {
     return (JSON.parse(fs.readFileSync(file, 'utf8')) as { channels: ShippedChannel[] }).channels;
@@ -60,7 +70,7 @@ interface StoredCall {
 }
 
 export interface ListenerOptions {
-  /** Show channel @names and post links (false = labels such as "C4"). */
+  /** Show channel @names and post links (false = labels such as "TG4"). */
   showNames: boolean;
   /** Map a posted address to a token mint (e.g. a bonding curve to its mint). */
   resolve: (address: string) => string | null;
@@ -137,7 +147,7 @@ export class TelegramListener {
           }
         } catch (err) {
           this.stats.errors++;
-          this.stats.lastError = `${c.label}: ${(err as Error).message}`;
+          this.stats.lastError = `${tgLabel(c.label)}: ${(err as Error).message}`;
         }
         await sleep(GAP_MS);
       }
@@ -212,7 +222,7 @@ export class TelegramListener {
   private display(ch: string): { name: string; url: (postId: number) => string | null } {
     const c = this.channels.find((x) => x.username === ch);
     if (this.opts.showNames) return { name: `@${ch}`, url: (id) => `https://t.me/${ch}/${id}` };
-    return { name: `Channel ${c?.label ?? '?'}`, url: () => null };
+    return { name: c ? tgLabel(c.label) : 'TG?', url: () => null };
   }
 
   /**
@@ -317,7 +327,7 @@ export function channelCards(channels: ShippedChannel[], showNames: boolean): Ch
   return channels
     .filter((c) => c.trust)
     .map((c) => ({
-      channel: showNames ? `@${c.username}` : `Channel ${c.label}`,
+      channel: showNames ? `@${c.username}` : tgLabel(c.label),
       url: showNames ? `https://t.me/${c.username}` : null,
       group: c.group,
       trust: c.trust!.score,

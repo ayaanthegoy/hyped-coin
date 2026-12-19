@@ -51,7 +51,8 @@ export function countdown(ms: number): string {
 export const dexscreenerUrl = (chain: Chain, address: string) => `https://dexscreener.com/${chain}/${address}`;
 
 export const GRADE_META: Record<SafetyGrade, { label: string; color: string; icon: string }> = {
-  green: { label: 'Safer', color: 'var(--status-good)', icon: '✓' },
-  yellow: { label: 'Caution', color: 'var(--status-warning)', icon: '!' },
-  red: { label: 'High risk', color: 'var(--status-critical)', icon: '✕' },
+  // Only a red result is supported as a warning (Study I); green and yellow are not signs of safety.
+  green: { label: 'No red flags found', color: '#b4b9c2', icon: '–' },
+  yellow: { label: 'No red flags found', color: '#b4b9c2', icon: '–' },
+  red: { label: 'Red flags', color: 'var(--status-critical)', icon: '!' },
 };

@@ -71,7 +71,7 @@ export default function App() {
         (filters.chain === 'all' || t.chain === filters.chain) &&
         (!filters.highHypeOnly || t.hype.isHighHype) &&
         (!filters.watchOnly || watched.has(t.id)) &&
-        (!filters.minSafety || (t.safety?.score ?? 0) >= filters.minSafety) &&
+        (!filters.minSafety || t.safety?.grade !== 'red') &&
         (!q || [t.name, t.symbol, t.address].some((v) => v?.toLowerCase().includes(q))),
     );
     const yes = base.filter((t) => inRange(t.firstSeenAt, AGE_STOPS, range, now));

@@ -40,7 +40,6 @@ function StatTile({ label, value, sub, locked }: { label: string; value: string 
 /** Stat tiles for the launch tabs. */
 function launchTiles(mode: Exclude<ScanMode, 'hype'>, launches: Launch[], safetyLocked: boolean): { label: string; value: number; sub: string; locked?: boolean }[] {
   const now = Date.now();
-  const safer = launches.filter((l) => (l.safety?.score ?? 0) >= 80).length;
   const risky = launches.filter((l) => l.safety?.grade === 'red').length;
   const second =
     mode === 'x-launches'
@@ -51,8 +50,10 @@ function launchTiles(mode: Exclude<ScanMode, 'hype'>, launches: Launch[], safety
   return [
     { label: mode === 'token-sales' ? 'Sales tracked' : 'Launches tracked', value: launches.length, sub: 'shown below' },
     second,
-    { label: 'Score 80+', value: safer, sub: 'fewest red flags', locked: safetyLocked },
-    { label: 'High risk', value: risky, sub: 'score under 50 (still shown)', locked: safetyLocked },
+    { label: 'Red flags', value: risky, sub: 'rugged about 4× as often in tests', locked: safetyLocked },
+    mode === 'pumpfun'
+      ? { label: 'Called on Telegram', value: launches.filter((l) => l.telegram).length, sub: 'by tracked channels, last 48 h' }
+      : { label: 'Checked', value: launches.filter((l) => l.safety).length, sub: 'on-chain check done' },
   ];
 }
 
