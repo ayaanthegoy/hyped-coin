@@ -121,8 +121,16 @@ export class CoinWallets {
 
   constructor(private readonly creator: string) {}
 
-  /** Volume, buys and sells over the last 5 minutes. */
-  window(now = Date.now()): { volSol: number; buys: number; sells: number } {
+  /**
+   * In-memory 5-minute trade buffer for the board (volume, buys, sells). Off until after the Study III analysis
+   * (BOARD_TRADE_WINDOW=on to enable): a 65-minute local load test peaked at 57% of the 768 MB limit and was still
+   * rising, and the buffer is only trimmed past 2,000 trades per coin. Off = nothing stored, the board shows "—".
+   */
+  static keepRecent = false;
+
+  /** Volume, buys and sells over the last 5 minutes (null while the buffer is off). */
+  window(now = Date.now()): { volSol: number; buys: number; sells: number } | null {
+    if (!CoinWallets.keepRecent) return null;
     this.recent = this.recent.filter((r) => now - r.t <= 5 * 60_000);
     let volSol = 0;
     let buys = 0;
@@ -145,8 +153,10 @@ export class CoinWallets {
 
   add(ev: TradeEvent, slot: number, now = Date.now()): void {
     if (this.firstSlot === null) this.firstSlot = slot;
-    this.recent.push({ t: now, sol: ev.sol, buy: ev.isBuy });
-    if (this.recent.length > 2000) this.recent = this.recent.filter((r) => now - r.t <= 5 * 60_000);
+    if (CoinWallets.keepRecent) {
+      this.recent.push({ t: now, sol: ev.sol, buy: ev.isBuy });
+      if (this.recent.length > 2000) this.recent = this.recent.filter((r) => now - r.t <= 5 * 60_000);
+    }
     if (ev.vTok > 0) this.lastMc = { t: now, mcSol: (ev.vSol * 1e9) / ev.vTok, vTokRaw: ev.vTok * 1e6 };
     if (ev.isBuy) {
       this.bSol += ev.sol;

@@ -125,8 +125,8 @@ export function Drawer({ row, now, unit, solUsd, onClose }: { row: BoardRow; now
           <dl className="grid grid-cols-3 gap-x-4 gap-y-3">
             <Cell label="Market cap" value={row.mcIssue ? '— price data inconsistent' : m(row.mcUsd)} tone={row.mcIssue ? 'text-ink-400' : undefined} hint={row.mcIssue ? "The market cap and bonding curve can't both be right, so neither is shown" : undefined} />
             <Cell label="5m change" value={pct(row.change5m)} tone={changeTone(row.change5m)} />
-            <Cell label="5m volume" value={m(row.vol5mUsd)} />
-            <Cell label="Buys / sells 5m" value={row.buys5m === null ? '–' : `${row.buys5m} / ${row.sells5m ?? 0}`} />
+            <Cell label="5m volume" value={m(row.vol5mUsd)} hint={row.vol5mUsd === null ? 'Not available yet' : undefined} />
+            <Cell label="Buys / sells 5m" value={row.buys5m === null ? '–' : `${row.buys5m} / ${row.sells5m ?? 0}`} hint={row.buys5m === null ? 'Not available yet' : undefined} />
             <Cell label="Bonding curve" value={row.stage === 'graduated' ? 'Graduated' : row.curvePct === null ? '–' : `${row.curvePct.toFixed(1)}%`} />
             <Cell
               label="From peak"

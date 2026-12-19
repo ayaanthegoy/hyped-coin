@@ -74,3 +74,19 @@ test('retention deletes only old day files that were downloaded in full at their
   assert.deepEqual(servedPrunable(files, served, 2, now), ['pumpfun-2026-12-16.ndjson']);
   assert.deepEqual(servedPrunable(files, served, 0, now), []);
 });
+
+test('board trade buffer is off by default: nothing stored, window() is null; on keeps the last 5 minutes', () => {
+  CoinWallets.keepRecent = false;
+  const off = new CoinWallets('DEV');
+  off.add(ev('A', 1), 100, 1_000);
+  assert.equal(off.window(1_000), null);
+  CoinWallets.keepRecent = true;
+  try {
+    const on = new CoinWallets('DEV');
+    on.add(ev('A', 2), 100, 0);
+    on.add(ev('B', 1), 101, 6 * 60_000);
+    assert.deepEqual(on.window(6 * 60_000), { volSol: 1, buys: 1, sells: 0 });
+  } finally {
+    CoinWallets.keepRecent = false;
+  }
+});

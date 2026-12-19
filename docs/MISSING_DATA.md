@@ -6,6 +6,7 @@ which stays frozen until the Study III analysis.
 
 | Field | Why it's missing | Source that would provide it | Cost | When |
 |---|---|---|---|---|
+| 5-minute volume and buys/sells on the board | The in-memory trade buffer behind them is switched off until after the Study III analysis: a 65-minute local load test peaked at 57% of the 768 MB limit and was still rising (pre-deploy condition 1) | The same buffer (`BOARD_TRADE_WINDOW=on`), after fixing its trimming (only trimmed past 2,000 trades per coin) | Free; memory to be re-measured | After 26 Dec |
 | Net SOL flow, 5 min and 1 h (Phase 1.5) | The trade feed keeps the last 5 minutes of trades with buy/sell and SOL, but only returns volume and counts. Lifetime bought/sold totals exist, but they can't say what is happening now | Add net SOL to `CoinWallets.window()` (`server/research/pumpTrades.ts`), plus a 1 h window | Free (data already received); more memory for a 1 h window, to be measured | After 26 Dec (recorder file) |
 | Volume over 1 h / 24 h | Same buffer, 5 minutes only. Graduated coins trade off the curve, where the feed doesn't see them | A longer trade window (curve coins); DexScreener pair data for graduated coins (already used for Telegram-called coins in `server/launch/calledCoins.ts`) | Free; rate limits apply | After 26 Dec |
 | Liquidity on the board | The recorder reads DEX liquidity for graduated coins (`liquidityUsd`) but doesn't send it to the board | A read-only field in the board rows | Free | After 26 Dec (recorder file) |

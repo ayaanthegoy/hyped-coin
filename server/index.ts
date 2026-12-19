@@ -33,6 +33,7 @@ import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
 import type { BoardResponse } from '../shared/types.js';
+import { CoinWallets } from './research/pumpTrades.js';
 import { addPeakAndSignal, checkMarketCap, loadWarningConfig, ObservedPeaks, RelaunchIndex, untestedWarnings } from './launch/boardEnrich.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
@@ -257,6 +258,8 @@ async function main() {
       : null;
   calledDetails?.start();
   calledDetailsRef = calledDetails;
+  // Board 5-minute trade buffer: off until after the Study III analysis (memory; see CoinWallets.keepRecent).
+  CoinWallets.keepRecent = process.env.BOARD_TRADE_WINDOW?.trim() === 'on';
   /** The board includes the newest coins up to this cap, plus every graduating, graduated and Telegram-called coin. */
   const BOARD_NEWEST = 150;
   const warningCfg = loadWarningConfig();
