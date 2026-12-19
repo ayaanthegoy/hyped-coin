@@ -1,8 +1,13 @@
 /**
  * Header account control: "Log in / Sign up" opens the wallet picker; once
- * signed in it shows the wallet address with a menu (copy address, log out).
+ * signed in it shows the wallet address with a menu (alerts, copy address, theme, log out). Signed-out visitors get a
+ * small theme menu beside "Log in".
  */
 import { useEffect, useRef, useState } from 'react';
+import { useTheme, type ThemeChoice } from '../lib/theme';
+import { Menu, type MenuItem } from '../ui/Menu';
+import { useToast } from '../ui/Toast';
+import { IconMonitor, IconMoon, IconSun } from '../ui/icons';
 import { LoginCancelled, type LoginStep, useAuth } from '../lib/auth';
 import { AlertsModal } from './AlertsModal';
 import { usePlan } from '../lib/plan';
@@ -195,112 +200,78 @@ function WalletModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** System / Dark / Light as radio items for a Menu. */
+function themeItems(choice: ThemeChoice, setChoice: (c: ThemeChoice) => void): MenuItem[] {
+  const opts: { value: ThemeChoice; label: string; icon: React.ReactNode }[] = [
+    { value: 'system', label: 'System', icon: <IconMonitor className="h-4 w-4 text-subtle" /> },
+    { value: 'dark', label: 'Dark', icon: <IconMoon className="h-4 w-4 text-subtle" /> },
+    { value: 'light', label: 'Light', icon: <IconSun className="h-4 w-4 text-subtle" /> },
+  ];
+  return [{ kind: 'heading', label: 'Theme' }, ...opts.map((o): MenuItem => ({ kind: 'radio', label: o.label, icon: o.icon, checked: choice === o.value, onSelect: () => setChoice(o.value) }))];
+}
+
 export function WalletButton() {
   const { user, loading, logout } = useAuth();
   const { info, upgradeLink } = usePlan();
+  const { choice, setChoice } = useTheme();
+  const toast = useToast();
   const [open, setOpen] = useState(false);
-  const [menu, setMenu] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e: MouseEvent) => !menuRef.current?.contains(e.target as Node) && setMenu(false);
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false);
-    document.addEventListener('mousedown', close);
-    window.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      window.removeEventListener('keydown', esc);
-    };
-  }, [menu]);
-
-  if (loading) return <span className="h-9 w-32 animate-pulse rounded-xl bg-slate-800/60" aria-hidden />;
+  if (loading) return <span className="h-8 w-28 rounded bg-surface-2" aria-hidden />;
 
   if (user) {
-    return (
-      <div className="relative" ref={menuRef}>
-        <button
-          type="button"
-          onClick={() => setMenu((m) => !m)}
-          aria-expanded={menu}
-          aria-haspopup="menu"
-          className="inline-flex items-center gap-2 rounded-xl bg-slate-900/60 px-4 py-2 text-sm font-medium text-slate-100 shadow-sm transition-all duration-200 hover:bg-slate-800/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
-          <span className="num font-mono">{short(user.address)}</span>
-        </button>
-        {menu && (
-          <div role="menu" className="absolute right-0 z-40 mt-2 w-64 animate-fade-in rounded-xl bg-slate-900 p-2 text-sm shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
-            <div className="px-3 py-2">
-              <div className="text-xs text-slate-500">Signed in {user.walletName ? `with ${user.walletName}` : ''}</div>
-              <div className="mt-0.5 break-all font-mono text-xs text-slate-200">{user.address}</div>
-              <div className="mt-1 text-[11px] text-slate-500">Member since {new Date(user.createdAt).toLocaleDateString()}</div>
-            </div>
-            <button
-              role="menuitem"
-              onClick={() => {
-                setMenu(false);
-                setAlertsOpen(true);
-              }}
-              className="w-full rounded-lg px-3 py-2 text-left text-slate-200 hover:bg-slate-800 hover:text-slate-50"
-            >
-              <span className="flex items-center justify-between gap-2">
-                Alerts {info && !info.alerts && <PlanChip plan="elite" />}
-              </span>
-            </button>
-            <div className="mt-1 flex items-center justify-between rounded-lg bg-slate-800/50 px-3 py-2 text-xs text-slate-400">
-              <span>
-                Plan: <PlanChip plan={info?.plan ?? 'free'} />
-              </span>
-              {info && info.plan !== 'elite' && (
-                <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} className="font-semibold text-lime-300 hover:text-lime-200">
-                  Upgrade →
-                </a>
-              )}
-            </div>
-            <button
-              role="menuitem"
-              onClick={async () => {
-                await navigator.clipboard.writeText(user.address).catch(() => undefined);
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 1_500);
-              }}
-              className="w-full rounded-lg px-3 py-2 text-left text-slate-300 hover:bg-slate-800 hover:text-slate-100"
-            >
-              {copied ? '✓ Copied' : 'Copy address'}
-            </button>
-            <button
-              role="menuitem"
-              onClick={async () => {
-                setMenu(false);
-                await logout();
-              }}
-              className="w-full rounded-lg px-3 py-2 text-left text-red-300 hover:bg-red-500/10"
-            >
-              Log out
-            </button>
-          </div>
-        )}
-        {alertsOpen && <AlertsModal onClose={() => setAlertsOpen(false)} />}
+    const header = (
+      <div className="px-2 pb-2 pt-1">
+        <div className="text-xs text-subtle">Signed in{user.walletName ? ` with ${user.walletName}` : ''}</div>
+        <div className="mt-0.5 break-all font-mono text-xs text-fg">{user.address}</div>
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">Plan <PlanChip plan={info?.plan ?? 'free'} /></span>
+          {info && info.plan !== 'elite' && (
+            <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} className="font-medium text-accent-fg underline-offset-2 hover:underline">
+              See {info.plan === 'free' ? 'Pro' : 'Elite'} plans
+            </a>
+          )}
+        </div>
       </div>
+    );
+    const items: MenuItem[] = [
+      { kind: 'separator' },
+      { kind: 'action', label: 'Alerts', onSelect: () => setAlertsOpen(true), hint: info && !info.alerts ? <PlanChip plan="elite" /> : undefined },
+      {
+        kind: 'action',
+        label: 'Copy address',
+        onSelect: () => {
+          void navigator.clipboard.writeText(user.address).then(
+            () => toast.show('Address copied'),
+            () => toast.show('Could not copy: your browser blocked clipboard access'),
+          );
+        },
+      },
+      { kind: 'separator' },
+      ...themeItems(choice, setChoice),
+      { kind: 'separator' },
+      { kind: 'action', label: 'Log out', tone: 'danger', onSelect: () => void logout() },
+    ];
+    return (
+      <>
+        <Menu label={`Account ${short(user.address)}`} header={header} items={items} button={<span className="num font-mono text-xs">{short(user.address)}</span>} />
+        {alertsOpen && <AlertsModal onClose={() => setAlertsOpen(false)} />}
+      </>
     );
   }
 
   return (
-    <>
+    <div className="flex items-center gap-2">
+      <Menu label="Theme" align="right" items={themeItems(choice, setChoice)} button={choice === 'light' ? <IconSun className="h-4 w-4" /> : choice === 'dark' ? <IconMoon className="h-4 w-4" /> : <IconMonitor className="h-4 w-4" />} />
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="whitespace-nowrap rounded-md border border-ink-600 px-3 py-1.5 text-[12px] font-medium text-ink-100 hover:border-ink-400"
+        className="tap h-8 whitespace-nowrap rounded border border-line-strong px-3 text-xs font-medium text-fg hover:bg-surface-2"
       >
         Log in
       </button>
       {open && <WalletModal onClose={() => setOpen(false)} />}
-    </>
+    </div>
   );
 }

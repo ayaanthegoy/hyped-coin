@@ -6,6 +6,7 @@ import type { ScanMode } from '../../../shared/types';
 import { modePlan } from '../../../shared/types';
 import { usePlan } from '../lib/plan';
 import { LockIcon } from './Locked';
+import { visibleModes } from '../lib/flags';
 
 export const MODE_META: Record<ScanMode, { icon: string; label: string; short: string; sub: string; cost: string }> = {
   hype: { icon: '', label: 'Hype Feed', short: 'Hype', sub: 'Coins already trading that are trending on X.', cost: 'Live X scan' },
@@ -14,7 +15,8 @@ export const MODE_META: Record<ScanMode, { icon: string; label: string; short: s
   'token-sales': { icon: '', label: 'Token Sales', short: 'Sales', sub: 'Presales, ICOs, IDOs and IEOs: open now and upcoming.', cost: 'Live feed' },
 };
 
-const MODES = Object.keys(MODE_META) as ScanMode[];
+/** Hype Feed, Upcoming Launches and Token Sales are hidden unless built with SHOW_BETA_TABS=true. */
+const MODES = visibleModes(Object.keys(MODE_META) as ScanMode[]);
 
 export function ModeTabs({ mode, onChanged }: { mode: ScanMode | null; onChanged: (mode: ScanMode) => void }) {
   const { canOpen, info } = usePlan();

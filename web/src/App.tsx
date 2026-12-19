@@ -16,6 +16,8 @@ import { usePlan } from './lib/plan';
 import { LockedPanel } from './components/Locked';
 import { ChannelTrustPage, MethodologyPage, TopSignals } from './components/Signals';
 import { Board } from './components/board/Board';
+import { visibleModes } from './lib/flags';
+import { SkipLink } from './ui/States';
 
 const MODE_KEY = 'hc-mode';
 
@@ -33,7 +35,8 @@ export default function App() {
       } catch {
         /* storage blocked */
       }
-      return saved && info.modes.includes(saved as ScanMode) ? (saved as ScanMode) : info.modes[0];
+      const modes = visibleModes(info.modes);
+      return saved && modes.includes(saved as ScanMode) ? (saved as ScanMode) : modes[0] ?? 'pumpfun';
     });
   }, [info]);
   const setMode = useCallback(
@@ -90,6 +93,7 @@ export default function App() {
 
   return (
     <>
+    <SkipLink />
     <div className="relative z-10 mx-auto max-w-[1720px] space-y-4 px-4 py-3 sm:px-6 lg:px-8">
       <Header
         stats={snapshot?.stats ?? null}
@@ -110,6 +114,7 @@ export default function App() {
         }
       />
 
+      <main id="main" tabIndex={-1} className="space-y-4 focus:outline-none">
       {mode && locked && locked.requiredPlan !== 'free' ? (
         <LockedPanel mode={mode} requiredPlan={locked.requiredPlan} />
       ) : mode === 'pumpfun' ? (
@@ -153,6 +158,8 @@ export default function App() {
           )}
         </section>
       )}
+
+      </main>
 
       {selected && <SecurityModal token={selected} onClose={closeModal} />}
       {page === 'trust' && <ChannelTrustPage onClose={closePage} />}

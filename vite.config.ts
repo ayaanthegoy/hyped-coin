@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 // browser only ever talks to one origin during development.
 export default defineConfig({
   root: 'web',
+  // SHOW_BETA_TABS (build-time, default false) is read by web/src/lib/flags.ts.
+  envPrefix: ['VITE_', 'SHOW_BETA_TABS'],
   plugins: [react()],
   server: {
     port: 5173,

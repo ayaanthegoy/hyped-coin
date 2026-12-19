@@ -1,66 +1,87 @@
 /** @type {import('tailwindcss').Config} */
-// Neutral dark greys with ONE accent (blue). `lime` / `indigo` / `blue` / `sky` all map to that accent so older
-// classes follow the theme; green and red are kept for price change and safety state only.
+// Every colour reads a design token (CSS variable in web/src/index.css), so both themes work everywhere.
+// Semantic names are for new code: bg-surface, text-fg, text-muted, text-subtle, border-line-strong, bg-danger-soft …
+// The older palette names (ink, slate, blue/sky/indigo/lime, emerald/green, rose/red, amber/yellow) are mapped onto
+// the same tokens so screens not yet rebuilt follow the theme; they are removed from in-scope files in Checkpoint 3.
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+const ramp = (light, mid, dark) => ({
+  50: v(light), 100: v(light), 200: v(light), 300: v(light), 400: v(light),
+  500: v(mid), 600: v(mid), 700: v(mid), 800: v(dark), 900: v(dark), 950: v(dark),
+});
+const accent = ramp('accent-fg', 'accent', 'accent-soft');
+
 export default {
   content: ['./web/index.html', './web/src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-        display: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)'],
+        mono: ['var(--font-mono)'],
+        display: ['var(--font-sans)'],
+      },
+      fontSize: {
+        // Type scale: 12 / 14 / 16 / 20 / 24.
+        xs: ['12px', '16px'],
+        sm: ['14px', '20px'],
+        base: ['16px', '24px'],
+        lg: ['20px', '28px'],
+        xl: ['24px', '32px'],
+      },
+      borderRadius: {
+        DEFAULT: 'var(--radius)',
+      },
+      boxShadow: {
+        float: 'var(--shadow-float)',
+      },
+      zIndex: {
+        sticky: 'var(--z-sticky)',
+        drawer: 'var(--z-drawer)',
+        menu: 'var(--z-menu)',
+        dialog: 'var(--z-dialog)',
+        toast: 'var(--z-toast)',
+        skip: 'var(--z-skip)',
       },
       colors: {
+        bg: v('bg'),
+        surface: { DEFAULT: v('surface'), 2: v('surface-2'), 3: v('surface-3') },
+        fg: v('fg'),
+        muted: v('muted'),
+        subtle: v('subtle'),
+        accent: { DEFAULT: v('accent'), fg: v('accent-fg'), soft: v('accent-soft'), on: v('on-accent') },
+        danger: { DEFAULT: v('danger'), soft: v('danger-soft') },
+        warning: { DEFAULT: v('warning'), soft: v('warning-soft') },
+        success: { DEFAULT: v('success'), soft: v('success-soft') },
+        line: { DEFAULT: v('line'), strong: v('line-strong') },
+        focus: v('focus'),
+        // Legacy names → tokens.
         ink: {
-          950: '#0b0c0f',
-          900: '#111317',
-          850: '#15171c',
-          800: '#1a1d23',
-          700: '#262a31',
-          600: '#333842',
-          400: '#8b909a',
-          300: '#b4b9c2',
-          100: '#e9ebee',
+          950: v('bg'), 900: v('surface'), 850: v('surface'), 800: v('surface-2'), 700: v('surface-3'),
+          600: v('line-strong'), 400: v('subtle'), 300: v('muted'), 100: v('fg'),
         },
         slate: {
-          50: '#f5f6f7', 100: '#e9ebee', 200: '#d3d6db', 300: '#b4b9c2', 400: '#8b909a', 500: '#6b707a',
-          600: '#4b505a', 700: '#30343c', 800: '#1d2026', 900: '#14161a', 950: '#0b0c0f',
+          50: v('fg'), 100: v('fg'), 200: v('muted'), 300: v('muted'), 400: v('subtle'), 500: v('subtle'),
+          600: v('line-strong'), 700: v('surface-3'), 800: v('surface-2'), 900: v('surface'), 950: v('bg'),
         },
-        // primary interactive accents → signal cyan
-        blue: {
-          50: '#eef4ff', 100: '#dbe6fe', 200: '#bfd3fe', 300: '#93b4fd', 400: '#6b95f8', 500: '#4c7cf0', 600: '#3b63d4', 700: '#3250aa', 800: '#2d4485', 900: '#283b6a', 950: '#192440',
-        },
-        sky: {
-          50: '#eef4ff', 100: '#dbe6fe', 200: '#bfd3fe', 300: '#93b4fd', 400: '#6b95f8', 500: '#4c7cf0', 600: '#3b63d4', 700: '#3250aa', 800: '#2d4485', 900: '#283b6a', 950: '#192440',
-        },
-        // secondary accent → hype lime
-        indigo: {
-          50: '#eef4ff', 100: '#dbe6fe', 200: '#bfd3fe', 300: '#93b4fd', 400: '#6b95f8', 500: '#4c7cf0', 600: '#3b63d4', 700: '#3250aa', 800: '#2d4485', 900: '#283b6a', 950: '#192440',
-        },
-        lime: {
-          50: '#eef4ff', 100: '#dbe6fe', 200: '#bfd3fe', 300: '#93b4fd', 400: '#6b95f8', 500: '#4c7cf0', 600: '#3b63d4', 700: '#3250aa', 800: '#2d4485', 900: '#283b6a', 950: '#192440',
-        },
-        emerald: {
-          50: '#ecfdf3', 100: '#d1fadf', 200: '#a6f4c5', 300: '#6ce9a6', 400: '#32d583', 500: '#12b76a',
-          600: '#039855', 700: '#027a48', 800: '#05603a', 900: '#054f31', 950: '#053321',
-        },
-        fuchsia: {
-          300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed',
-        },
-      },
-      keyframes: {
-        'pulse-dot': {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.35' },
-        },
-        'fade-in': {
-          from: { opacity: '0', transform: 'translateY(10px) scale(.985)' },
-          to: { opacity: '1', transform: 'translateY(0) scale(1)' },
-        },
+        blue: accent,
+        sky: accent,
+        indigo: accent,
+        lime: accent,
+        emerald: ramp('success', 'success', 'success-soft'),
+        green: ramp('success', 'success', 'success-soft'),
+        rose: ramp('danger', 'danger', 'danger-soft'),
+        red: ramp('danger', 'danger', 'danger-soft'),
+        amber: ramp('warning', 'warning', 'warning-soft'),
+        yellow: ramp('warning', 'warning', 'warning-soft'),
+        orange: ramp('warning', 'warning', 'warning-soft'),
+        fuchsia: accent,
+        violet: accent,
+        purple: accent,
       },
       animation: {
-        'pulse-dot': 'pulse-dot 1.6s ease-in-out infinite',
-        'fade-in': 'fade-in 520ms cubic-bezier(.16,1,.3,1) both',
+        // No decorative motion: pulsing and pinging dots are static. (spin stays for an in-progress action and
+        // stops under prefers-reduced-motion.)
+        ping: 'none',
+        pulse: 'none',
       },
     },
   },
