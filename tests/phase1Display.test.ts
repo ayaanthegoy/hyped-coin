@@ -21,3 +21,40 @@ test('2. impossible market caps are caught (real rows, 18 Dec)', () => {
   assert.equal(mcMatchesCurve(expectedStandardMcSol(50) * 1.4, 50), true); // ordinary coin
   assert.equal(mcMatchesCurve(null, 50), true); // unknown is not "inconsistent"
 });
+
+import { conditionText, drawdownWarn, signalView } from '../web/src/lib/display';
+import { addPeakAndSignal } from '../server/launch/boardEnrich';
+import { baseRow } from './boardEnrich.test';
+
+const NOW = Date.parse('2026-12-19T12:00:00Z');
+const minsAgo = (m: number) => new Date(NOW - m * 60_000).toISOString();
+
+test('3. a current tier shows as an active badge', () => {
+  assert.deepEqual(signalView({ signal: 80, signalPeak: 80, signalAt: minsAgo(2), signalPeakAt: minsAgo(30) }, NOW)?.tone, 'active');
+});
+test('3. a lapsed tier shows muted with its age (The Trench 100 case)', () => {
+  const v = signalView({ signal: 0, signalPeak: 80, signalAt: minsAgo(1), signalPeakAt: minsAgo(120) }, NOW)!;
+  assert.equal(v.tone, 'muted');
+  assert.equal(v.text, 'Signal 80 · 2h ago (lapsed)');
+  // A score not re-evaluated for 10+ minutes is not current either.
+  assert.equal(signalView({ signal: 60, signalPeak: 60, signalAt: minsAgo(45), signalPeakAt: minsAgo(45) }, NOW)!.tone, 'muted');
+});
+test('3. a collapsed coin never shows an active signal', () => {
+  const v = signalView({ signal: 60, signalPeak: 60, signalAt: minsAgo(1), signalPeakAt: minsAgo(300), collapsed: true, drawdownPct: 95 }, NOW)!;
+  assert.equal(v.tone, 'muted');
+  assert.match(v.text, /collapsed/);
+});
+test('3. drawdown and collapse from the observed peak ($1.2K graduated coin, peak ~411 SOL)', () => {
+  const r = addPeakAndSignal(baseRow({ stage: 'graduated', mcUsd: 1200 }), 56, 411, { at: minsAgo(1), peak: null });
+  assert.equal(r.collapsed, true);
+  assert.ok(r.drawdownPct! > 90);
+  assert.equal(drawdownWarn(r.drawdownPct), true);
+  const fine = addPeakAndSignal(baseRow({ mcUsd: 5000 }), 56, 100, null);
+  assert.equal(fine.collapsed, false);
+  assert.equal(drawdownWarn(fine.drawdownPct), false);
+  // Live price above the last recorded peak: drawdown 0, not negative.
+  assert.equal(addPeakAndSignal(baseRow({ mcUsd: 9000 }), 56, 100, null).drawdownPct, 0);
+});
+test('3. the peak condition is worded as what it checks', () => {
+  assert.equal(conditionText('not collapsed from its peak'), 'not down more than 99% from its peak');
+});

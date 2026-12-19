@@ -410,6 +410,11 @@ export class PumpfunCohort {
     return out;
   }
 
+  /** Highest market cap (SOL) recorded for a coin, for the board's drawdown display. Read-only. */
+  peakMcSol(mint: string): number | null {
+    return this.coins.get(mint)?.peak ?? null;
+  }
+
   /** Safety grade the recorder found for a coin, if checked. */
   safetyGrade(mint: string): 'green' | 'yellow' | 'red' | null {
     return (this.coins.get(mint)?.safety?.grade as 'green' | 'yellow' | 'red' | undefined) ?? null;

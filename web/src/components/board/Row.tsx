@@ -6,6 +6,7 @@
 import { memo, useState, type KeyboardEvent } from 'react';
 import type { BoardRow } from '../../../../shared/types';
 import { age, changeTone, money, pct, sol, type Unit } from './format';
+import { drawdownWarn, signalView } from '../../lib/display';
 import { IconCheck, IconCopy, IconGlobe, IconTelegram, IconXBrand } from './icons';
 
 const GRADE: Record<'green' | 'yellow' | 'red', { label: string; cls: string }> = {
@@ -26,11 +27,11 @@ export function Avatar({ row, size = 36 }: { row: BoardRow; size?: number }) {
   );
 }
 
-function Stat({ label, value, warn, title }: { label: string; value: string; warn?: boolean; title?: string }) {
+function Stat({ label, value, warn, bad, title }: { label: string; value: string; warn?: boolean; bad?: boolean; title?: string }) {
   return (
     <span title={title} className="whitespace-nowrap">
       <span className="text-ink-400">{label} </span>
-      <span className={`num ${warn ? 'text-amber-300' : 'text-ink-100'}`}>{value}</span>
+      <span className={`num ${bad ? 'text-rose-300' : warn ? 'text-amber-300' : 'text-ink-100'}`}>{value}</span>
     </span>
   );
 }
@@ -103,6 +104,7 @@ function RowView({
     }
   };
   const devSold = row.creatorSoldSol !== null && row.creatorSoldSol >= 0.05;
+  const sig = signalView(row, now);
   const created = row.createdIsPool ? 'listed' : '';
   return (
     <div
@@ -164,15 +166,26 @@ function RowView({
             {row.buyers !== null && <Stat label="Buyers" value={String(row.buyers)} />}
             {row.top3Share !== null && <Stat label="Top 3" value={`${Math.round(row.top3Share * 100)}%`} warn={row.top3Share >= 0.5} title="Share of buying done by the 3 biggest buyers" />}
             {devSold && <Stat label="Dev sold" value={sol(row.creatorSoldSol)} warn />}
+            {row.drawdownPct != null && row.drawdownPct >= 1 && (
+              <Stat label="From peak" value={`−${Math.round(row.drawdownPct)}%`} bad={drawdownWarn(row.drawdownPct)} title="Below the highest market cap the dashboard has seen" />
+            )}
           </div>
           {/* line 4: signal · safety · telegram */}
-          {(row.signal || row.safety || row.telegram) && (
+          {(sig || row.collapsed || row.safety || row.telegram) && (
             <div className="flex items-center gap-2 pt-0.5">
-              {row.signal ? (
-                <span className="num shrink-0 rounded bg-blue-500/15 px-1.5 py-px text-[11px] font-semibold text-blue-200" title="pf-hype-1 signal (60 / 80 / 90 / 95)">
-                  Signal {row.signal}
+              {sig && (
+                <span
+                  className={`num shrink-0 rounded px-1.5 py-px text-[11px] ${sig.tone === 'active' ? 'bg-blue-500/15 font-semibold text-blue-200' : 'bg-ink-700/60 text-ink-400'}`}
+                  title={sig.title}
+                >
+                  {sig.text}
                 </span>
-              ) : null}
+              )}
+              {row.collapsed && (
+                <span className="num shrink-0 rounded bg-rose-500/15 px-1.5 py-px text-[11px] font-semibold text-rose-300" title={`${Math.round(row.drawdownPct ?? 0)}% below the highest market cap the dashboard has seen`}>
+                  Collapsed
+                </span>
+              )}
               {row.safety && (
                 <span className={`num shrink-0 rounded px-1.5 py-px text-[11px] ${GRADE[row.safety.grade].cls}`} title={`Safety score ${row.safety.score}`}>
                   {GRADE[row.safety.grade].label} {row.safety.score}

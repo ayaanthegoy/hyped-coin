@@ -9,6 +9,7 @@ import { SignalPanel } from '../Signals';
 import { age, changeTone, money, pct, sol, type Unit } from './format';
 import { IconExternal, IconGlobe, IconTelegram, IconX, IconXBrand } from './icons';
 import { Avatar, CopyButton } from './Row';
+import { drawdownWarn } from '../../lib/display';
 
 function Cell({ label, value, tone, hint }: { label: string; value: string; tone?: string; hint?: string }) {
   return (
@@ -87,6 +88,12 @@ export function Drawer({ row, now, unit, solUsd, onClose }: { row: BoardRow; now
       </div>
 
       <div className="flex-1 overflow-y-auto">
+        {row.collapsed && (
+          <p role="status" className="mx-5 mb-3 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-200">
+            Collapsed: {Math.round(row.drawdownPct ?? 0)}% below the highest market cap the dashboard has seen ({m(row.peakMcUsd ?? null)}). Scores below
+            describe the checks, not a coin worth buying.
+          </p>
+        )}
         <div className="flex flex-wrap gap-2 px-5 pb-4">
           <a className={linkCls} href={`https://pump.fun/coin/${row.mint}`} target="_blank" rel="noreferrer">
             pump.fun <IconExternal className="h-3 w-3" />
@@ -121,6 +128,12 @@ export function Drawer({ row, now, unit, solUsd, onClose }: { row: BoardRow; now
             <Cell label="5m volume" value={m(row.vol5mUsd)} />
             <Cell label="Buys / sells 5m" value={row.buys5m === null ? '–' : `${row.buys5m} / ${row.sells5m ?? 0}`} />
             <Cell label="Bonding curve" value={row.stage === 'graduated' ? 'Graduated' : row.curvePct === null ? '–' : `${row.curvePct.toFixed(1)}%`} />
+            <Cell
+              label="From peak"
+              value={row.drawdownPct == null ? '–' : row.drawdownPct < 1 ? 'At its peak' : `−${Math.round(row.drawdownPct)}%`}
+              tone={drawdownWarn(row.drawdownPct) ? 'text-rose-300' : undefined}
+              hint={row.peakMcUsd != null ? `Highest market cap the dashboard has seen: ${m(row.peakMcUsd)}` : 'Peak not known for this coin'}
+            />
             <Cell label={row.createdIsPool ? 'Listed' : 'Created'} value={`${age(row.createdAt, now)} ago`} hint={row.createdIsPool ? 'When its first trading pool was created' : undefined} />
           </dl>
         </Section>

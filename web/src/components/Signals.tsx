@@ -4,6 +4,7 @@
  * channel trust cards and the methodology page. Every number shown here comes from a recorded,
  * test (pf-hype-1: a first, not fully clean test; Study III confirms); anything not yet confirmed says so.
  */
+import { conditionText, SIGNAL_FRESH_MS } from '../lib/display';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { ChannelTrustCard, PumpSignal, SignalRow, TelegramActivity, WalletInfo } from '../../../shared/types';
 import { timeAgo } from '../lib/format';
@@ -76,6 +77,7 @@ export function SignalPanel({ signal, now }: { signal: PumpSignal; now: number }
   const s = signal.score;
   const result = TIER_RESULTS[s];
   const reached = s > 0;
+  const stale = now - Date.parse(signal.at) > SIGNAL_FRESH_MS;
   return (
     <div className="space-y-5">
       <Section title="Hype signal" aside={`${signal.version} · updated ${timeAgo(signal.at, now)}`}>
@@ -101,12 +103,18 @@ export function SignalPanel({ signal, now }: { signal: PumpSignal; now: number }
         </div>
       </Section>
 
-      <Section title={reached ? `Why it scored ${s}` : `What a ${signal.why.tier} signal needs`}>
+      <Section
+        title={reached ? `Why it scored ${s}` : `What a ${signal.why.tier} signal needs`}
+        aside={`checked against current values ${timeAgo(signal.at, now)}`}
+      >
+        {stale && (
+          <p className="mb-2 text-xs text-amber-200">Not re-checked for {timeAgo(signal.at, now).replace(' ago', '')}: these ticks may no longer hold (lapsed).</p>
+        )}
         <ul className="space-y-1.5">
           {signal.why.conditions.map((c) => (
             <li key={c.text} className={`flex gap-2 text-sm ${c.met ? 'text-ink-100' : 'text-ink-400'}`}>
               <Mark ok={c.met} />
-              {c.text}
+              {conditionText(c.text)}
             </li>
           ))}
         </ul>

@@ -572,6 +572,14 @@ export interface BoardRow {
   source: 'recorder' | 'dexscreener';
   /** 'inconsistent': market cap and curve progress can't both be right, so neither is shown (Phase 1.2). */
   mcIssue?: 'inconsistent' | null;
+  /** When the current signal was last evaluated, and when its highest tier was reached (Phase 1.3). */
+  signalAt?: string | null;
+  signalPeakAt?: string | null;
+  /** Highest market cap the dashboard has seen (USD) and how far below it the coin is now (0-100). */
+  peakMcUsd?: number | null;
+  drawdownPct?: number | null;
+  /** Down 80%+ from its observed peak: shown as "Collapsed" whatever the scores say (display only). */
+  collapsed?: boolean;
 }
 
 export interface BoardTelegram {
