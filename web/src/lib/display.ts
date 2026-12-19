@@ -142,3 +142,26 @@ export function noSignalText(min: number): string {
   const rate = TIER_RATE_PER_DAY[min];
   return `No coin is at ${min}+ right now. In testing about ${rate ?? '?'} coins a day reached ${min}, and most stay there only a minute or two, so this list is often empty.`;
 }
+
+// ── Phase 1.11: data age, stale marks and check time-outs ──────────────────
+const HOUR = 60 * MIN;
+
+/** Older than this, a card's data is marked stale (the sale list refreshes every 30 min; X launches on each scan). */
+export const STALE_AFTER_MS: Record<'token-sale' | 'x-launch' | 'pumpfun', number> = { 'token-sale': 2 * HOUR, 'x-launch': 6 * HOUR, pumpfun: 15 * MIN };
+
+/** A safety check still missing this long after the coin appeared has failed rather than "Scanning…". */
+export const CHECK_TIMEOUT_MS = HOUR;
+
+/** An X scan that hasn't finished after this long is shown as failed. */
+export const SCAN_TIMEOUT_MS = 4 * MIN;
+
+export function dataAge(updatedAt: string | null | undefined, kind: keyof typeof STALE_AFTER_MS, now: number): { text: string; stale: boolean } | null {
+  if (!updatedAt) return null;
+  const ms = now - Date.parse(updatedAt);
+  return { text: `Data as of ${ago(updatedAt, now)}`, stale: ms > STALE_AFTER_MS[kind] };
+}
+
+export function checkState(hasResult: boolean, since: string | null | undefined, now: number): 'done' | 'checking' | 'failed' {
+  if (hasResult) return 'done';
+  return since && now - Date.parse(since) > CHECK_TIMEOUT_MS ? 'failed' : 'checking';
+}

@@ -2,6 +2,7 @@
  * Inline scan controls for the filter row: an auto-scan picker (X tabs only),
  * a live countdown / freshness line, and a round "Scan now" refresh button.
  */
+import { SCAN_TIMEOUT_MS } from '../lib/display';
 import { useEffect, useRef, useState } from 'react';
 import type { ScanIntervalSettings, ScanMode, ScanNowResponse } from '../../../shared/types';
 import { useNow } from '../hooks/useNow';
@@ -44,15 +45,16 @@ export function ScanControls({ mode, lastScanAt }: { mode: ScanMode | null; last
     timer.current = window.setTimeout(() => (setScan('idle'), setMsg(null)), ms);
   };
 
-  /** While an X scan runs, check every 3s until it finishes. */
-  const watch = () => {
+  /** While an X scan runs, check every 3s until it finishes; after SCAN_TIMEOUT_MS it is shown as failed (Phase 1.11). */
+  const watch = (startedAt = Date.now()) => {
     timer.current = window.setTimeout(async () => {
+      if (Date.now() - startedAt > SCAN_TIMEOUT_MS) return flash('error', 'Check failed — retry', 15_000);
       try {
         const s = await load();
-        if (s.scanning) return watch();
+        if (s.scanning) return watch(startedAt);
         flash('done', 'Scan finished');
       } catch {
-        watch();
+        watch(startedAt);
       }
     }, 3_000);
   };
@@ -102,7 +104,8 @@ export function ScanControls({ mode, lastScanAt }: { mode: ScanMode | null; last
   } else status = lastScanAt ? `Updated ${timeAgo(lastScanAt, now)}` : 'Waiting for data…';
 
   const cooldownMs = settings?.scanCooldownUntil ? Date.parse(settings.scanCooldownUntil) - now : 0;
-  const busy = scan === 'starting' || scan === 'scanning' || Boolean(settings?.scanning && xMode);
+  // After a time-out the button is usable again, so "retry" is possible even if the server still reports a scan.
+  const busy = scan === 'starting' || scan === 'scanning' || Boolean(settings?.scanning && xMode && scan !== 'error');
   const cooling = xMode && Boolean(settings?.live) && cooldownMs > 0 && !busy;
   const tone = scan === 'error' ? 'text-red-400' : scan === 'done' ? 'text-emerald-400' : 'text-slate-400';
 

@@ -1,4 +1,4 @@
-import { SAFETY_LABEL } from '../lib/display';
+import { checkState, SAFETY_LABEL } from '../lib/display';
 import type { Chain, SafetyGrade } from '../../../shared/types';
 import { usePlan } from '../lib/plan';
 import { LockedScore } from './Locked';
@@ -86,14 +86,34 @@ export function SafetyBadge({
   safety,
   size = 'sm',
   title = 'Safety score',
+  since,
+  onRetry,
 }: {
   safety: { score: number; grade: SafetyGrade } | null;
   size?: 'sm' | 'lg';
   title?: string;
+  /** When the coin first appeared: a check still missing an hour later shows as failed (Phase 1.11). */
+  since?: string | null;
+  onRetry?: () => void;
 }) {
   const { info } = usePlan();
   // Free plan: scores are stripped by the server and shown as a locked chip.
   if (info && !info.safety) return <LockedScore size={size} />;
+  if (!safety && checkState(false, since, Date.now()) === 'failed') {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onRetry?.();
+        }}
+        title="The check has not finished after an hour. Retry asks the server to refresh this tab now."
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+      >
+        Check failed — retry
+      </button>
+    );
+  }
   if (!safety) {
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-700/30 px-3 py-1 text-xs font-medium text-slate-400">

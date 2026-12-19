@@ -106,6 +106,10 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
   }, [launches, win, watched, activeWin, slider, range, mode, chain, minSafety, search, now]);
 
   const selected = selectedId ? launches.find((l) => l.id === selectedId) ?? null : null;
+  // "Check failed — retry": ask the server to refresh this tab's source now (same request as Scan now).
+  const retry = useCallback(() => {
+    void fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode }) }).catch(() => undefined);
+  }, [mode]);
   const risky = inWindow.filter((l) => l.safety?.grade === 'red').length;
 
   return (
@@ -165,7 +169,7 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
           {!inWindow.length && <p className="text-center text-xs text-slate-400">Nothing in this time window: the faded cards are outside it.</p>}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {cards.map(({ l, dim }) => (
-              <LaunchCard key={l.id} launch={l} now={now} dimmed={dim} onOpen={() => setSelectedId(l.id)} />
+              <LaunchCard key={l.id} launch={l} now={now} dimmed={dim} onOpen={() => setSelectedId(l.id)} onRetry={retry} />
             ))}
           </div>
         </>

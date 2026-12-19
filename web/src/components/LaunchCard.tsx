@@ -1,4 +1,4 @@
-import { pumpfunSubtitle } from '../lib/display';
+import { dataAge, pumpfunSubtitle } from '../lib/display';
 import { useState } from 'react';
 import type { Launch, LaunchStatus } from '../../../shared/types';
 import { useMoney } from '../lib/currency';
@@ -180,7 +180,8 @@ function Facts({ launch }: { launch: Launch }) {
   );
 }
 
-export function LaunchCard({ launch, now, onOpen, dimmed = false }: { launch: Launch; now: number; onOpen: () => void; dimmed?: boolean }) {
+export function LaunchCard({ launch, now, onOpen, dimmed = false, onRetry }: { launch: Launch; now: number; onOpen: () => void; dimmed?: boolean; onRetry?: () => void }) {
+  const fresh = dataAge(launch.updatedAt, launch.kind, now);
   const ownerLine =
     launch.kind === 'x-launch'
       ? `${launch.owner.summary}${launch.owner.accountAgeDays !== null ? ` · ${launch.owner.accountAgeDays}d old` : ''}${launch.owner.followers !== null ? ` · ${compact(launch.owner.followers)} followers` : ''}`
@@ -216,17 +217,27 @@ export function LaunchCard({ launch, now, onOpen, dimmed = false }: { launch: La
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <StarButton id={launch.id} name={launch.name ?? launch.ticker ?? 'this coin'} />
-          <SafetyBadge safety={launch.safety} title={launch.safety?.title} />
+          <SafetyBadge safety={launch.safety} title={launch.safety?.title} since={launch.firstSeenAt} onRetry={onRetry} />
         </div>
       </div>
 
       <LaunchTiming launch={launch} now={now} />
+      {fresh?.stale && (
+        <p className="rounded-md bg-amber-500/10 px-2 py-1 text-[11px] text-amber-200" role="status">
+          Stale: {fresh.text.replace('Data as of ', 'last updated ')}. Times and status above may have changed.
+        </p>
+      )}
       <Facts launch={launch} />
 
       <p className="truncate text-xs text-ink-300" title={ownerLine}>
         <span className="text-ink-400">{launch.kind === 'token-sale' ? 'Backers: ' : 'Owner: '}</span>
         {ownerLine}
       </p>
+      {fresh && (
+        <p className={`num text-[11px] ${fresh.stale ? 'text-amber-300' : 'text-ink-400'}`} title={new Date(launch.updatedAt).toLocaleString()}>
+          {fresh.text}
+        </p>
+      )}
 
       {/* Where to buy + links; clicks here open the link, not the card. */}
       <div className="flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>

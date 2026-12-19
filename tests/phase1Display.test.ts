@@ -147,3 +147,16 @@ test('10. the empty-strip message matches the selected tier', () => {
   assert.match(noSignalText(95), /about 34 coins a day/);
   assert.doesNotMatch(noSignalText(80), /34/);
 });
+
+import { checkState, dataAge } from '../web/src/lib/display';
+
+test('11. every card says how old its data is; old data is marked stale', () => {
+  assert.deepEqual(dataAge(minsAgo(18 * 60), 'token-sale', NOW), { text: 'Data as of 18h ago', stale: true });
+  assert.equal(dataAge(minsAgo(20), 'token-sale', NOW)!.stale, false);
+  assert.equal(dataAge(minsAgo(20), 'pumpfun', NOW)!.stale, true);
+});
+test('11. a check that never finishes times out to "failed" instead of "Scanning…" for 18 h', () => {
+  assert.equal(checkState(false, minsAgo(18 * 60), NOW), 'failed');
+  assert.equal(checkState(false, minsAgo(5), NOW), 'checking');
+  assert.equal(checkState(true, minsAgo(18 * 60), NOW), 'done');
+});
