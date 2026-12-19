@@ -58,3 +58,10 @@ test('3. drawdown and collapse from the observed peak ($1.2K graduated coin, pea
 test('3. the peak condition is worded as what it checks', () => {
   assert.equal(conditionText('not collapsed from its peak'), 'not down more than 99% from its peak');
 });
+
+import { flowNote } from '../web/src/lib/display';
+
+test('5. lifetime totals never say "more buying than selling"', () => {
+  assert.doesNotMatch(flowNote({ boughtSol: 50, soldSol: 49 }), /more buying/);
+  assert.match(flowNote({ boughtSol: 10, soldSol: 49 }), /more selling/);
+});

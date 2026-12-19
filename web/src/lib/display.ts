@@ -55,3 +55,11 @@ export function conditionText(text: string): string {
 
 /** Drawdown from the observed peak is shown in red once the coin is below half its peak. */
 export const drawdownWarn = (pct: number | null | undefined) => (pct ?? 0) >= 50;
+
+/**
+ * Phase 1.5: lifetime buy and sell totals can't say whether a coin is being bought now, so they never carry a
+ * reassuring label ("more buying than selling" showed on collapsing coins). Only the warning direction is labelled.
+ */
+export function flowNote(w: { boughtSol: number; soldSol: number }): string {
+  return w.soldSol > w.boughtSol ? 'more selling than buying since launch' : 'totals since launch (not recent flow)';
+}

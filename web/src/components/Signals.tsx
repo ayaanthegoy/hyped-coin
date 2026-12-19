@@ -4,7 +4,7 @@
  * channel trust cards and the methodology page. Every number shown here comes from a recorded,
  * test (pf-hype-1: a first, not fully clean test; Study III confirms); anything not yet confirmed says so.
  */
-import { conditionText, SIGNAL_FRESH_MS } from '../lib/display';
+import { conditionText, flowNote, SIGNAL_FRESH_MS } from '../lib/display';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { ChannelTrustCard, PumpSignal, SignalRow, TelegramActivity, WalletInfo } from '../../../shared/types';
 import { timeAgo } from '../lib/format';
@@ -65,7 +65,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 function walletRows(w: WalletInfo): { label: string; value: string; note: string; warn: boolean }[] {
   return [
     { label: 'Buyers', value: String(w.buyers), note: `${w.sellers} wallets have sold`, warn: false },
-    { label: 'Bought / sold', value: `${sol(w.boughtSol)} / ${sol(w.soldSol)}`, note: w.soldSol > w.boughtSol ? 'more selling than buying' : 'more buying than selling', warn: w.soldSol > w.boughtSol },
+    { label: 'Bought / sold', value: `${sol(w.boughtSol)} / ${sol(w.soldSol)}`, note: flowNote(w), warn: w.soldSol > w.boughtSol },
     { label: 'Top 3 buyers', value: pct(w.top3Share), note: w.top3Share >= 0.5 ? 'a few wallets did most of the buying' : 'buying is spread out', warn: w.top3Share >= 0.5 },
     { label: 'Snipers', value: String(w.snipers), note: w.snipers ? `${sol(w.sniperSol)} bought in the first moments` : 'no first-moment buys', warn: w.sniperSol >= 5 },
     { label: 'Creator sold', value: w.creatorSoldSol ? sol(w.creatorSoldSol) : 'No', note: w.creatorSoldSol ? 'the creator has sold some' : 'the creator has not sold', warn: w.creatorSoldSol > 0 },
