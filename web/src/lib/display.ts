@@ -128,3 +128,9 @@ export function handleFromUrl(url: string | null | undefined): string | null {
   const m = /(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})(?:[/?#]|$)/.exec(url ?? '');
   return m ? m[1] : null;
 }
+
+/** Phase 1.9: the board's cap, stated plainly ("300 of 300" then "482 of 482" gave no idea what was left out). */
+export function capNote(newestCap: number | undefined, tracked: number | undefined): string | null {
+  if (!newestCap || !tracked) return null;
+  return `From the newest ${Math.min(newestCap, tracked).toLocaleString('en-US')} of ${tracked.toLocaleString('en-US')} coins tracked in the last 24 h`;
+}

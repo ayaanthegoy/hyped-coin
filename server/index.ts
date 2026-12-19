@@ -257,19 +257,24 @@ async function main() {
       : null;
   calledDetails?.start();
   calledDetailsRef = calledDetails;
+  /** The board includes the newest coins up to this cap, plus every graduating, graduated and Telegram-called coin. */
+  const BOARD_NEWEST = 150;
   const warningCfg = loadWarningConfig();
   const relaunch = new RelaunchIndex();
   let relaunchBuiltAt = 0;
+  let tracked = 0;
   const board = (): BoardResponse => {
     const called = listener?.calledMints() ?? [];
-    const rows = recorder ? recorder.pumpfun.boardRows({ newest: 150, stretchPct: config.launch.pumpfunGraduatingPct, extra: called }) : [];
+    const rows = recorder ? recorder.pumpfun.boardRows({ newest: BOARD_NEWEST, stretchPct: config.launch.pumpfunGraduatingPct, extra: called }) : [];
     const have = new Set(rows.map((r) => r.mint));
     for (const c of calledDetails?.list() ?? []) if (!have.has(c.mint)) rows.push(calledToBoardRow(c));
     if (listener) for (const r of rows) r.telegram = listener.boardFor(r.mint);
     const solUsd = recorder?.pumpfun.solPriceUsd() ?? null;
     const now = Date.now();
     if (recorder && now - relaunchBuiltAt > 30_000) {
-      relaunch.build(recorder.pumpfun.feedCoins(), now);
+      const followed = recorder.pumpfun.feedCoins();
+      relaunch.build(followed, now);
+      tracked = followed.length;
       relaunchBuiltAt = now;
     }
     const out = rows.map((r) => {
@@ -281,7 +286,7 @@ async function main() {
       row.warnings = untestedWarnings(row, { creator, relaunches: creator ? relaunch.launches(creator, r.name, r.symbol) : 0, sellers: w?.sellers ?? null, buyers: w?.buyers ?? null }, warningCfg);
       return row;
     });
-    return { rows: out, solUsd, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null };
+    return { rows: out, solUsd, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null, tracked, newestCap: BOARD_NEWEST };
   };
   if (listener && recorder) launchTrackers.pumpfun.setPinned(() => [...fromRecorder(), ...(calledDetails?.list() ?? [])]);
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));

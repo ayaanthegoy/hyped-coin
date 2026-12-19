@@ -126,6 +126,8 @@ export class PumpfunTracker {
         if (l.kind === 'pumpfun' && l.status === 'graduating' && !graduating.has(l.id) && !freshIds.has(l.id)) this.db.deleteLaunch(l.id);
       }
       this.lastError = null;
+      // Trim to the cap in the same cycle, so no snapshot ever shows more than MAX_TRACKED (300 → 482 → 300 on 19 Dec).
+      this.trimToCap();
       return n;
     } catch (err) {
       this.lastError = `pump.fun feed: ${(err as Error).message}`;
@@ -271,15 +273,27 @@ export class PumpfunTracker {
         n++;
       }
     }
-    const left = this.db.listLaunches().filter((l) => l.kind === 'pumpfun');
-    if (left.length > MAX_TRACKED) {
-      left
-        .sort((a, b) => Number(a.status === 'graduating') - Number(b.status === 'graduating') || a.updatedAt.localeCompare(b.updatedAt))
-        .slice(0, left.length - MAX_TRACKED)
-        .forEach((l) => (this.db.deleteLaunch(l.id), n++));
-    }
-    return n;
+    return n + this.trimToCap();
   }
+
+  private trimToCap(): number {
+    const drop = overCap(this.db.listLaunches().filter((l) => l.kind === 'pumpfun'), MAX_TRACKED, this.pinnedIds);
+    for (const id of drop) this.db.deleteLaunch(id);
+    return drop.length;
+  }
+}
+
+/**
+ * Launches to drop so at most `max` remain: the least recently updated first, keeping graduating and Telegram-pinned
+ * coins as long as possible.
+ */
+export function overCap(list: Pick<Launch, 'id' | 'status' | 'updatedAt'>[], max: number, pinned: Set<string> = new Set()): string[] {
+  if (list.length <= max) return [];
+  const keep = (l: Pick<Launch, 'id' | 'status'>) => Number(l.status === 'graduating') + Number(pinned.has(l.id));
+  return [...list]
+    .sort((a, b) => keep(a) - keep(b) || a.updatedAt.localeCompare(b.updatedAt))
+    .slice(0, list.length - max)
+    .map((l) => l.id);
 }
 
 function rawProgress(c: PumpCoin): number {

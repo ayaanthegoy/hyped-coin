@@ -608,6 +608,9 @@ export interface BoardResponse {
   generatedAt: string;
   /** Live on-chain trade feed (volume, buyers, wallets): true connected, false reconnecting, null not running. */
   tradeFeed: boolean | null;
+  /** Coins the recorder follows right now (last 24 h), and how many of the newest the board includes (Phase 1.9). */
+  tracked?: number;
+  newestCap?: number;
 }
 
 /** One coin in the "strongest signals now" list. */

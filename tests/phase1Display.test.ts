@@ -120,3 +120,21 @@ test('8. board search uses the same matcher', () => {
   assert.ok(matches(r, { ...emptyFilters(), include: '@trench100sol' }, Date.now()));
   assert.ok(!matches(r, { ...emptyFilters(), exclude: '$t100' }, Date.now()));
 });
+
+import { capNote } from '../web/src/lib/display';
+import { overCap } from '../server/launch/pumpfun';
+
+test('9. the cap is stated plainly', () => {
+  assert.equal(capNote(150, 1240), 'From the newest 150 of 1,240 coins tracked in the last 24 h');
+  assert.equal(capNote(150, 90), 'From the newest 90 of 90 coins tracked in the last 24 h');
+  assert.equal(capNote(150, 0), null);
+});
+test('9. never more than the cap (300 → 482 → 300): oldest dropped, graduating and Telegram-called kept', () => {
+  const t = (i: number) => new Date(Date.UTC(2026, 11, 19, 0, i)).toISOString();
+  const list = Array.from({ length: 482 }, (_, i) => ({ id: `c${i}`, status: i === 0 ? 'graduating' : 'live', updatedAt: t(i) }) as const);
+  const drop = overCap(list as never, 300, new Set(['c1']));
+  assert.equal(list.length - drop.length, 300);
+  assert.ok(!drop.includes('c0') && !drop.includes('c1'));
+  assert.ok(drop.includes('c2'));
+  assert.deepEqual(overCap(list.slice(0, 10) as never, 300), []);
+});

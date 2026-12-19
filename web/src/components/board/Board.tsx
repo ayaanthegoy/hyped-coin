@@ -2,6 +2,7 @@
  * Pump.fun board: three live columns (New / Final stretch / Graduated) of compact rows, each column with its own
  * filters, sort and pause. Setups are kept in this browser, can be saved as named presets, and travel in the link.
  */
+import { capNote } from '../../lib/display';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BoardResponse, BoardRow } from '../../../../shared/types';
 import {
@@ -62,6 +63,7 @@ function Column({
   col,
   rows,
   total,
+  note,
   setup,
   paused,
   newCount,
@@ -80,6 +82,7 @@ function Column({
   col: (typeof COLUMNS)[number];
   rows: BoardRow[];
   total: number;
+  note?: string | null;
   setup: BoardSetup[ColumnKey];
   paused: boolean;
   newCount: number;
@@ -99,6 +102,7 @@ function Column({
   return (
     <section aria-label={col.title} className={`${visible ? 'flex' : 'hidden'} min-w-0 flex-col rounded-lg border border-ink-700 bg-ink-900 lg:flex`}>
       <header className="space-y-2 border-b border-ink-700 px-3 py-2.5">
+        {note && <p className="num text-[11px] text-ink-400">{note}</p>}
         <div className="flex items-center gap-2">
           <h2 className="whitespace-nowrap text-[14px] font-semibold text-ink-100" title={col.hint}>
             {col.title}
@@ -398,6 +402,7 @@ export function Board() {
             col={col}
             rows={columns[col.key].rows}
             total={columns[col.key].total}
+            note={col.key === 'new' ? capNote(data?.newestCap, data?.tracked) : null}
             setup={setup[col.key]}
             paused={Boolean(paused[col.key])}
             newCount={columns[col.key].fresh}
