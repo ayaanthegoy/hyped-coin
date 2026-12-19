@@ -33,7 +33,7 @@ import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
 import type { BoardResponse } from '../shared/types.js';
-import { addPeakAndSignal, checkMarketCap } from './launch/boardEnrich.js';
+import { addPeakAndSignal, checkMarketCap, loadWarningConfig, RelaunchIndex, untestedWarnings } from './launch/boardEnrich.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -257,6 +257,9 @@ async function main() {
       : null;
   calledDetails?.start();
   calledDetailsRef = calledDetails;
+  const warningCfg = loadWarningConfig();
+  const relaunch = new RelaunchIndex();
+  let relaunchBuiltAt = 0;
   const board = (): BoardResponse => {
     const called = listener?.calledMints() ?? [];
     const rows = recorder ? recorder.pumpfun.boardRows({ newest: 150, stretchPct: config.launch.pumpfunGraduatingPct, extra: called }) : [];
@@ -264,7 +267,21 @@ async function main() {
     for (const c of calledDetails?.list() ?? []) if (!have.has(c.mint)) rows.push(calledToBoardRow(c));
     if (listener) for (const r of rows) r.telegram = listener.boardFor(r.mint);
     const solUsd = recorder?.pumpfun.solPriceUsd() ?? null;
-    return { rows: rows.map((r) => addPeakAndSignal(checkMarketCap(r, solUsd), solUsd, recorder?.pumpfun.peakMcSol(r.mint) ?? null, recorder?.pumpfun.signalFor(r.mint) ?? null)), solUsd, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null };
+    const now = Date.now();
+    if (recorder && now - relaunchBuiltAt > 30_000) {
+      relaunch.build(recorder.pumpfun.feedCoins(), now);
+      relaunchBuiltAt = now;
+    }
+    const out = rows.map((r) => {
+      const sig = recorder?.pumpfun.signalFor(r.mint) ?? null;
+      const row = addPeakAndSignal(checkMarketCap(r, solUsd), solUsd, recorder?.pumpfun.peakMcSol(r.mint) ?? null, sig);
+      const creator = relaunch.creator(r.mint);
+      const w = sig?.wallets && !sig.wallets.partial ? sig.wallets : null;
+      row.creator = creator;
+      row.warnings = untestedWarnings(row, { creator, relaunches: creator ? relaunch.launches(creator, r.name, r.symbol) : 0, sellers: w?.sellers ?? null, buyers: w?.buyers ?? null }, warningCfg);
+      return row;
+    });
+    return { rows: out, solUsd, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null };
   };
   if (listener && recorder) launchTrackers.pumpfun.setPinned(() => [...fromRecorder(), ...(calledDetails?.list() ?? [])]);
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));

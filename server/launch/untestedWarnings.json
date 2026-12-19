@@ -1,0 +1,14 @@
+{
+  "_note": "Untested warnings (Phase 1.4). Shown beside the tested safety score, never merged into it. Edit thresholds and the name list here.",
+  "serialCreatorMin": 10,
+  "relaunchMaxPer24h": 2,
+  "sellersPerBuyerMin": 0.8,
+  "minBuyersForSellRatio": 10,
+  "botShareMin": 0.3,
+  "impersonationWords": [
+    "official", "team",
+    "anthropic", "claude", "openai", "chatgpt", "google", "gemini", "deepmind", "microsoft", "apple", "amazon", "meta", "nvidia", "tesla", "spacex", "xai", "grok",
+    "nike", "adidas", "disney", "netflix", "tiktok", "instagram", "youtube",
+    "binance", "coinbase", "kraken", "robinhood", "blackrock", "paypal", "visa", "mastercard", "backpack", "phantom", "jupiter", "pumpfun"
+  ]
+}

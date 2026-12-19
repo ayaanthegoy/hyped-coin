@@ -105,6 +105,7 @@ function RowView({
   };
   const devSold = row.creatorSoldSol !== null && row.creatorSoldSol >= 0.05;
   const sig = signalView(row, now);
+  const warns = (row.warnings ?? []).filter((w) => !w.neutral);
   const created = row.createdIsPool ? 'listed' : '';
   return (
     <div
@@ -171,7 +172,7 @@ function RowView({
             )}
           </div>
           {/* line 4: signal · safety · telegram */}
-          {(sig || row.collapsed || row.safety || row.telegram) && (
+          {(sig || row.collapsed || warns.length > 0 || row.safety || row.telegram) && (
             <div className="flex items-center gap-2 pt-0.5">
               {sig && (
                 <span
@@ -179,6 +180,14 @@ function RowView({
                   title={sig.title}
                 >
                   {sig.text}
+                </span>
+              )}
+              {warns.length > 0 && (
+                <span
+                  className="num shrink-0 rounded border border-amber-500/40 px-1.5 py-px text-[11px] text-amber-200"
+                  title={`Untested warnings (not part of the tested safety score):\n${warns.map((w) => `• ${w.text}`).join('\n')}`}
+                >
+                  ⚠ {warns.length} untested
                 </span>
               )}
               {row.collapsed && (

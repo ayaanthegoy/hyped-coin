@@ -208,10 +208,32 @@ export function Drawer({ row, now, unit, solUsd, onClose }: { row: BoardRow; now
           </section>
         )}
 
+        {(row.warnings?.length ?? 0) > 0 && (
+          <Section
+            title="Untested warnings"
+            aside={
+              <span title="These checks are new and have not been tested against outcomes yet. They are not part of the tested safety score.">ⓘ not part of the tested score</span>
+            }
+          >
+            <ul className="space-y-1.5 text-[13px]">
+              {row.warnings!.map((w) => (
+                <li key={w.key} className={w.neutral ? 'text-ink-400' : 'text-amber-200'}>
+                  {w.neutral ? '? ' : '⚠ '}
+                  {w.text}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
         {row.safety && (
           <Section title="Safety">
             <p className="text-[13px] text-ink-100">
               Score <span className="num font-semibold">{row.safety.score}</span> of 100 from on-chain checks (holders, mint and freeze authority, liquidity).
+            </p>
+            <p className="mt-2 text-[12px] text-ink-400">
+              The score's creator check only counts coins seen since the scanner last restarted
+              {row.creatorCoins !== null ? `; this wallet's full launch count is ${row.creatorCoins}` : ''}.
             </p>
           </Section>
         )}

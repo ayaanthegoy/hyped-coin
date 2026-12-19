@@ -580,6 +580,17 @@ export interface BoardRow {
   drawdownPct?: number | null;
   /** Down 80%+ from its observed peak: shown as "Collapsed" whatever the scores say (display only). */
   collapsed?: boolean;
+  /** Untested warnings (Phase 1.4): beside the tested safety score, never part of it. */
+  warnings?: UntestedWarning[];
+  /** Creator wallet (for relaunch checks and the detail panel). */
+  creator?: string | null;
+}
+
+export interface UntestedWarning {
+  key: 'serial-creator' | 'relaunch' | 'impersonation' | 'sellers' | 'bots' | 'creator-unknown';
+  text: string;
+  /** Neutral = missing information, not a warning sign (e.g. creator history unknown). */
+  neutral?: boolean;
 }
 
 export interface BoardTelegram {
