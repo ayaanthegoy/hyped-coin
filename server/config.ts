@@ -142,8 +142,11 @@ export const config = {
   telegramListener: {
     /** Live listener for the tracked Telegram channels, read from their public t.me pages (no login): on | off. */
     enabled: str('TELEGRAM_LISTENER', 'off') === 'on',
-    /** Show channel @names and post links on the dashboard (false = labels such as "Channel C4"). */
-    showNames: str('TELEGRAM_SHOW_NAMES', 'false') === 'true',
+    /**
+     * Show channel @names and post links on the dashboard (false = labels TG1-TG19). Operator decision 19 Dec 2026:
+     * names hidden. The old TELEGRAM_SHOW_NAMES variable is no longer read, so a leftover value cannot reveal names.
+     */
+    showNames: str('SHOW_CHANNEL_NAMES', 'false') === 'true',
   },
 
   research: {
