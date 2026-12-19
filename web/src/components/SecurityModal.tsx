@@ -2,6 +2,7 @@
  * Security Breakdown modal: the full automated reasoning behind a token's
  * Safety Score, the raw facts it was computed from, and recent tweets.
  */
+import { safetyHeadline } from '../lib/display';
 import { useEffect, useState } from 'react';
 import { IntelPanel } from './IntelPanel';
 import type { FactorStatus, Mention, SafetyFacts, Token, TokenDetail } from '../../../shared/types';
@@ -215,7 +216,7 @@ export function SecurityModal({ token, onClose }: { token: Token; onClose: () =>
                 <ScoreRing score={safety.score} color={grade.color} />
                 <div className="min-w-0 flex-1 space-y-2">
                   <SafetyBadge safety={safety} size="lg" />
-                  <p className="text-sm font-medium text-ink-100">{safety.headline}</p>
+                  <p className="text-sm font-medium text-ink-100">{safetyHeadline(safety)}</p>
                   <p className="text-xs text-ink-400">
                     {safety.source === 'mock' ? 'Simulated data' : 'Live on-chain data'} · checked {timeAgo(safety.checkedAt)}
                     {safety.unknownCount > 0 && ` · ${safety.unknownCount} factor${safety.unknownCount > 1 ? 's' : ''} unverified`}

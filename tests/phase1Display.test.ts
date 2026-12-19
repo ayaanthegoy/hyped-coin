@@ -65,3 +65,22 @@ test('5. lifetime totals never say "more buying than selling"', () => {
   assert.doesNotMatch(flowNote({ boughtSol: 50, soldSol: 49 }), /more buying/);
   assert.match(flowNote({ boughtSol: 10, soldSol: 49 }), /more selling/);
 });
+
+import { SAFETY_LABEL, safetyChip, safetyHeadline } from '../web/src/lib/display';
+
+test('6. one label per grade; chip says what the number is (modal showed 79, "No red flags" and "MODERATE RISK")', () => {
+  assert.equal(safetyChip({ score: 79, grade: 'yellow' }), 'Safety 79 · No red flags');
+  assert.equal(safetyChip({ score: 23, grade: 'red' }), 'Safety 23 · Red flags');
+  const h = safetyHeadline({ grade: 'yellow', headline: 'MODERATE RISK: 2 red flags. Be careful with size.', factors: [{ status: 'fail' }, { status: 'fail' }, { status: 'pass' }] });
+  assert.doesNotMatch(h, /RISK/);
+  assert.match(h, /^No red flags overall, but 2 checks failed/);
+  assert.equal(SAFETY_LABEL.green, SAFETY_LABEL.yellow);
+});
+test('6. a collapsed coin never gets a reassuring safety label (The Trench 100: 97 "LOWER RISK")', () => {
+  assert.equal(safetyChip({ score: 97, grade: 'green' }, true), 'Safety 97');
+  assert.match(safetyHeadline({ grade: 'green', headline: 'LOWER RISK: the main checks look fine.', factors: [] }, true), /^Collapsed/);
+});
+test('6. the contract-trap warning is kept as written', () => {
+  const t = 'HIGH RISK: the contract blocks or heavily taxes selling. Do not buy.';
+  assert.equal(safetyHeadline({ grade: 'red', headline: t, factors: [] }), t);
+});

@@ -6,13 +6,13 @@
 import { memo, useState, type KeyboardEvent } from 'react';
 import type { BoardRow } from '../../../../shared/types';
 import { age, changeTone, money, pct, sol, type Unit } from './format';
-import { drawdownWarn, signalView } from '../../lib/display';
+import { drawdownWarn, safetyChip, signalView } from '../../lib/display';
 import { IconCheck, IconCopy, IconGlobe, IconTelegram, IconXBrand } from './icons';
 
-const GRADE: Record<'green' | 'yellow' | 'red', { label: string; cls: string }> = {
-  green: { label: 'Low risk', cls: 'text-emerald-300 bg-emerald-500/10' },
-  yellow: { label: 'Caution', cls: 'text-amber-300 bg-amber-500/10' },
-  red: { label: 'High risk', cls: 'text-rose-300 bg-rose-500/10' },
+const GRADE_CLS: Record<'green' | 'yellow' | 'red', string> = {
+  green: 'text-ink-300 bg-ink-700/60',
+  yellow: 'text-ink-300 bg-ink-700/60',
+  red: 'text-rose-300 bg-rose-500/10',
 };
 
 export function Avatar({ row, size = 36 }: { row: BoardRow; size?: number }) {
@@ -196,8 +196,8 @@ function RowView({
                 </span>
               )}
               {row.safety && (
-                <span className={`num shrink-0 rounded px-1.5 py-px text-[11px] ${GRADE[row.safety.grade].cls}`} title={`Safety score ${row.safety.score}`}>
-                  {GRADE[row.safety.grade].label} {row.safety.score}
+                <span className={`num shrink-0 rounded px-1.5 py-px text-[11px] ${row.collapsed ? 'bg-ink-700/60 text-ink-400' : GRADE_CLS[row.safety.grade]}`} title={`Safety score ${row.safety.score} of 100 (tested score; only a red result is a supported warning)`}>
+                  {safetyChip(row.safety, row.collapsed)}
                 </span>
               )}
               {row.telegram && (

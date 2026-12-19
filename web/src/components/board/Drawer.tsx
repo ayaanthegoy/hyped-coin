@@ -9,7 +9,7 @@ import { SignalPanel } from '../Signals';
 import { age, changeTone, money, pct, sol, type Unit } from './format';
 import { IconExternal, IconGlobe, IconTelegram, IconX, IconXBrand } from './icons';
 import { Avatar, CopyButton } from './Row';
-import { drawdownWarn } from '../../lib/display';
+import { drawdownWarn, safetyChip } from '../../lib/display';
 
 function Cell({ label, value, tone, hint }: { label: string; value: string; tone?: string; hint?: string }) {
   return (
@@ -229,7 +229,8 @@ export function Drawer({ row, now, unit, solUsd, onClose }: { row: BoardRow; now
         {row.safety && (
           <Section title="Safety">
             <p className="text-[13px] text-ink-100">
-              Score <span className="num font-semibold">{row.safety.score}</span> of 100 from on-chain checks (holders, mint and freeze authority, liquidity).
+              <span className="num font-semibold">{safetyChip(row.safety, row.collapsed)}</span> (score of 100 from on-chain checks: holders, mint and freeze
+              authority, liquidity). Only a red result is a tested warning.
             </p>
             <p className="mt-2 text-[12px] text-ink-400">
               The score's creator check only counts coins seen since the scanner last restarted

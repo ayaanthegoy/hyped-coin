@@ -2,6 +2,7 @@
  * Full details of one launch: where to buy, who owns it, links, sale terms,
  * the safety / due-diligence breakdown and the posts it was found in.
  */
+import { safetyHeadline } from '../lib/display';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { Launch, LaunchDetail, LaunchLink } from '../../../shared/types';
 import { useNow } from '../hooks/useNow';
@@ -220,7 +221,7 @@ export function LaunchModal({ launch, onClose }: { launch: Launch; onClose: () =
                   <ScoreRing score={safety.score} color={grade.color} />
                   <div className="min-w-0 flex-1 space-y-2">
                     <SafetyBadge safety={safety} size="lg" title={safety.title} />
-                    <p className="text-sm font-medium text-ink-100">{safety.headline}</p>
+                    <p className="text-sm font-medium text-ink-100">{safetyHeadline(safety)}</p>
                     <p className="text-xs text-ink-400">
                       {safety.onChain ? 'Includes live on-chain checks (RugCheck / GoPlus)' : l.kind === 'token-sale' ? 'From the public sale listing' : 'From posts and listing data (no contract to check yet)'} · checked{' '}
                       {timeAgo(safety.checkedAt, now)}

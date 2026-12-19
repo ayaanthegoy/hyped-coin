@@ -1,4 +1,5 @@
 /** Display formatting helpers. */
+import { SAFETY_LABEL } from './display';
 import type { Chain, SafetyGrade } from '../../../shared/types';
 
 export const compact = (n: number) =>
@@ -52,7 +53,7 @@ export const dexscreenerUrl = (chain: Chain, address: string) => `https://dexscr
 
 export const GRADE_META: Record<SafetyGrade, { label: string; color: string; icon: string }> = {
   // Only a red result is supported as a warning (Study I); green and yellow are not signs of safety.
-  green: { label: 'No red flags found', color: '#b4b9c2', icon: '–' },
-  yellow: { label: 'No red flags found', color: '#b4b9c2', icon: '–' },
-  red: { label: 'Red flags', color: 'var(--status-critical)', icon: '!' },
+  green: { label: SAFETY_LABEL.green, color: '#b4b9c2', icon: '–' },
+  yellow: { label: SAFETY_LABEL.yellow, color: '#b4b9c2', icon: '–' },
+  red: { label: SAFETY_LABEL.red, color: 'var(--status-critical)', icon: '!' },
 };

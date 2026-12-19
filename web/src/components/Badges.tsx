@@ -1,3 +1,4 @@
+import { SAFETY_LABEL } from '../lib/display';
 import type { Chain, SafetyGrade } from '../../../shared/types';
 import { usePlan } from '../lib/plan';
 import { LockedScore } from './Locked';
@@ -75,9 +76,9 @@ export function ChainChip({ chain }: { chain: string | null }) {
 
 const GRADE_STYLE: Record<SafetyGrade, { label: string; className: string; dot: string }> = {
   // Study I: green coins rugged no less often than yellow (8.0% vs 4.7%) and most died within 24 h, so neither is shown as safer.
-  green: { label: 'No red flags', className: 'bg-slate-500/10 text-ink-300', dot: 'bg-ink-400' },
-  yellow: { label: 'No red flags', className: 'bg-slate-500/10 text-ink-300', dot: 'bg-ink-400' },
-  red: { label: 'Red flags', className: 'bg-red-500/10 text-red-400', dot: 'bg-red-400' },
+  green: { label: SAFETY_LABEL.green, className: 'bg-slate-500/10 text-ink-300', dot: 'bg-ink-400' },
+  yellow: { label: SAFETY_LABEL.yellow, className: 'bg-slate-500/10 text-ink-300', dot: 'bg-ink-400' },
+  red: { label: SAFETY_LABEL.red, className: 'bg-red-500/10 text-red-400', dot: 'bg-red-400' },
 };
 
 /** Safety badge: soft pill, score + label (never colour alone). */
@@ -108,7 +109,7 @@ export function SafetyBadge({
       title={`${title} ${safety.score}/100: ${g.label}`}
     >
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${g.dot}`} />
-      <span className="num">{safety.score}</span>
+      <span className="num">Safety {safety.score}</span>
       <span className="font-medium opacity-90">{g.label}</span>
     </span>
   );

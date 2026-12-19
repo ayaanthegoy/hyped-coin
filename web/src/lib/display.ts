@@ -63,3 +63,30 @@ export const drawdownWarn = (pct: number | null | undefined) => (pct ?? 0) >= 50
 export function flowNote(w: { boughtSol: number; soldSol: number }): string {
   return w.soldSol > w.boughtSol ? 'more selling than buying since launch' : 'totals since launch (not recent flow)';
 }
+
+// ── Phase 1.6: one safety label, used everywhere ─────────────────────────────
+type Grade = 'green' | 'yellow' | 'red';
+
+/** The only score-to-label mapping (grade comes from the score in the scorer). Study I: only red is a supported warning. */
+export const SAFETY_LABEL: Record<Grade, string> = { green: 'No red flags', yellow: 'No red flags', red: 'Red flags' };
+
+/** Chip text: says what the number is. A collapsed coin shows the bare score, never a reassuring label. */
+export function safetyChip(s: { score: number; grade: Grade }, collapsed = false): string {
+  return collapsed ? `Safety ${s.score}` : `Safety ${s.score} · ${SAFETY_LABEL[s.grade]}`;
+}
+
+/**
+ * Headline under the score, built from the same grade as the chip (the scorers' own "LOWER / MODERATE / HIGH RISK"
+ * headlines contradicted it). The contract-trap message is kept as written.
+ */
+export function safetyHeadline(s: { grade: Grade; headline: string; factors: { status: string }[]; unknownCount?: number }, collapsed = false): string {
+  if (/blocks or heavily taxes selling/.test(s.headline)) return s.headline;
+  const failed = s.factors.filter((f) => f.status === 'fail').length;
+  const unknown = s.unknownCount ?? s.factors.filter((f) => f.status === 'unknown').length;
+  const checks = (n: number) => `${n} check${n === 1 ? '' : 's'}`;
+  if (collapsed) return 'Collapsed: the coin is 80%+ below its highest seen market cap. The checks below describe the contract, not the price.';
+  if (s.grade === 'red') return `Red flags: ${checks(failed)} failed. Shown so you can see it, not because it looks safe.`;
+  if (failed) return `No red flags overall, but ${checks(failed)} failed (see below).`;
+  if (unknown) return `No red flags found; ${checks(unknown)} could not be verified.`;
+  return 'No red flags found by these checks. That is not a sign of safety: most new coins still go to zero.';
+}
