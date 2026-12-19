@@ -161,3 +161,9 @@ test('11. a check that never finishes times out to "failed" instead of "Scanning
   assert.equal(checkState(false, minsAgo(5), NOW), 'checking');
   assert.equal(checkState(true, minsAgo(18 * 60), NOW), 'done');
 });
+
+test('6. a red grade from unverified checks says so (browser check: "Red flags: 0 checks failed")', () => {
+  const h = safetyHeadline({ grade: 'red', headline: 'HIGH RISK: 0 critical flags.', factors: [{ status: 'unknown' }, { status: 'unknown' }, { status: 'pass' }], unknownCount: 2 });
+  assert.equal(h, 'Red flags: 2 checks could not be verified. Shown so you can see it, not because it looks safe.');
+  assert.match(safetyHeadline({ grade: 'red', headline: '', factors: [{ status: 'fail' }] }), /^Red flags: 1 check failed\./);
+});
