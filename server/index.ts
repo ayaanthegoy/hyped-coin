@@ -33,7 +33,7 @@ import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
 import type { BoardResponse } from '../shared/types.js';
-import { addPeakAndSignal, checkMarketCap, loadWarningConfig, RelaunchIndex, untestedWarnings } from './launch/boardEnrich.js';
+import { addPeakAndSignal, checkMarketCap, loadWarningConfig, ObservedPeaks, RelaunchIndex, untestedWarnings } from './launch/boardEnrich.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -263,6 +263,7 @@ async function main() {
   const relaunch = new RelaunchIndex();
   let relaunchBuiltAt = 0;
   let tracked = 0;
+  const observedPeaks = new ObservedPeaks();
   const board = (): BoardResponse => {
     const called = listener?.calledMints() ?? [];
     const rows = recorder ? recorder.pumpfun.boardRows({ newest: BOARD_NEWEST, stretchPct: config.launch.pumpfunGraduatingPct, extra: called }) : [];
@@ -275,11 +276,15 @@ async function main() {
       const followed = recorder.pumpfun.feedCoins();
       relaunch.build(followed, now);
       tracked = followed.length;
+      observedPeaks.prune(now);
       relaunchBuiltAt = now;
     }
     const out = rows.map((r) => {
       const sig = recorder?.pumpfun.signalFor(r.mint) ?? null;
-      const row = addPeakAndSignal(checkMarketCap(r, solUsd), solUsd, recorder?.pumpfun.peakMcSol(r.mint) ?? null, sig);
+      const checked = checkMarketCap(r, solUsd);
+      const recorded = r.mayhem || !solUsd ? null : (recorder?.pumpfun.peakMcSol(r.mint) ?? 0) * solUsd || null;
+      const seen = observedPeaks.update(r.mint, checked.mcUsd, now);
+      const row = addPeakAndSignal(checked, Math.max(recorded ?? 0, seen ?? 0) || null, sig);
       const creator = relaunch.creator(r.mint);
       const w = sig?.wallets && !sig.wallets.partial ? sig.wallets : null;
       row.creator = creator;

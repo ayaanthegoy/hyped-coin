@@ -19,19 +19,38 @@ export function checkMarketCap(row: BoardRow, solUsd: number | null): BoardRow {
 /** A coin this far below its highest observed market cap is shown as collapsed (Phase 1.3). */
 export const COLLAPSE_DRAWDOWN_PCT = 80;
 
+/** Highest market cap (USD) the board itself has seen per coin, kept 25 h. */
+export class ObservedPeaks {
+  private peaks = new Map<string, { usd: number; seen: number }>();
+  update(mint: string, mcUsd: number | null, now = Date.now()): number | null {
+    const p = this.peaks.get(mint);
+    if (mcUsd === null || !(mcUsd > 0)) return p?.usd ?? null;
+    const usd = Math.max(p?.usd ?? 0, mcUsd);
+    this.peaks.set(mint, { usd, seen: now });
+    return usd;
+  }
+  prune(now = Date.now()): void {
+    for (const [m, p] of this.peaks) if (now - p.seen > 25 * 3_600_000) this.peaks.delete(m);
+  }
+  get size(): number {
+    return this.peaks.size;
+  }
+}
+
 /**
- * Phase 1.3: signal timing, observed peak, drawdown and the collapsed state. `peakMcSol` is the recorder's
- * highest recorded market cap; the live price can be above it between snapshots, so the peak is at least the current value.
+ * Phase 1.3: signal timing, observed peak, drawdown and the collapsed state. `peakUsd` is the highest market cap
+ * known for the coin (recorder and board observations); the live price can be above it, so the peak is at least the
+ * current value. Mayhem coins pass only the board's own observations: the recorder seeds their peak with the
+ * feed's assumed standard launch price, which is too high for mayhem curves.
  */
 export function addPeakAndSignal(
   row: BoardRow,
-  solUsd: number | null,
-  peakMcSol: number | null,
+  peakUsdKnown: number | null,
   signal: { at: string; peak: { at: string } | null } | null,
 ): BoardRow {
   const out: BoardRow = { ...row, signalAt: signal?.at ?? null, signalPeakAt: signal?.peak?.at ?? null, peakMcUsd: null, drawdownPct: null, collapsed: false };
-  if (row.mcUsd === null || !solUsd || peakMcSol === null || !(peakMcSol > 0)) return out;
-  const peakUsd = Math.max(peakMcSol * solUsd, row.mcUsd);
+  if (row.mcUsd === null || peakUsdKnown === null || !(peakUsdKnown > 0)) return out;
+  const peakUsd = Math.max(peakUsdKnown, row.mcUsd);
   const dd = Math.max(0, Math.min(100, (1 - row.mcUsd / peakUsd) * 100));
   return { ...out, peakMcUsd: peakUsd, drawdownPct: Math.round(dd * 10) / 10, collapsed: dd >= COLLAPSE_DRAWDOWN_PCT };
 }

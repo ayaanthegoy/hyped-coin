@@ -61,3 +61,16 @@ test('1.4 most buyers already sold (234 buyers, 212 sold) and high bot share', (
   assert.ok(!keys(untestedWarnings(baseRow({ creatorCoins: 1 }), { ...ctx0, sellers: 100, buyers: 234 }, cfg)).includes('sellers'));
   assert.ok(keys(untestedWarnings(baseRow({ creatorCoins: 1, botShare: 0.6 }), ctx0, cfg)).includes('bots'));
 });
+
+import { ObservedPeaks } from '../server/launch/boardEnrich';
+
+test('1.3 observed peaks keep the highest value and expire after 25 h', () => {
+  const p = new ObservedPeaks();
+  const t = Date.now();
+  assert.equal(p.update('m', 500, t), 500);
+  assert.equal(p.update('m', 900, t), 900);
+  assert.equal(p.update('m', 300, t), 900);
+  assert.equal(p.update('m', null, t), 900);
+  p.prune(t + 26 * 3_600_000);
+  assert.equal(p.size, 0);
+});

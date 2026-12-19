@@ -45,15 +45,16 @@ test('3. a collapsed coin never shows an active signal', () => {
   assert.match(v.text, /collapsed/);
 });
 test('3. drawdown and collapse from the observed peak ($1.2K graduated coin, peak ~411 SOL)', () => {
-  const r = addPeakAndSignal(baseRow({ stage: 'graduated', mcUsd: 1200 }), 56, 411, { at: minsAgo(1), peak: null });
+  const r = addPeakAndSignal(baseRow({ stage: 'graduated', mcUsd: 1200 }), 411 * 56, { at: minsAgo(1), peak: null });
   assert.equal(r.collapsed, true);
   assert.ok(r.drawdownPct! > 90);
   assert.equal(drawdownWarn(r.drawdownPct), true);
-  const fine = addPeakAndSignal(baseRow({ mcUsd: 5000 }), 56, 100, null);
+  const fine = addPeakAndSignal(baseRow({ mcUsd: 5000 }), 100 * 56, null);
   assert.equal(fine.collapsed, false);
   assert.equal(drawdownWarn(fine.drawdownPct), false);
   // Live price above the last recorded peak: drawdown 0, not negative.
-  assert.equal(addPeakAndSignal(baseRow({ mcUsd: 9000 }), 56, 100, null).drawdownPct, 0);
+  assert.equal(addPeakAndSignal(baseRow({ mcUsd: 9000 }), 100 * 56, null).drawdownPct, 0);
+  assert.equal(addPeakAndSignal(baseRow({ mcUsd: 9000 }), null, null).drawdownPct, null);
 });
 test('3. the peak condition is worded as what it checks', () => {
   assert.equal(conditionText('not collapsed from its peak'), 'not down more than 99% from its peak');
