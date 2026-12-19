@@ -570,6 +570,8 @@ export interface BoardRow {
   telegram: BoardTelegram | null;
   /** Data source for this row. */
   source: 'recorder' | 'dexscreener';
+  /** 'inconsistent': market cap and curve progress can't both be right, so neither is shown (Phase 1.2). */
+  mcIssue?: 'inconsistent' | null;
 }
 
 export interface BoardTelegram {

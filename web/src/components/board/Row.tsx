@@ -121,7 +121,12 @@ function RowView({
           <div className="flex items-baseline gap-2">
             <span className="truncate text-[13px] font-semibold text-ink-100">{row.symbol ? row.symbol : row.name ?? 'Unnamed'}</span>
             <span className="truncate text-[11px] text-ink-400">{row.symbol && row.name ? row.name : ''}</span>
-            <span className="num ml-auto shrink-0 text-[13px] font-semibold text-ink-100">{money(row.mcUsd, unit, solUsd)}</span>
+            <span
+              className={`num ml-auto shrink-0 text-[13px] font-semibold ${row.mcIssue ? 'text-ink-400' : 'text-ink-100'}`}
+              title={row.mcIssue ? 'Price data inconsistent: the market cap and bonding curve can\'t both be right, so neither is shown' : undefined}
+            >
+              {money(row.mcUsd, unit, solUsd)}
+            </span>
           </div>
           {/* line 2: age · links · copy · change */}
           <div className="flex items-center gap-2 text-[11px]">

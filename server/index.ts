@@ -33,6 +33,7 @@ import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
 import type { BoardResponse } from '../shared/types.js';
+import { checkMarketCap } from './launch/boardEnrich.js';
 import { canAlert } from './plans.js';
 import type { ScanMode } from '../shared/types.js';
 import { KIND_MODE } from '../shared/types.js';
@@ -262,7 +263,8 @@ async function main() {
     const have = new Set(rows.map((r) => r.mint));
     for (const c of calledDetails?.list() ?? []) if (!have.has(c.mint)) rows.push(calledToBoardRow(c));
     if (listener) for (const r of rows) r.telegram = listener.boardFor(r.mint);
-    return { rows, solUsd: recorder?.pumpfun.solPriceUsd() ?? null, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null };
+    const solUsd = recorder?.pumpfun.solPriceUsd() ?? null;
+    return { rows: rows.map((r) => checkMarketCap(r, solUsd)), solUsd, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null };
   };
   if (listener && recorder) launchTrackers.pumpfun.setPinned(() => [...fromRecorder(), ...(calledDetails?.list() ?? [])]);
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
