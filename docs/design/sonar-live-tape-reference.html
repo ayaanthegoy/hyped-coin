@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HypedCoin – Sonar and Live Tape</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#04080A}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #4DFFA6;outline-offset:2px}
+.sweep{animation:spin 4s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.ping{animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.mq{animation:mq 32s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.sweep,.ping,.mq{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 880px; background: #04080A; color: #DCEFE6; font-family: 'Space Grotesk', system-ui, sans-serif">
+  <div style="overflow: hidden; border-bottom: 1px solid #12261C; background: #060D0B" aria-label="Live trades">
+    <div class="mq" style="display: flex; gap: 32px; width: max-content; padding: 9px 0; font: 13px 'JetBrains Mono', monospace; white-space: nowrap">
+      <sc-for list="{{ tape }}" as="t" hint-placeholder-count="12"><span style="color: {{ t.c }}">{{ t.s }}</span></sc-for>
+    </div>
+  </div>
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px 32px; border-bottom: 1px solid #12261C">
+    <span style="font-weight: 700; font-size: 20px; letter-spacing: .02em">HYPEDCOIN <span style="color: #4DFFA6">SONAR</span></span>
+    <span style="font: 12px 'JetBrains Mono', monospace; color: #7FA894">10,861 coins in 24 h · 1,204 trades/min · sample data</span>
+    <div style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+      <span style="font: 12px 'JetBrains Mono', monospace; color: #7FA894">● live</span>
+      <button style="background: transparent; color: #DCEFE6; border: 1px solid #1F4A33; border-radius: 8px; padding: 10px 14px; min-height: 44px; font-family: 'JetBrains Mono', monospace">Freeze</button>
+      <button style="background: #4DFFA6; color: #03140B; border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-weight: 700">Alerts on</button>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 32px">
+    <div style="flex: 0 0 480px; max-width: 100%; position: relative; aspect-ratio: 1 / 1">
+      <div style="position: absolute; inset: 0; border-radius: 50%; border: 1px solid #1F4A33; background: #06110B"></div>
+      <div style="position: absolute; inset: 16.5%; border-radius: 50%; border: 1px solid #16382A"></div>
+      <div style="position: absolute; inset: 33%; border-radius: 50%; border: 1px solid #16382A"></div>
+      <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #12301F"></div>
+      <div style="position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #12301F"></div>
+      <div class="sweep" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(77,255,166,.3), rgba(77,255,166,0) 70deg, transparent 360deg)"></div>
+      <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font: 600 11px 'JetBrains Mono', monospace; color: #7FA894">NOW</span>
+      <span style="position: absolute; left: 50%; top: 15%; transform: translateX(6px); font: 11px 'JetBrains Mono', monospace; color: #5C8270">5m</span>
+      <span style="position: absolute; left: 50%; top: 31.5%; transform: translateX(6px); font: 11px 'JetBrains Mono', monospace; color: #5C8270">1h</span>
+      <span style="position: absolute; left: 50%; top: 1.5%; transform: translateX(6px); font: 11px 'JetBrains Mono', monospace; color: #5C8270">24h</span>
+      <sc-for list="{{ blips }}" as="b" hint-placeholder-count="10">
+        <div style="position: absolute; left: {{ b.x }}; top: {{ b.y }}; transform: translate(-50%,-50%)">
+          <sc-if value="{{ b.hot }}" hint-placeholder-val="{{ false }}"><span class="ping" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid #4DFFA6"></span></sc-if>
+          <div style="width: {{ b.size }}; height: {{ b.size }}; border-radius: 50%; background: {{ b.color }}; box-shadow: 0 0 14px {{ b.color }}"></div>
+          <span style="position: absolute; left: 100%; top: 50%; transform: translate(6px,-50%); white-space: nowrap; font: 600 12px 'JetBrains Mono', monospace; color: {{ b.label }}">{{ b.name }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <section style="border: 1px solid #4DFFA6; background: #071A10; border-radius: 12px; padding: 20px">
+        <div style="font: 12px 'JetBrains Mono', monospace; color: #4DFFA6; letter-spacing: .08em">● CONTACT LOCKED · SIGNAL FIRED 38s AGO</div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 12px">
+          <span style="font: 700 56px/1 'JetBrains Mono', monospace; color: #4DFFA6">90</span>
+          <div style="flex: 1 1 160px"><div style="font-weight: 700; font-size: 28px">SONIA</div><div style="color: #7FA894; font-size: 14px">graduated · 20m old · 5 Telegram calls</div></div>
+          <div style="display: flex; align-items: flex-end; gap: 3px; height: 64px; width: 200px" aria-hidden="true">
+            <sc-for list="{{ heroCandles }}" as="c" hint-placeholder-count="22"><div style="flex: 1; height: {{ c.h }}; margin-bottom: {{ c.b }}; background: {{ c.col }}; border-radius: 1px"></div></sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; font-family: 'JetBrains Mono', monospace">
+          <div><div style="font-size: 20px">$25.0K</div><div style="font-size: 12px; color: #7FA894">Mcap</div></div>
+          <div><div style="font-size: 20px; color: #4DFFA6">+38%</div><div style="font-size: 12px; color: #7FA894">5 min</div></div>
+          <div><div style="font-size: 20px">−4%</div><div style="font-size: 12px; color: #7FA894">From peak</div></div>
+          <div><div style="font-size: 20px">34%</div><div style="font-size: 12px; color: #7FA894">Doubled in testing</div></div>
+          <div><div style="font-size: 20px; color: #4DFFA6">✓ None</div><div style="font-size: 12px; color: #7FA894">Red flags</div></div>
+        </div>
+        <div style="display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 14px" aria-label="Buy pressure 74%"><div style="width: 74%; background: #4DFFA6"></div><div style="flex: 1; background: #FF5D6A"></div></div>
+        <div style="display: flex; gap: 10px; margin-top: 16px">
+          <button style="background: #4DFFA6; color: #03140B; border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-weight: 700">Open coin</button>
+          <button style="background: transparent; color: #DCEFE6; border: 1px solid #1F4A33; border-radius: 8px; padding: 10px 16px; min-height: 44px">Copy address</button>
+          <button style="background: transparent; color: #DCEFE6; border: 1px solid #1F4A33; border-radius: 8px; padding: 10px 16px; min-height: 44px">Watch</button>
+        </div>
+      </section>
+      <section style="flex: 1; border: 1px solid #12261C; background: #060D0B; border-radius: 12px; padding: 14px 18px">
+        <h2 style="margin: 0; font: 600 12px 'JetBrains Mono', monospace; color: #7FA894; letter-spacing: .08em">SIGNAL FEED</h2>
+        <ul style="list-style: none; margin: 8px 0 0; padding: 0; font: 13px/1.45 'JetBrains Mono', monospace">
+          <li style="padding: 7px 0; border-bottom: 1px solid #10201A"><span style="color: #7FA894">14:02:31</span> <span style="color: #4DFFA6">▲ SONIA → 90</span> <span style="color: #7FA894">· no red flags</span></li>
+          <li style="padding: 7px 0; border-bottom: 1px solid #10201A"><span style="color: #7FA894">14:02:09</span> <span style="color: #FF8A93">✕ BetOnBlack flagged</span> <span style="color: #7FA894">· relaunched 7×</span></li>
+          <li style="padding: 7px 0; border-bottom: 1px solid #10201A"><span style="color: #7FA894">14:01:40</span> <span style="color: #FFC24D">! OBLO called by TG12</span> <span style="color: #7FA894">· spike-then-crash (untested)</span></li>
+          <li style="padding: 7px 0"><span style="color: #7FA894">12:04:55</span> <span style="color: #FF8A93">✕ The Trench 100 collapsed</span> <span style="color: #7FA894">· −94% from peak</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; padding: 0 32px 12px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 700">On the radar</h2>
+    <span style="font: 12px 'JetBrains Mono', monospace; color: #7FA894">sorted by signal · red flags shown, never hidden as clean</span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 0 32px 20px">
+    <sc-for list="{{ tiles }}" as="k" hint-placeholder-count="5">
+      <article style="background: #070F0C; border: 1px solid {{ k.border }}; border-radius: 12px; padding: 14px">
+        <div style="display: flex; align-items: baseline; gap: 8px">
+          <span style="font-weight: 700; font-size: 17px">{{ k.name }}</span>
+          <span style="font: 12px 'JetBrains Mono', monospace; color: #7FA894">{{ k.age }}</span>
+          <span style="margin-left: auto; font: 600 12px 'JetBrains Mono', monospace; padding: 4px 8px; border-radius: 6px; background: {{ k.badgeBg }}; color: {{ k.badgeFg }}">{{ k.badge }}</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 3px; height: 64px; margin-top: 10px; border-bottom: 1px solid #12261C" aria-hidden="true">
+          <sc-for list="{{ k.candles }}" as="c" hint-placeholder-count="22"><div style="flex: 1; height: {{ c.h }}; margin-bottom: {{ c.b }}; background: {{ c.col }}; border-radius: 1px"></div></sc-for>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px; font: 600 14px 'JetBrains Mono', monospace"><span>{{ k.mcap }}</span><span style="color: {{ k.chgCol }}">{{ k.chg }}</span></div>
+        <div style="margin-top: 6px; font-size: 13px; color: {{ k.noteCol }}">{{ k.note }}</div>
+      </article>
+    </sc-for>
+  </div>
+  <p style="margin: 0; padding: 0 32px 28px; font-size: 12px; color: #7FA894">Odds: share of coins at each signal that doubled within 24 h, first estimate from Study I days 5–8. Not financial advice: most new coins go to zero.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = '#4DFFA6', R = '#FF5D6A', Y = '#FFC24D', N = '#3E6A55';
+    const mk = (seed, trend) => {
+      const out = []; let v = 14;
+      for (let i = 0; i < 22; i++) {
+        const d = Math.round(Math.sin(seed * 9.1 + i * 1.7) * 9 + trend * 2);
+        const lo = Math.max(2, Math.min(v, v + d));
+        out.push({ b: lo + 'px', h: Math.max(4, Math.abs(d) * 1.3 + 3) + 'px', col: d >= 0 ? G : R });
+        v = Math.max(3, Math.min(46, v + d));
+      }
+      return out;
+    };
+    const blips = [
+      { name: 'SONIA 90', x: '63%', y: '40%', size: '18px', color: G, label: G, hot: true },
+      { name: 'OBLO 60', x: '30%', y: '62%', size: '13px', color: Y, label: Y, hot: false },
+      { name: 'KURO 60', x: '70%', y: '78%', size: '15px', color: G, label: '#9FE8C2', hot: false },
+      { name: 'BetOnBlack', x: '38%', y: '57%', size: '8px', color: R, label: '#FF8A93', hot: false },
+      { name: 'T100 rugged', x: '22%', y: '30%', size: '8px', color: R, label: '#FF8A93', hot: false },
+      { name: 'PEPÊ', x: '80%', y: '28%', size: '13px', color: Y, label: Y, hot: false },
+      { name: '', x: '62%', y: '22%', size: '7px', color: N, label: N, hot: false },
+      { name: '', x: '18%', y: '72%', size: '6px', color: N, label: N, hot: false },
+      { name: '', x: '86%', y: '56%', size: '7px', color: N, label: N, hot: false },
+      { name: '', x: '40%', y: '86%', size: '6px', color: N, label: N, hot: false }
+    ];
+    const st = {
+      ok: { border: '#12261C', badgeBg: '#0E2418', badgeFg: '#9FE8C2', chgCol: G, noteCol: '#7FA894' },
+      warn: { border: '#4A3A12', badgeBg: '#2E240A', badgeFg: '#FFD27A', chgCol: R, noteCol: '#FFD27A' },
+      bad: { border: '#4A1A22', badgeBg: '#2E0C12', badgeFg: '#FF8C97', chgCol: R, noteCol: '#FF8C97' }
+    };
+    const tile = (name, age, badge, kind, mcap, chg, note, seed, trend) => Object.assign({ name, age, badge, mcap, chg, note, candles: mk(seed, trend) }, st[kind]);
+    const tiles = [
+      tile('KURO', '17h', 'Signal 60', 'ok', '$16.7K', '+3% 5m', 'curve 92% · ✓ no red flags', 2, 0.6),
+      tile('OBLO', '12h', '! Signal 60', 'warn', '$10.6K', '−4% 5m', 'called by TG12 (spike-then-crash)', 3, -0.4),
+      tile('PEPÊ', '9h', '! Signal 60', 'warn', '$12.9K', '−2% 5m', '2 untested warnings · mayhem', 4, -0.2),
+      tile('BetOnBlack', '0s', '✕ Red flag', 'bad', '$1.7K', '0% 5m', 'relaunched 7× · creator has 64 coins', 5, 0),
+      tile('T100', '2h', '✕ Collapsed', 'bad', '$1.2K', '−94% peak', 'signal lapsed 2h ago', 6, -3)
+    ];
+    const base = [
+      ['BUY SONIA 2.40 SOL', G], ['SELL KURO 0.80 SOL', R], ['BUY OBLO 1.10 SOL', G], ['SELL T100 5.20 SOL', R],
+      ['BUY PEPÊ 0.35 SOL', G], ['BUY SONIA 6.00 SOL', G], ['SELL SAPE 0.90 SOL', R], ['BUY GROOM 0.50 SOL', G]
+    ].map(([s, c]) => ({ s, c }));
+    return { blips, tiles, heroCandles: mk(1, 2.5), tape: base.concat(base) };
+  }
+}
+</script>
+</body>
+</html>

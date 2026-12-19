@@ -32,8 +32,6 @@ const COLUMNS: { key: ColumnKey; title: string; hint: string }[] = [
 const SETUP_KEY = 'hc-board-setup';
 const PRESETS_KEY = 'hc-board-presets';
 const UNIT_KEY = 'hc-board-unit';
-const REFRESH_MS = 3_000;
-
 type Preset = { name: string; setup: BoardSetup };
 
 function loadSetup(): BoardSetup {
@@ -192,9 +190,17 @@ function Column({
   );
 }
 
-export function Board({ focus }: { focus?: { mint: string; n: number } | null } = {}) {
-  const [data, setData] = useState<BoardResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+export interface BoardFeedProps {
+  data: BoardResponse | null;
+  /** Rows the list may show (new coins wait behind "N new coins — show"). */
+  rows: BoardRow[];
+  error: string | null;
+  now: number;
+  lastRows: Map<string, BoardRow>;
+}
+
+export function Board({ focus, feed }: { focus?: { mint: string; n: number } | null; feed: BoardFeedProps }) {
+  const { data, error, now } = feed;
   const [setup, setSetup] = useState<BoardSetup>(loadSetup);
   const [presets, setPresets] = useState<Preset[]>(loadPresets);
   const [presetName, setPresetName] = useState('');
@@ -204,41 +210,16 @@ export function Board({ focus }: { focus?: { mint: string; n: number } | null } 
   const [mobileCol, setMobileCol] = useState<ColumnKey>('new');
   const [paused, setPaused] = useState<Record<ColumnKey, string[] | null>>({ new: null, stretch: null, graduated: null });
   const [copied, setCopied] = useState(false);
-  const [now, setNow] = useState(Date.now());
-  const lastRows = useRef<Map<string, BoardRow>>(new Map());
+  const lastRows = useRef(feed.lastRows);
+  lastRows.current = feed.lastRows;
 
-  // Open a coin picked outside the board (the strongest-signals strip).
+  // Open a coin picked outside the board (radar, contact panel, feed).
   // A coin that isn't on the board opens on pump.fun instead of doing nothing.
   useEffect(() => {
     if (!focus) return;
     if (lastRows.current.has(focus.mint)) setSelected(focus.mint);
     else window.open(`https://pump.fun/coin/${focus.mint}`, '_blank', 'noreferrer');
   }, [focus]);
-
-  // Live data.
-  useEffect(() => {
-    let stop = false;
-    const load = () =>
-      fetch('/api/board')
-        .then(async (r) => {
-          if (!r.ok) throw new Error(r.status === 403 ? 'Your plan does not include this board.' : `Server error ${r.status}`);
-          return (await r.json()) as BoardResponse;
-        })
-        .then((d) => {
-          if (stop) return;
-          setData(d);
-          setError(null);
-          setNow(Date.now());
-          for (const row of d.rows) lastRows.current.set(row.mint, row);
-        })
-        .catch((e: Error) => !stop && setError(e.message));
-    void load();
-    const t = window.setInterval(load, REFRESH_MS);
-    return () => {
-      stop = true;
-      window.clearInterval(t);
-    };
-  }, []);
 
   // Keep the setup in this browser and in the link.
   useEffect(() => {
@@ -263,7 +244,7 @@ export function Board({ focus }: { focus?: { mint: string; n: number } | null } 
 
   const columns = useMemo(() => {
     const out = {} as Record<ColumnKey, { rows: BoardRow[]; total: number; fresh: number }>;
-    const rows = data?.rows ?? [];
+    const rows = feed.rows;
     for (const col of COLUMNS) {
       const inCol = rows.filter((r) => r.stage === col.key);
       const s = setup[col.key];
@@ -279,7 +260,7 @@ export function Board({ focus }: { focus?: { mint: string; n: number } | null } 
       } else out[col.key] = { rows: live, total: inCol.length, fresh: 0 };
     }
     return out;
-  }, [data, setup, paused, now]);
+  }, [feed.rows, setup, paused, now]);
 
   const updateCol = useCallback((key: ColumnKey, patch: Partial<BoardSetup[ColumnKey]>) => setSetup((s) => ({ ...s, [key]: { ...s[key], ...patch } })), []);
   const togglePause = (key: ColumnKey) => setPaused((p) => ({ ...p, [key]: p[key] ? null : columns[key].rows.map((r) => r.mint) }));
@@ -377,7 +358,7 @@ export function Board({ focus }: { focus?: { mint: string; n: number } | null } 
             </button>
           ))}
         </div>
-        <span className="num text-ink-400" aria-live="polite">
+        <span className="num text-ink-400">
           {error ? <span className="text-rose-300">{error}</span> : data ? `Live · updated ${Math.max(0, Math.round((Date.now() - Date.parse(data.generatedAt)) / 1000))}s ago` : 'Loading…'}
         </span>
       </div>

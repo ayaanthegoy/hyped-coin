@@ -14,8 +14,8 @@ import { useNow } from './hooks/useNow';
 import { useWatchlist } from './lib/watchlist';
 import { usePlan } from './lib/plan';
 import { LockedPanel } from './components/Locked';
-import { ChannelTrustPage, MethodologyPage, TopSignals } from './components/Signals';
-import { Board } from './components/board/Board';
+import { ChannelTrustPage, MethodologyPage } from './components/Signals';
+import { SonarScreen } from './components/sonar/SonarScreen';
 import { visibleModes } from './lib/flags';
 import { SkipLink } from './ui/States';
 
@@ -55,8 +55,6 @@ export default function App() {
   const { snapshot, state } = useLiveFeed(mode, info ? `${info.plan}:${info.signedIn}` : '');
   const [filters, setFilters] = useState<Filters>({ chain: 'all', highHypeOnly: false, minSafety: 0, search: '' });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  /** "Strongest signals now" → open that coin on the board. */
-  const [focusMint, setFocusMint] = useState<{ mint: string; n: number } | null>(null);
   const [page, setPage] = useState<'trust' | 'method' | null>(null);
   const closePage = useCallback(() => setPage(null), []);
   const [range, setRange] = useState<Range>(() => fullRange(AGE_STOPS));
@@ -90,6 +88,34 @@ export default function App() {
   const selected = selectedId ? allTokens.find((t) => t.id === selectedId) ?? null : null;
 
   const locked = snapshot && snapshot.mode === mode ? snapshot.locked : null;
+  const nav = visibleModes(info?.modes ?? []).length > 1 ? <ModeTabs mode={mode} onChanged={setMode} /> : null;
+  const pageLinks = (
+    <>
+      <button onClick={() => setPage('trust')} className="min-h-6 text-subtle underline hover:text-fg">
+        Channel trust
+      </button>
+      <button onClick={() => setPage('method')} className="min-h-6 text-subtle underline hover:text-fg">
+        Methodology
+      </button>
+    </>
+  );
+  const pages = (
+    <>
+      {page === 'trust' && <ChannelTrustPage onClose={closePage} />}
+      {page === 'method' && <MethodologyPage onClose={closePage} />}
+    </>
+  );
+
+  // Pump.fun: the Sonar screen has its own header, main and footer.
+  if (mode === 'pumpfun' && !(locked && locked.requiredPlan !== 'free')) {
+    return (
+      <>
+        <SkipLink />
+        <SonarScreen nav={nav} footerLinks={pageLinks} />
+        {pages}
+      </>
+    );
+  }
 
   return (
     <>
@@ -101,7 +127,7 @@ export default function App() {
         mode={mode}
         launches={launches}
         safetyLocked={info ? !info.safety : false}
-        nav={<ModeTabs mode={mode} onChanged={setMode} />}
+        nav={nav}
         links={
           <>
             <button onClick={() => setPage('trust')} className="text-ink-400 hover:text-ink-100">
@@ -117,12 +143,7 @@ export default function App() {
       <main id="main" tabIndex={-1} className="space-y-4 focus:outline-none">
       {mode && locked && locked.requiredPlan !== 'free' ? (
         <LockedPanel mode={mode} requiredPlan={locked.requiredPlan} />
-      ) : mode === 'pumpfun' ? (
-        <section className="space-y-4">
-          <TopSignals onOpenMint={(mint) => setFocusMint({ mint, n: Date.now() })} />
-          <Board focus={focusMint} />
-        </section>
-      ) : mode && mode !== 'hype' ? (
+      ) : mode && mode !== 'hype' && mode !== 'pumpfun' ? (
         <LaunchView key={mode} mode={mode} launches={launches} error={snapshot?.mode === mode ? snapshot.launchSourceError : null} controls={controls} />
       ) : (
         <section className="space-y-4">
@@ -162,8 +183,7 @@ export default function App() {
       </main>
 
       {selected && <SecurityModal token={selected} onClose={closeModal} />}
-      {page === 'trust' && <ChannelTrustPage onClose={closePage} />}
-      {page === 'method' && <MethodologyPage onClose={closePage} />}
+      {pages}
     </div>
     </>
   );

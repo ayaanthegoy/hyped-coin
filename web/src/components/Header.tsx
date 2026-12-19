@@ -121,7 +121,7 @@ export function Header({
             {s.label}
           </span>
           {info && info.plan !== 'elite' && (
-            <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} className="whitespace-nowrap rounded-md bg-blue-500 px-3 py-1.5 font-medium text-white hover:bg-blue-400">
+            <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} className="whitespace-nowrap rounded-md bg-blue-500 px-3 py-1.5 font-medium text-accent-on hover:bg-blue-400">
               Upgrade<span className="hidden sm:inline"> to {info.plan === 'free' ? 'Pro' : 'Elite'}</span>
             </a>
           )}

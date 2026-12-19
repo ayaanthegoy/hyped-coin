@@ -6,35 +6,51 @@
  * Design tokens (docs/REDESIGN_PROPOSAL.md section 3). Colours are stored as "R G B" channels so Tailwind's
  * opacity modifiers work: bg-surface, text-fg, text-muted, border-line-strong, bg-danger-soft …
  * Dark is the default; light applies with data-theme="light" (set before React starts, see index.html).
- * Contrast of every pair: scripts/contrast-tokens.py.
+ * Sonar palette (docs/design). Contrast of every pair: scripts/contrast-sonar.py.
  */
+/* Self-hosted fonts (SIL OFL 1.1; licences in /fonts). No requests to Google. */
+@font-face { font-family: 'Space Grotesk'; src: url('/fonts/SpaceGrotesk-Variable.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
 :root {
   color-scheme: dark;
-  --c-bg: 14 16 20; /* #0e1014 */
-  --c-surface: 21 24 29; /* #15181d */
-  --c-surface-2: 28 32 39; /* #1c2027 */
-  --c-surface-3: 38 43 51; /* #262b33 */
-  --c-fg: 232 234 237; /* #e8eaed */
-  --c-muted: 176 182 191; /* #b0b6bf */
-  --c-subtle: 149 156 167; /* #959ca7 */
-  --c-accent: 53 103 214; /* #3567d6 */
-  --c-on-accent: 255 255 255; /* #ffffff */
-  --c-accent-fg: 122 167 255; /* #7aa7ff */
-  --c-accent-soft: 26 42 74; /* #1a2a4a */
-  --c-danger: 255 138 128; /* #ff8a80 */
-  --c-danger-soft: 58 31 30; /* #3a1f1e */
-  --c-warning: 240 185 74; /* #f0b94a */
-  --c-warning-soft: 51 39 15; /* #33270f */
-  --c-success: 95 211 138; /* #5fd38a */
-  --c-success-soft: 20 48 31; /* #14301f */
-  --c-line: 42 47 55; /* #2a2f37 */
-  --c-line-strong: 107 115 128; /* #6b7380 */
-  --c-focus: 138 180 255; /* #8ab4ff */
-  --radius: 6px;
-  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.35);
+  --c-bg: 4 8 10; /* #04080a */
+  --c-surface: 6 13 11; /* #060d0b */
+  --c-surface-2: 10 23 18; /* #0a1712 */
+  --c-surface-3: 16 36 26; /* #10241a */
+  --c-fg: 220 239 230; /* #dcefe6 */
+  --c-muted: 156 194 176; /* #9cc2b0 */
+  --c-subtle: 127 168 148; /* #7fa894 */
+  --c-accent: 77 255 166; /* #4dffa6 */
+  --c-on-accent: 3 20 11; /* #03140b */
+  --c-accent-fg: 77 255 166; /* #4dffa6 */
+  --c-accent-soft: 7 26 16; /* #071a10 */
+  --c-danger: 255 138 147; /* #ff8a93 */
+  --c-danger-soft: 46 12 18; /* #2e0c12 */
+  --c-warning: 255 210 122; /* #ffd27a */
+  --c-warning-soft: 46 36 10; /* #2e240a */
+  --c-success: 77 255 166; /* #4dffa6 */
+  --c-success-soft: 14 36 24; /* #0e2418 */
+  --c-line: 18 38 28; /* #12261c */
+  --c-line-strong: 63 122 94; /* #3f7a5e */
+  --c-focus: 77 255 166; /* #4dffa6 */
+  --c-radar: 6 17 11; /* #06110b */
+  --c-ring: 31 74 51; /* #1f4a33 */
+  --c-blip-signal: 77 255 166; /* #4dffa6 */
+  --c-blip-danger: 255 93 106; /* #ff5d6a */
+  --c-blip-warn: 255 194 77; /* #ffc24d */
+  --c-blip-neutral: 79 138 110; /* #4f8a6e */
+  --c-danger-line: 255 93 106; /* #ff5d6a */
+  --c-warn-line: 255 194 77; /* #ffc24d */
+  --c-danger-dim: 74 26 34; /* #4a1a22 */
+  --c-warn-dim: 74 58 18; /* #4a3a12 */
+  --radius: 8px;
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.5);
   --z-sticky: 10; --z-drawer: 30; --z-menu: 40; --z-dialog: 50; --z-toast: 60; --z-skip: 70;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
   /* Legacy names still read by out-of-scope tabs. */
   --accent: rgb(var(--c-accent));
   --lime: rgb(var(--c-accent));
@@ -45,26 +61,36 @@
 }
 :root[data-theme='light'] {
   color-scheme: light;
-  --c-bg: 246 247 249; /* #f6f7f9 */
+  --c-bg: 243 247 245; /* #f3f7f5 */
   --c-surface: 255 255 255; /* #ffffff */
-  --c-surface-2: 238 240 243; /* #eef0f3 */
-  --c-surface-3: 228 231 235; /* #e4e7eb */
-  --c-fg: 20 23 28; /* #14171c */
-  --c-muted: 69 76 86; /* #454c56 */
-  --c-subtle: 91 99 110; /* #5b636e */
-  --c-accent: 36 86 196; /* #2456c4 */
+  --c-surface-2: 232 240 236; /* #e8f0ec */
+  --c-surface-3: 219 231 224; /* #dbe7e0 */
+  --c-fg: 11 26 19; /* #0b1a13 */
+  --c-muted: 52 80 63; /* #34503f */
+  --c-subtle: 74 102 88; /* #4a6658 */
+  --c-accent: 10 122 69; /* #0a7a45 */
   --c-on-accent: 255 255 255; /* #ffffff */
-  --c-accent-fg: 31 79 184; /* #1f4fb8 */
-  --c-accent-soft: 232 239 252; /* #e8effc */
+  --c-accent-fg: 7 102 59; /* #07663b */
+  --c-accent-soft: 227 245 236; /* #e3f5ec */
   --c-danger: 180 35 24; /* #b42318 */
   --c-danger-soft: 253 236 235; /* #fdeceb */
   --c-warning: 138 83 0; /* #8a5300 */
   --c-warning-soft: 253 243 225; /* #fdf3e1 */
-  --c-success: 24 121 78; /* #18794e */
-  --c-success-soft: 230 244 236; /* #e6f4ec */
-  --c-line: 223 227 232; /* #dfe3e8 */
-  --c-line-strong: 125 133 144; /* #7d8590 */
-  --c-focus: 31 79 184; /* #1f4fb8 */
+  --c-success: 10 122 69; /* #0a7a45 */
+  --c-success-soft: 227 245 236; /* #e3f5ec */
+  --c-line: 213 226 219; /* #d5e2db */
+  --c-line-strong: 111 140 126; /* #6f8c7e */
+  --c-focus: 10 107 61; /* #0a6b3d */
+  --c-radar: 230 241 235; /* #e6f1eb */
+  --c-ring: 169 199 183; /* #a9c7b7 */
+  --c-blip-signal: 10 122 69; /* #0a7a45 */
+  --c-blip-danger: 209 44 58; /* #d12c3a */
+  --c-blip-warn: 168 107 0; /* #a86b00 */
+  --c-blip-neutral: 95 127 112; /* #5f7f70 */
+  --c-danger-line: 209 44 58; /* #d12c3a */
+  --c-warn-line: 168 107 0; /* #a86b00 */
+  --c-danger-dim: 242 196 200; /* #f2c4c8 */
+  --c-warn-dim: 234 214 173; /* #ead6ad */
   --shadow-float: 0 8px 24px rgb(16 24 40 / 0.12);
 }
 
@@ -77,7 +103,7 @@ body {
 }
 ::selection { background: rgb(var(--c-accent) / 0.3); }
 
-/* Focus: 2 px ring, 2 px gap, focus token (>= 6.8:1 on every surface). Never removed. */
+/* Focus: 2 px ring, 2 px gap, focus token (>= 6.1:1 on every surface). Never removed. */
 :focus-visible {
   outline: 2px solid rgb(var(--c-focus));
   outline-offset: 2px;
@@ -170,3 +196,24 @@ html { scroll-padding-top: 64px; }
 }
 /* Visually hidden but read by screen readers. */
 .sr-only-focusable:not(:focus):not(:focus-within) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ── Sonar: the only continuous motion (sweep, signal pulse, ticker). All stop when frozen or with reduced motion. */
+.sonar-sweep {
+  background: conic-gradient(from 0deg, rgb(var(--c-blip-signal) / 0.2), rgb(var(--c-blip-signal) / 0) 70deg, transparent 360deg);
+  animation: sonar-spin 6s linear infinite;
+  will-change: transform; /* own compositor layer: rotating it never repaints the radar */
+}
+.sonar-ping { transform-box: fill-box; transform-origin: center; animation: sonar-ping 1.8s ease-out infinite; }
+.sonar-tape { animation: sonar-tape 60s linear infinite; will-change: transform; }
+.sonar-tape-wrap:hover .sonar-tape, .sonar-tape-wrap:focus-within .sonar-tape, .sonar-tape-wrap[data-paused='true'] .sonar-tape { animation-play-state: paused; }
+[data-live='false'] .sonar-sweep, [data-live='false'] .sonar-ping, [data-live='false'] .sonar-tape { animation: none !important; }
+[data-live='false'] .sonar-sweep { opacity: 0.5; }
+@keyframes sonar-spin { to { transform: rotate(360deg); } }
+@keyframes sonar-ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes sonar-tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* A changed value may flash once (<= 600 ms); never with reduced motion. */
+.sonar-flash { animation: sonar-flash 600ms ease-out 1; }
+@keyframes sonar-flash { from { background-color: rgb(var(--c-accent) / 0.18); } to { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .sonar-sweep, .sonar-ping, .sonar-tape, .sonar-flash { animation: none !important; }
+}

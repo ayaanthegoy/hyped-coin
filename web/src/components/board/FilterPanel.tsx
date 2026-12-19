@@ -154,7 +154,7 @@ export function FilterPanel({
           <button onClick={onApplyAll} className="rounded-md px-3 py-2 text-[13px] text-ink-300 hover:bg-ink-800 hover:text-ink-100">
             Apply to all columns
           </button>
-          <button onClick={onClose} className="ml-auto rounded-md bg-blue-500 px-4 py-2 text-[13px] font-medium text-white hover:bg-blue-400">
+          <button onClick={onClose} className="ml-auto rounded-md bg-blue-500 px-4 py-2 text-[13px] font-medium text-accent-on hover:bg-blue-400">
             Done
           </button>
         </div>

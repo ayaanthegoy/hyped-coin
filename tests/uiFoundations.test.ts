@@ -53,7 +53,11 @@ test('foundations: no Google Fonts, no effect code, axe-core is a dev dependency
   const html = readFileSync('web/index.html', 'utf8');
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   const css = readFileSync('web/src/index.css', 'utf8');
-  assert.doesNotMatch(css, /hc-glow|hc-sweep|hc-reticle|hc-grain|conic-gradient|radial-gradient/);
+  assert.doesNotMatch(css, /hc-glow|hc-sweep|hc-reticle|hc-grain|radial-gradient/);
+  // The only gradient is the approved radar sweep (Sonar design), and it stops with reduced motion.
+  assert.equal((css.match(/conic-gradient/g) ?? []).length, 1);
+  assert.match(css, /\.sonar-sweep \{\s*background: conic-gradient/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.sonar-sweep, \.sonar-ping, \.sonar-tape/);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.ok(pkg.devDependencies['axe-core'], 'axe-core in devDependencies');
   assert.equal(pkg.dependencies['axe-core'], undefined, 'axe-core not a runtime dependency');

@@ -48,11 +48,13 @@ export default {
         muted: v('muted'),
         subtle: v('subtle'),
         accent: { DEFAULT: v('accent'), fg: v('accent-fg'), soft: v('accent-soft'), on: v('on-accent') },
-        danger: { DEFAULT: v('danger'), soft: v('danger-soft') },
-        warning: { DEFAULT: v('warning'), soft: v('warning-soft') },
+        danger: { DEFAULT: v('danger'), soft: v('danger-soft'), line: v('danger-line'), dim: v('danger-dim') },
+        warning: { DEFAULT: v('warning'), soft: v('warning-soft'), line: v('warn-line'), dim: v('warn-dim') },
         success: { DEFAULT: v('success'), soft: v('success-soft') },
         line: { DEFAULT: v('line'), strong: v('line-strong') },
         focus: v('focus'),
+        radar: { DEFAULT: v('radar'), ring: v('ring') },
+        blip: { signal: v('blip-signal'), danger: v('blip-danger'), warn: v('blip-warn'), neutral: v('blip-neutral') },
         // Legacy names → tokens.
         ink: {
           950: v('bg'), 900: v('surface'), 850: v('surface'), 800: v('surface-2'), 700: v('surface-3'),
