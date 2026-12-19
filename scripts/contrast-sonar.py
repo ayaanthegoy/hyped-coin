@@ -13,7 +13,7 @@ T = {
     'dark': {
         'bg': '#04080a', 'surface': '#060d0b', 'surface-2': '#0a1712', 'radar': '#06110b', 'signal-soft': '#071a10',
         'text': '#dcefe6', 'muted': '#9cc2b0', 'subtle': '#7fa894', 'signal': '#4dffa6', 'on-signal': '#03140b',
-        'warn-text': '#ffd27a', 'danger-text': '#ff8a93', 'warn': '#ffc24d', 'danger': '#ff5d6a', 'neutral-blip': '#4f8a6e',
+        'warn-text': '#ffd27a', 'danger-text': '#ff8a93', 'warn': '#ffc24d', 'danger': '#ff5d6a', 'neutral-blip': '#3e6a55',
         'line': '#12261c', 'ring': '#1f4a33', 'control': '#3f7a5e', 'focus': '#4dffa6',
     },
     'light': {
