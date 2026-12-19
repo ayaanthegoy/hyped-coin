@@ -184,7 +184,8 @@ export class TelegramListener {
       list.push({ ch: c.username, postId: m.id, t, mint, text: parts.text.slice(0, 300), deleted: false, risk, reposts: [], mcUsd });
       this.byMint.set(mint, list);
       this.stats.calls++;
-      this.opts.record?.({ ev: 'call', mcUsd: mcUsd === null ? null : Math.round(mcUsd), t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, sig: risk.signals, info: risk.info, views: m.views, text: parts.text.slice(0, 500) });
+      // Research row format is frozen during Study III (until 26 Dec 2026): mcUsd stays in memory only, not in the row.
+      this.opts.record?.({ ev: 'call', t: new Date(t).toISOString(), ch: c.username, postId: m.id, address: a.address, mint, risk: risk.score, sig: risk.signals, info: risk.info, views: m.views, text: parts.text.slice(0, 500) });
     }
   }
 
