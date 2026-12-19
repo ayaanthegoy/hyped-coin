@@ -1,3 +1,4 @@
+import { pumpfunSubtitle } from '../lib/display';
 import { useState } from 'react';
 import type { Launch, LaunchStatus } from '../../../shared/types';
 import { useMoney } from '../lib/currency';
@@ -49,7 +50,7 @@ export function LaunchTiming({ launch, now }: { launch: Launch; now: number }) {
     return <Timing big="Sale date not announced yet" small={what} tone="none" />;
   }
   if (launch.kind === 'pumpfun') {
-    return <Timing big={at ? `Created ${timeAgo(launch.launchAt, now)}` : 'Live'} small={launch.status === 'graduating' ? 'About to list on PumpSwap' : 'Trading on the bonding curve'} tone="live" />;
+    return <Timing big={at ? `Created ${timeAgo(launch.launchAt, now)}` : 'Live'} small={pumpfunSubtitle(launch.status)} tone="live" />;
   }
   if (at === null) return <Timing big="Time not announced" small="Watch the posts for the CA" tone="none" />;
   if (at > now) return <Timing big={`Launches in ${countdown(at - now)}`} small={`${new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · from “${launch.launchTimeText}”${approx}`} tone="soon" left={at - now} />;
