@@ -84,3 +84,11 @@ test('6. the contract-trap warning is kept as written', () => {
   const t = 'HIGH RISK: the contract blocks or heavily taxes selling. Do not buy.';
   assert.equal(safetyHeadline({ grade: 'red', headline: t, factors: [] }), t);
 });
+
+import { redFlagSub } from '../web/src/components/Header';
+
+test('7. the tested rug statistic appears only on Pump.fun', () => {
+  assert.match(redFlagSub('pumpfun'), /4×/);
+  assert.doesNotMatch(redFlagSub('token-sales'), /4×|rugged/);
+  assert.doesNotMatch(redFlagSub('x-launches'), /4×|rugged/);
+});

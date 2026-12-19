@@ -37,6 +37,14 @@ function StatTile({ label, value, sub, locked }: { label: string; value: string 
   );
 }
 
+/**
+ * Phase 1.7: the "rugged about 4× as often" figure comes from the pump.fun study (Study I) only, so other tabs
+ * describe the flag without it.
+ */
+export function redFlagSub(mode: Exclude<ScanMode, 'hype'>): string {
+  return mode === 'pumpfun' ? 'rugged about 4× as often in tests' : 'from the automated checks (not tested on this tab)';
+}
+
 /** Stat tiles for the launch tabs. */
 function launchTiles(mode: Exclude<ScanMode, 'hype'>, launches: Launch[], safetyLocked: boolean): { label: string; value: number; sub: string; locked?: boolean }[] {
   const now = Date.now();
@@ -50,7 +58,7 @@ function launchTiles(mode: Exclude<ScanMode, 'hype'>, launches: Launch[], safety
   return [
     { label: mode === 'token-sales' ? 'Sales tracked' : 'Launches tracked', value: launches.length, sub: 'shown below' },
     second,
-    { label: 'Red flags', value: risky, sub: 'rugged about 4× as often in tests', locked: safetyLocked },
+    { label: 'Red flags', value: risky, sub: redFlagSub(mode), locked: safetyLocked },
     mode === 'pumpfun'
       ? { label: 'Called on Telegram', value: launches.filter((l) => l.telegram).length, sub: 'by tracked channels, last 48 h' }
       : { label: 'Checked', value: launches.filter((l) => l.safety).length, sub: 'on-chain check done' },
