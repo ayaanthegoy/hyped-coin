@@ -16,3 +16,9 @@ export const SHOW_BETA_TABS = betaTabsOn((import.meta.env?.SHOW_BETA_TABS as str
 export function visibleModes(all: readonly ScanMode[], showBeta: boolean = SHOW_BETA_TABS): ScanMode[] {
   return all.filter((m) => showBeta || !BETA_MODES.includes(m));
 }
+
+/**
+ * Theme switching. Off for now: the redesign ships dark only (the light tokens stay in index.css for later).
+ * index.html's pre-paint script must match: it sets dark too.
+ */
+export const THEME_SWITCH = false;

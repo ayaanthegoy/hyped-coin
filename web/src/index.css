@@ -196,24 +196,3 @@ html { scroll-padding-top: 64px; }
 }
 /* Visually hidden but read by screen readers. */
 .sr-only-focusable:not(:focus):not(:focus-within) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-
-/* ── Sonar: the only continuous motion (sweep, signal pulse, ticker). All stop when frozen or with reduced motion. */
-.sonar-sweep {
-  background: conic-gradient(from 0deg, rgb(var(--c-blip-signal) / 0.2), rgb(var(--c-blip-signal) / 0) 70deg, transparent 360deg);
-  animation: sonar-spin 6s linear infinite;
-  will-change: transform; /* own compositor layer: rotating it never repaints the radar */
-}
-.sonar-ping { transform-box: fill-box; transform-origin: center; animation: sonar-ping 1.8s ease-out infinite; }
-.sonar-tape { animation: sonar-tape 60s linear infinite; will-change: transform; }
-.sonar-tape-wrap:hover .sonar-tape, .sonar-tape-wrap:focus-within .sonar-tape, .sonar-tape-wrap[data-paused='true'] .sonar-tape { animation-play-state: paused; }
-[data-live='false'] .sonar-sweep, [data-live='false'] .sonar-ping, [data-live='false'] .sonar-tape { animation: none !important; }
-[data-live='false'] .sonar-sweep { opacity: 0.5; }
-@keyframes sonar-spin { to { transform: rotate(360deg); } }
-@keyframes sonar-ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
-@keyframes sonar-tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-/* A changed value may flash once (<= 600 ms); never with reduced motion. */
-.sonar-flash { animation: sonar-flash 600ms ease-out 1; }
-@keyframes sonar-flash { from { background-color: rgb(var(--c-accent) / 0.18); } to { background-color: transparent; } }
-@media (prefers-reduced-motion: reduce) {
-  .sonar-sweep, .sonar-ping, .sonar-tape, .sonar-flash { animation: none !important; }
-}

@@ -1,8 +1,9 @@
 /**
  * Filter sheet for one board column: min / max for every number, link requirements, keywords.
- * Changes apply as you type; "Apply to all columns" copies this column's filters to the others.
+ * Changes apply as you type; "Apply to all stages" copies this column's filters to the others.
  */
-import { useEffect, useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useFocusTrap } from '../../ui/Dialog';
 import { emptyFilters, RANGE_FIELDS, type Filters, type Range, type RangeKey } from '../../lib/boardFilters';
 import { IconX } from './icons';
 
@@ -40,6 +41,7 @@ export function FilterPanel({
   onClose,
   shown,
   total,
+  children,
 }: {
   title: string;
   filters: Filters;
@@ -48,14 +50,11 @@ export function FilterPanel({
   onClose: () => void;
   shown: number;
   total: number;
+  /** View settings shown first (sort, signal tier, dead coins). */
+  children?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    ref.current?.querySelector<HTMLElement>('input')?.focus();
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useFocusTrap(ref, true, onClose);
 
   const setRange = (key: RangeKey, r: Range) => {
     const ranges = { ...filters.ranges };
@@ -82,12 +81,13 @@ export function FilterPanel({
               Showing {shown} of {total} coins
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close filters" className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
+          <button onClick={onClose} aria-label="Close filters" className="tap rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
             <IconX />
           </button>
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-4">
+          {children}
           {groups.map((g) => (
             <section key={g}>
               <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">{g}</h3>
@@ -152,7 +152,7 @@ export function FilterPanel({
             Clear
           </button>
           <button onClick={onApplyAll} className="rounded-md px-3 py-2 text-[13px] text-ink-300 hover:bg-ink-800 hover:text-ink-100">
-            Apply to all columns
+            Apply to all stages
           </button>
           <button onClick={onClose} className="ml-auto rounded-md bg-blue-500 px-4 py-2 text-[13px] font-medium text-accent-on hover:bg-blue-400">
             Done

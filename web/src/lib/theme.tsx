@@ -3,6 +3,7 @@
  * "system" is stored as no value. index.html applies the same rule before React starts, so there is no flash.
  */
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { THEME_SWITCH } from './flags';
 
 export type ThemeChoice = 'system' | 'dark' | 'light';
 export type Theme = 'dark' | 'light';
@@ -40,7 +41,7 @@ const readSaved = (): ThemeChoice => {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [choice, setChoiceState] = useState<ThemeChoice>(readSaved);
   const [systemLight, setSystemLight] = useState(() => query()?.matches ?? false);
-  const theme = resolveTheme(choice, systemLight);
+  const theme: Theme = THEME_SWITCH ? resolveTheme(choice, systemLight) : 'dark';
 
   useEffect(() => {
     const q = query();

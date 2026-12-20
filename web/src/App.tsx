@@ -15,7 +15,7 @@ import { useWatchlist } from './lib/watchlist';
 import { usePlan } from './lib/plan';
 import { LockedPanel } from './components/Locked';
 import { ChannelTrustPage, MethodologyPage } from './components/Signals';
-import { SonarScreen } from './components/sonar/SonarScreen';
+import { CoinsScreen } from './components/coins/CoinsScreen';
 import { visibleModes } from './lib/flags';
 import { SkipLink } from './ui/States';
 
@@ -106,12 +106,12 @@ export default function App() {
     </>
   );
 
-  // Pump.fun: the Sonar screen has its own header, main and footer.
+  // Pump.fun: the coin tiles screen has its own header, main and footer.
   if (mode === 'pumpfun' && !(locked && locked.requiredPlan !== 'free')) {
     return (
       <>
         <SkipLink />
-        <SonarScreen nav={nav} footerLinks={pageLinks} />
+        <CoinsScreen nav={nav} footerLinks={pageLinks} />
         {pages}
       </>
     );

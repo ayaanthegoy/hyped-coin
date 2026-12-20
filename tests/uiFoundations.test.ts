@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseChoice, resolveTheme, storedValue } from '../web/src/lib/theme.js';
-import { betaTabsOn, visibleModes } from '../web/src/lib/flags.js';
+import { betaTabsOn, THEME_SWITCH, visibleModes } from '../web/src/lib/flags.js';
 import { moveIndex, trapIndex } from '../web/src/ui/keys.js';
 import { readFileSync } from 'node:fs';
 
@@ -14,10 +14,11 @@ test('theme: saved value, system default and what gets stored', () => {
   assert.equal(resolveTheme('dark', true), 'dark');
   assert.equal(storedValue('system'), null, 'system is stored as nothing so later system changes are followed');
   assert.equal(storedValue('light'), 'light');
-  // The pre-paint script in index.html must use the same key and rule.
+  // Dark only for now: the switch is off and the pre-paint script sets dark (no flash, no stored choice applied).
   const html = readFileSync('web/index.html', 'utf8');
-  assert.match(html, /localStorage\.getItem\('hc-theme'\)/);
-  assert.match(html, /prefers-color-scheme: light/);
+  assert.equal(THEME_SWITCH, false);
+  assert.match(html, /dataset\.theme = 'dark'/);
+  assert.doesNotMatch(html, /prefers-color-scheme: light/);
 });
 
 test('SHOW_BETA_TABS: off by default hides Hype Feed, Upcoming Launches and Token Sales', () => {
@@ -54,10 +55,8 @@ test('foundations: no Google Fonts, no effect code, axe-core is a dev dependency
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   const css = readFileSync('web/src/index.css', 'utf8');
   assert.doesNotMatch(css, /hc-glow|hc-sweep|hc-reticle|hc-grain|radial-gradient/);
-  // The only gradient is the approved radar sweep (Sonar design), and it stops with reduced motion.
-  assert.equal((css.match(/conic-gradient/g) ?? []).length, 1);
-  assert.match(css, /\.sonar-sweep \{\s*background: conic-gradient/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.sonar-sweep, \.sonar-ping, \.sonar-tape/);
+  // No decorative gradients (the Sonar sweep was removed with the radar).
+  assert.equal((css.match(/conic-gradient/g) ?? []).length, 0);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.ok(pkg.devDependencies['axe-core'], 'axe-core in devDependencies');
   assert.equal(pkg.dependencies['axe-core'], undefined, 'axe-core not a runtime dependency');

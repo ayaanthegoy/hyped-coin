@@ -4,6 +4,7 @@
  * small theme menu beside "Log in".
  */
 import { useEffect, useRef, useState } from 'react';
+import { THEME_SWITCH } from '../lib/flags';
 import { useTheme, type ThemeChoice } from '../lib/theme';
 import { Menu, type MenuItem } from '../ui/Menu';
 import { useToast } from '../ui/Toast';
@@ -249,8 +250,7 @@ export function WalletButton() {
         },
       },
       { kind: 'separator' },
-      ...themeItems(choice, setChoice),
-      { kind: 'separator' },
+      ...(THEME_SWITCH ? [...themeItems(choice, setChoice), { kind: 'separator' } as MenuItem] : []),
       { kind: 'action', label: 'Log out', tone: 'danger', onSelect: () => void logout() },
     ];
     return (
@@ -263,7 +263,7 @@ export function WalletButton() {
 
   return (
     <div className="flex items-center gap-2">
-      <Menu label="Theme" align="right" items={themeItems(choice, setChoice)} button={choice === 'light' ? <IconSun className="h-4 w-4" /> : choice === 'dark' ? <IconMoon className="h-4 w-4" /> : <IconMonitor className="h-4 w-4" />} />
+      {THEME_SWITCH && <Menu label="Theme" align="right" items={themeItems(choice, setChoice)} button={choice === 'light' ? <IconSun className="h-4 w-4" /> : choice === 'dark' ? <IconMoon className="h-4 w-4" /> : <IconMonitor className="h-4 w-4" />} />}
       <button
         type="button"
         onClick={() => setOpen(true)}

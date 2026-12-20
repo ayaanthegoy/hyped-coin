@@ -18,7 +18,7 @@ which stays frozen until the Study III analysis.
 | Real launch count in the tested safety score | The tested score (pf-safety-1) counts a creator's coins only since the last restart, and treats "none seen" as a pass. The real count is shown separately as an untested warning | The recorder's `creatorCoins` (from the coin's create event) | Free | After 26 Dec; changes a tested score, so it needs a new test |
 | Token-sale data refresh | ICO Drops pages are read every 30 min (list) and every 6 h (details). When a read fails, the card now shows its data age and "Check failed — retry" instead of "Scanning…" | Same source | Free | Done (display); source reliability not changed |
 
-## Sonar screen (redesign checkpoint 3a, 20 Dec 2026)
+## Sonar screen (redesign checkpoint 3a, 20 Dec 2026, since replaced by coin tiles)
 
 The Sonar mockup (`docs/design/sonar-live-tape-reference.html`) uses sample values. The live screen shows only fields
 the board already has. Each gap is left out or replaced with a stated fallback, never filled with made-up values.
@@ -36,3 +36,24 @@ the board already has. Each gap is left out or replaced with a stated fallback, 
 | Channel behaviour labels ("TG12 (spike-then-crash)") | Not shown on purpose | Telegram near-miss classes are research notes only, never surfaced in the product | Feed and tape show the TG label and trust score only |
 | "Rugged" on collapsed coins | Not used | "Collapsed" means 80%+ below the highest seen market cap; the cause is unknown | Labels say "−94%" / "collapsed" |
 | +20% / +50% odds per tier | Later | Waits for the Study III analysis | Only "doubled within 24 h" per tier, labelled as a first estimate from Study I days 5–8 |
+
+## Coin tiles and pop-up (redesign Part A, 20 Dec 2026)
+
+The reference images (`docs/design/coin-tiles-reference.*`, `coin-popup-reference.*`) were not in the repo when this was built; the layout follows the written brief. Every chart is drawn from market caps this browser received, never from sample data.
+
+| Element | Status | Why | What the screen does instead |
+|---|---|---|---|
+| Market-cap chart before the page opened | Not available | No history endpoint; the board sends current values only | Chart starts when the page opens (up to 10 min per coin, coins in view, watched and open only); "Collecting live data… n/3" until 3 points. Read-only history endpoint planned in `docs/LIVE_DATA_PLAN.md` |
+| Candles; 1s / 1m / 5m / 1h ranges | Part B | Needs trade data or stored snapshots | Area line; range buttons only for spans we hold (1m, 5m, 10m, All) |
+| Per-second prices | Part B | Board refreshes every 3 s; graduated coins come from DexScreener, which changes about once a minute, so their lines step | Line shows each refresh as received |
+| Live trades table | Not built | No trade-by-trade data reaches the frontend | "Live trades coming soon" in the pop-up |
+| Buys / sells in the last minute | Not available | Only 5-minute counts exist, and only for coins the trade feed covers (about 10% of rows) | Tiles and pop-up show 5-minute buys/sells, labelled "5m", only when both counts exist |
+| Holder count | Not available | No holder count per coin (see Phase 1 table) | "Buyers" (unique buyers the recorder saw) shown instead, labelled as buyers |
+| Top-10 holder share | Not available | Only the top-3 buyers' share of SOL bought | "Top 3 buyers share" |
+| Safety check-by-check breakdown (liquidity, mint authority, top holders, traps, socials, creator history) | Not available | The recorder computes the factors, but the API sends only score and grade | Pop-up shows the score and grade, red flags first, untested warnings marked untested, and says the breakdown isn't on the board yet. Needs a server change (after 26 Dec) |
+| 1-minute change | Partial | From this page's own history only | Shown only when a point at least 60 s old exists |
+| 5-minute volume | Partial | `vol5mUsd` exists only for DexScreener rows | Shown only when present |
+| "Dead" coins | Partial | Activity is known only for coins the trade feed covers | Hidden by default only when the feed saw 0 trades and 0 volume in 5 min; unknown activity is never treated as dead |
+| Time a red flag or collapse appeared | Not available | No timestamp on the board | Not marked on charts; only tier reached (`signalPeakAt`) and Telegram call times are marked |
+| Market cap while price data is inconsistent | Hidden on purpose (Phase 1.2) | Market cap and curve can't both be right | Tile and pop-up say "Market cap hidden: price data inconsistent" and pause the chart |
+| Odds for coins with red flags or warnings | Not measured | Study I odds are per tier, not per tier with flags | Pop-up says the odds were not measured on coins like this |
