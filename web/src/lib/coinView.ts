@@ -93,9 +93,53 @@ export type Run = {
   /** Trades and SOL volume in this run, when it came from the server's trade-level history (not the 3 s board). */
   k?: number;
   vol?: number;
+  /** From the server (before this page was open): 'trades' = the recorder's trade feed, 'snapshots' = its 1/5-minute snapshots. */
+  src?: 'trades' | 'snapshots';
 };
-/** One coin's history. `start` is when this page first saw the coin; `ver` changes whenever runs change. */
-export type History = { runs: Run[]; start: number; ver: number };
+/**
+ * One coin's history. `start` is when the history begins (this page's first sight, or earlier server data);
+ * `ver` changes whenever runs change; `seededUntil`: runs before this time came from the server.
+ */
+export type History = { runs: Run[]; start: number; ver: number; seededUntil?: number };
+
+/** A run as the server sends it: [t0, t1, p, n, trades?, volSol?], times relative to `base`. */
+export type WireRun = [number, number, number, number] | [number, number, number, number, number, number];
+
+/** Server runs (SOL price measure) as page runs; v from the SOL price. */
+export function fromWire(runs: WireRun[], base: number, solUsd: number, src: 'trades' | 'snapshots'): Run[] {
+  return runs.map((w) => ({ t0: w[0] + base, t1: w[1] + base, p: w[2], v: w[2] * solUsd, n: w[3], src, ...(w.length === 6 ? { k: w[4], vol: w[5] } : {}) }));
+}
+
+/**
+ * Put server runs in front of what this page recorded: only the part before the page's first run is kept (the page's
+ * own record wins where both exist), cut runs keep their share of samples. Creates the entry if the board hasn't
+ * loaded yet. Mutates `h`.
+ */
+export function seedHistory(h: Map<string, History>, mint: string, server: Run[], now: number): void {
+  if (!server.length) return;
+  let e = h.get(mint);
+  if (!e) {
+    e = { runs: [], start: now, ver: 0 };
+    h.set(mint, e);
+  }
+  const firstOwn = e.runs.find((r) => !r.src)?.t0 ?? Infinity;
+  const before = e.runs.filter((r) => r.src && r.t1 < Math.min(firstOwn, server[0].t0));
+  const add: Run[] = [];
+  for (const r of server) {
+    if (r.t0 >= firstOwn) break;
+    if (r.t1 < firstOwn) add.push({ ...r });
+    else {
+      const t1 = firstOwn - 1;
+      const n = r.n > 1 ? Math.max(1, Math.round(r.n * ((t1 - r.t0) / Math.max(1, r.t1 - r.t0)))) : 1;
+      add.push({ ...r, t1, n, k: undefined, vol: undefined });
+    }
+  }
+  if (!add.length) return;
+  e.runs = [...before, ...add, ...e.runs.filter((r) => !r.src)];
+  e.start = Math.min(e.start, e.runs[0].t0);
+  e.seededUntil = Math.max(e.seededUntil ?? 0, add[add.length - 1].t1 + 1);
+  e.ver++;
+}
 export const HISTORY_MS = 60 * MIN;
 /** A longer pause between refreshes (tab hidden, frozen, offline) ends a run, so the gap stays empty. */
 const GAP_MS = 10_000;
@@ -128,7 +172,7 @@ export function recordHistory(h: Map<string, History>, rows: BoardRow[], now: nu
     }
     const last = e.runs[e.runs.length - 1];
     if (last && now <= last.t1) continue;
-    if (last && last.p === q.p && now - last.t1 <= GAP_MS) {
+    if (last && !last.src && last.p === q.p && now - last.t1 <= GAP_MS) {
       last.t1 = now;
       last.v = q.v;
       last.n++;
@@ -247,6 +291,8 @@ export type Candle = {
   /** Trades and SOL volume, only when every run in the candle carried them (else undefined: not known). */
   k?: number;
   vol?: number;
+  /** Any part from the server (before this page was open): which kind (snapshots win, they are the coarser). */
+  src?: 'trades' | 'snapshots';
 };
 export const MIN_CANDLES = 2;
 
@@ -282,11 +328,12 @@ export function buildCandles(runs: Run[], intervalMs: number): Candle[] {
         c.c = run.p;
         c.n += n;
         c.r = ratio;
+        if (run.src && c.src !== 'snapshots') c.src = run.src;
         if (first) {
           c.k = c.k !== undefined && run.k !== undefined ? c.k + run.k : undefined;
           c.vol = c.vol !== undefined && run.vol !== undefined ? c.vol + run.vol : undefined;
         }
-      } else out.push({ t: b, o: run.p, h: run.p, l: run.p, c: run.p, n, r: ratio, k: first ? run.k : run.k !== undefined ? 0 : undefined, vol: first ? run.vol : run.vol !== undefined ? 0 : undefined });
+      } else out.push({ t: b, o: run.p, h: run.p, l: run.p, c: run.p, n, r: ratio, k: first ? run.k : run.k !== undefined ? 0 : undefined, vol: first ? run.vol : run.vol !== undefined ? 0 : undefined, ...(run.src ? { src: run.src } : {}) });
     }
   }
   return out;

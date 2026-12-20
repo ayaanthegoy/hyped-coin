@@ -109,7 +109,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       },
       grid: { vertLines: { color: token('--c-line', 0.55) }, horzLines: { color: token('--c-line', 0.8) } },
       crosshair: { mode: CrosshairMode.Normal, vertLine: { color: token('--c-line-strong'), labelBackgroundColor: token('--c-surface-3') }, horzLine: { color: token('--c-line-strong'), labelBackgroundColor: token('--c-surface-3') } },
-      rightPriceScale: { borderColor: token('--c-line'), scaleMargins: { top: 0.06, bottom: 0.06 }, mode: live.current.log ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
+      rightPriceScale: { borderColor: token('--c-line'), scaleMargins: { top: 0.16, bottom: 0.06 }, mode: live.current.log ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
       timeScale: {
         borderColor: token('--c-line'),
         timeVisible: true,
@@ -212,8 +212,9 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       if (t === null) continue;
       out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-blip-signal') : token('--c-muted'), text: e.label.replace(/ reached.*| called.*/, '') });
     }
-    const opened = history && Math.abs(history.start - openedAt) <= 10_000 ? at(openedAt) : null;
-    if (opened !== null) out.push({ time: (opened / 1000) as UTCTimestamp, position: 'belowBar', shape: 'circle', color: token('--c-subtle'), text: 'You opened the page here', size: 0.5 });
+    const seededTo = history?.seededUntil;
+    const opened = seededTo ? at(seededTo) : history && Math.abs(history.start - openedAt) <= 10_000 ? at(openedAt) : null;
+    if (opened !== null) out.push({ time: (opened / 1000) as UTCTimestamp, position: 'belowBar', shape: 'circle', color: token('--c-subtle'), text: seededTo ? 'Page opened' : 'You opened the page here', size: 0.5 });
     out.sort((a, b) => Number(a.time) - Number(b.time));
     m.setMarkers(out);
   }, [candles, markers, intervalMs, history, openedAt]);

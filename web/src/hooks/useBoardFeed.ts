@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardResponse, BoardRow } from '../../../shared/types';
-import { recordHistory, type History } from '../lib/coinView';
+import { fromWire, recordHistory, seedHistory, type History, type WireRun } from '../lib/coinView';
 
 const FREEZE_KEY = 'hc-freeze';
 export const BOARD_MS = 3_000;
@@ -32,6 +32,8 @@ export interface BoardFeed {
   openedAt: number;
   /** Coins currently shown (tiles and the open pop-up): their history is kept if they leave the board. */
   setShown: (mints: Set<string>) => void;
+  /** Coins whose charts were filled from the server's recent history on load (0: none, or not yet). */
+  seeded: number;
 }
 
 export function useBoardFeed(): BoardFeed {
@@ -56,6 +58,25 @@ export function useBoardFeed(): BoardFeed {
     }
   }, []);
 
+
+  // Once, on load: the server's last 5 minutes per board coin, so the charts start full (where the server has it;
+  // a server without it answers 404 and the charts build from now, as before).
+  const [seeded, setSeeded] = useState(0);
+  useEffect(() => {
+    let stop = false;
+    fetch('/api/recent')
+      .then((r) => (r.ok ? (r.json() as Promise<{ base: number; solUsd: number | null; coins: [string, WireRun[], 'trades' | 'snapshots'][] }>) : null))
+      .then((d) => {
+        if (stop || !d || !d.solUsd) return;
+        const t = Date.now();
+        for (const [mint, runs, src] of d.coins) seedHistory(history.current, mint, fromWire(runs, d.base, d.solUsd, src), t);
+        setSeeded(d.coins.length);
+      })
+      .catch(() => undefined);
+    return () => {
+      stop = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (frozen) return;
@@ -92,5 +113,5 @@ export function useBoardFeed(): BoardFeed {
     };
   }, [frozen]);
 
-  return { data, error, frozen, setFrozen, now, lastRows: lastRows.current, history: history.current, openedAt: openedAt.current, setShown };
+  return { data, error, frozen, setFrozen, now, lastRows: lastRows.current, history: history.current, openedAt: openedAt.current, setShown, seeded };
 }

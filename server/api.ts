@@ -28,6 +28,7 @@
  *
  * In production (after `npm run build`) it also serves the dashboard from /dist.
  */
+import type { HistoryResponse, RecentResponse } from './history/priceHistory.js';
 import express, { type Request } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
@@ -90,6 +91,10 @@ export interface ApiExtras {
   channelCards?: () => ChannelTrustCard[];
   listenerStatus?: () => object | null;
   board?: () => BoardResponse;
+  /** Last 5 minutes per board coin (B1a), when the history module is on. */
+  recent?: (mints: string[]) => RecentResponse;
+  /** One coin's snapshot history, 24 h (B1). */
+  coinHistory?: (mint: string) => HistoryResponse | null;
 }
 
 export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSource | null, alerts: AlertEngine, telegram: TelegramBot | null, extras: ApiExtras = {}) {
@@ -231,6 +236,30 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
     if (!boardCache || now - boardCache.at > 2_000) boardCache = { at: now, body: extras.board() };
     const body = boardCache.body;
     res.json(canSeeSafety(user) ? body : { ...body, rows: body.rows.map((r) => ({ ...r, safety: null })) });
+  });
+
+  // Last 5 minutes of every board coin, so a new visitor sees candles at once (B1a). Same plan as the board.
+  let recentCache: { at: number; body: string } | null = null;
+  app.get('/api/recent', (req, res) => {
+    const user = viewer(req);
+    if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
+    if (!extras.recent || !extras.board) return res.status(404).json({ error: 'No recent history on this server' });
+    const now = Date.now();
+    if (!recentCache || now - recentCache.at > 3_000) {
+      if (!boardCache || now - boardCache.at > 2_000) boardCache = { at: now, body: extras.board() };
+      recentCache = { at: now, body: JSON.stringify(extras.recent(boardCache.body.rows.map((r) => r.mint))) };
+    }
+    res.set('Cache-Control', 'private, max-age=3').type('application/json').send(recentCache.body);
+  });
+
+  // One coin's snapshot history (pop-up's older candles, B1). Same plan as the board.
+  app.get('/api/coin/:mint/history', (req, res) => {
+    const user = viewer(req);
+    if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
+    if (!extras.coinHistory) return res.status(404).json({ error: 'No history on this server' });
+    const body = extras.coinHistory(String(req.params.mint));
+    if (!body) return res.status(404).json({ error: 'No history for this coin' });
+    res.set('Cache-Control', 'private, max-age=30').json(body);
   });
 
   // One coin's live signal and Telegram calls (board detail panel).

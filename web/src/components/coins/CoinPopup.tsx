@@ -3,12 +3,12 @@
  * to the tile), full screen on phones. It is keyed by the coin in the URL, so a refresh never closes it or changes
  * the coin; a coin that leaves the board keeps its last values. Fields without data are hidden, never "–".
  */
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { BoardRow, PumpSignal, TelegramActivity } from '../../../../shared/types';
 import { usePlan } from '../../lib/plan';
 import { conditionText, drawdownWarn, safetyChip, signalView } from '../../lib/display';
-import { activeTier, badgeText, changeOver, changeText, chartEvents, flatText, mcView, coinState, displayName, realWarnings, redFlag, type History } from '../../lib/coinView';
+import { activeTier, badgeText, changeOver, changeText, chartEvents, flatText, mcView, coinState, displayName, realWarnings, redFlag, fromWire, type History, type Run, type WireRun } from '../../lib/coinView';
 import { useWatchlist } from '../../lib/watchlist';
 import { Button, IconButton } from '../../ui/Button';
 import { cn } from '../../ui/cn';
@@ -59,6 +59,7 @@ const INTERVALS = [
   { ms: 15_000, label: '15s' },
   { ms: 30_000, label: '30s' },
   { ms: 60_000, label: '1m' },
+  { ms: 300_000, label: '5m' },
 ];
 
 function useWide(): boolean {
@@ -121,6 +122,30 @@ export function CoinPopup({
     };
   }, [row.mint, frozen]);
 
+  // Older history from the recorder's snapshots (24 h, 1-minute then 5-minute), once per opening; none on servers
+  // without it (404) and none for DexScreener rows (priced in USD, not recorded).
+  const [older, setOlder] = useState<Run[] | null>(null);
+  useEffect(() => {
+    if (row.source === 'dexscreener' || !solUsd) return;
+    let stop = false;
+    fetch(`/api/coin/${row.mint}/history`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ base: number; runs: WireRun[] }>) : null))
+      .then((d) => !stop && d && setOlder(fromWire(d.runs, d.base, solUsd, 'snapshots')))
+      .catch(() => undefined);
+    return () => {
+      stop = true;
+    };
+  }, [row.mint]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chartHistory = useMemo<History | undefined>(() => {
+    if (!older?.length) return history;
+    const first = history?.runs[0]?.t0 ?? Infinity;
+    const pre = older.filter((r) => r.t1 < first);
+    if (!pre.length) return history;
+    const runs = [...pre, ...(history?.runs ?? [])];
+    return { runs, start: runs[0].t0, ver: (history?.ver ?? 0) + pre.length * 1e6, seededUntil: history?.seededUntil ?? (history?.runs[0]?.t0 ?? pre[pre.length - 1].t1 + 1) };
+  }, [older, history, ver]); // eslint-disable-line react-hooks/exhaustive-deps
+  const olderSpan = older?.length && chartHistory !== history ? chartHistory!.runs[0].t0 : null;
+
   const name = displayName(row);
   const state = coinState(row, now);
   const tier = activeTier(row, now);
@@ -163,6 +188,8 @@ export function CoinPopup({
         <span className="text-xs text-subtle">
           {dex ? 'Price from DexScreener · updates about every minute' : 'Price from the live trade feed · board refreshes every 3 s'}
           {samples ? ` · ${samples} samples since ${history && Math.abs(history.start - openedAt) <= 10_000 ? 'you opened the page' : 'this page started tracking it'}` : ''}
+          {history?.seededUntil ? ' · last 5 min before that from the server’s trade feed' : ''}
+          {olderSpan ? ` · older candles from the recorder’s snapshots (every 1 min in the first hour, 5 min after) since ${new Date(olderSpan).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
         </span>
         <div role="group" aria-label="Candle interval" className="ml-auto flex gap-1">
           {INTERVALS.map((r) => (
@@ -187,8 +214,8 @@ export function CoinPopup({
       ) : (
         <Suspense fallback={<div className="grid place-items-center rounded border border-dashed border-line text-xs text-subtle" style={{ height: wide ? 340 : 260 }}>Loading chart…</div>}>
         <ProChart
-          history={history}
-          ver={ver}
+          history={chartHistory}
+          ver={chartHistory?.ver ?? ver}
           intervalMs={interval}
           height={wide ? 340 : 260}
           markers={events}

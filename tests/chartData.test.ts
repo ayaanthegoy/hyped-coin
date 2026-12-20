@@ -55,3 +55,25 @@ test('trades and volume: counted where each run starts; unknown when any run lac
   assert.equal(c[0].vol, 1.75);
   assert.equal(c[1].k, undefined, 'page samples carry no trade data');
 });
+
+test('seeding: server runs go before the page’s own record and are marked; the page record wins on overlap', async () => {
+  const { seedHistory, fromWire, recordHistory } = await import('../web/src/lib/coinView');
+  const h = new Map();
+  const base = 1_800_000_000_000;
+  // Page has recorded from base.
+  recordHistory(h, [{ mint: 'A', mcUsd: 3600, source: 'pumpfun' } as never], base, 120);
+  const server = fromWire([[-300_000, -120_001, 29, 61, 3, 1.5], [-120_000, 2_000, 30, 41, 1, 0.2]], base, 120, 'trades');
+  seedHistory(h, 'A', server, base);
+  const e = h.get('A');
+  assert.equal(e.runs.length, 3);
+  assert.equal(e.runs[0].src, 'trades');
+  assert.equal(e.runs[1].t1, base - 1, 'cut at the page’s first own sample');
+  assert.equal(e.runs[1].k, undefined, 'a cut run’s trade count is no longer exact');
+  assert.equal(e.runs[2].src, undefined);
+  assert.equal(e.seededUntil, base);
+  assert.equal(e.start, base - 300_000);
+  // The next board refresh never extends a server run.
+  const c = buildCandles(e.runs, 30_000);
+  assert.equal(c[0].src, 'trades');
+  assert.equal(c[0].k, 3);
+});

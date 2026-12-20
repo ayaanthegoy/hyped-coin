@@ -213,6 +213,11 @@ export class PumpfunCohort {
   private readonly tradeBuf = new Map<string, string[]>();
   private readonly tradeFlushed = new Set<string>();
   private readonly bots = new BotTracker();
+  /**
+   * Read-only price hooks for the charts' history (server/history/priceHistory.ts). Called with values the recorder
+   * already has; they change nothing it writes.
+   */
+  priceListener: { snapshot(mint: string, t: number, mcSol: number): void; trade(mint: string, t: number, mcSol: number, sol: number): void } | null = null;
   private smart: ReadonlySet<string> = new Set();
   private tradeRows = 0;
   // Dashboard view of the latest scores (not persisted).
@@ -269,6 +274,10 @@ export class PumpfunCohort {
     if (!w) this.wallets.set(c.mint, (w = new CoinWallets(c.creator)));
     const firstBuy = ev.isBuy && !w.hasBought(ev.user);
     w.add(ev, slot);
+    if (this.priceListener && c.status === 'curve') {
+      const mc = liveMcSol(c, w.lastMarketCap());
+      if (mc !== null) this.priceListener.trade(c.mint, now, mc, ev.sol);
+    }
     if (!firstBuy || now - c.createdAt > HOUR) return;
     const row = JSON.stringify({ t: ev.ts * 1000, m: c.mint, w: ev.user, s: Math.round(ev.sol * 1e6) / 1e6, sl: slot });
     if (this.tradeFlushed.has(c.mint)) {
@@ -335,6 +344,15 @@ export class PumpfunCohort {
     if (!c || !usd) return null;
     const trade = c.status === 'curve' ? this.wallets.get(mint)?.lastMarketCap() ?? null : null;
     return (liveMcSol(c, trade) ?? c.last?.mc ?? c.base.mc) * usd;
+  }
+
+  /** For the charts' history: when a coin was created, whether it is on the curve, and its price now (SOL). */
+  priceInfo(mint: string): { createdAt: number; curve: boolean; mcSol: number } | null {
+    const c = this.coins.get(mint);
+    if (!c || c.status === 'gone') return null;
+    const lastTrade = this.wallets.get(mint)?.lastMarketCap() ?? null;
+    const mcSol = (c.status === 'curve' ? liveMcSol(c, lastTrade) : null) ?? c.last?.mc ?? c.base.mc;
+    return { createdAt: c.createdAt, curve: c.status === 'curve', mcSol };
   }
 
   tradeFeedConnected(): boolean | null {
@@ -735,6 +753,7 @@ export class PumpfunCohort {
 
   /** Update a coin's state at `now`, score it, and write a row if anything changed or a checkpoint passed. */
   private record(c: Coin, now: number, mc: number, rs: number): void {
+    this.priceListener?.snapshot(c.mint, now, mc);
     const age = now - c.createdAt;
     c.hist.push({ t: now, rs, mc });
     c.hist = c.hist.filter((h) => now - h.t <= 6 * MIN);

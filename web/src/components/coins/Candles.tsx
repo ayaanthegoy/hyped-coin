@@ -49,11 +49,13 @@ export function candleText(c: Candle, intervalMs: number, unit: Unit, solUsd: nu
   const parts = [`${clock(c.t, intervalMs < 60_000)}`, `open ${m(c.o)}`, `high ${m(c.h)}`, `low ${m(c.l)}`, `close ${m(c.c)}`, changeText(candleMove(c))];
   if (c.k !== undefined) parts.push(`${c.k} trade${c.k === 1 ? '' : 's'}`);
   if (c.vol !== undefined) parts.push(`${c.vol < 10 ? c.vol.toFixed(2) : Math.round(c.vol)} SOL volume`);
-  else if (c.k === undefined) parts.push(c.n < 2 ? 'one sample' : `${c.n} samples`);
+  else if (c.k === undefined) parts.push(c.src === 'snapshots' ? (c.n < 2 ? 'one recorder snapshot' : `${c.n} recorder snapshots`) : c.n < 2 ? 'one sample' : `${c.n} samples`);
+  if (c.src) parts.push(c.src === 'trades' ? 'from the server’s trade feed, before you opened the page' : 'from the server’s snapshots, before you opened the page');
   return parts.join(' · ') + extra;
 }
 
 function startLabel(h: History, openedAt: number): string {
+  if (h.seededUntil) return 'Server history starts here';
   return Math.abs(h.start - openedAt) <= 10_000 ? 'You opened the page here' : 'Tracking started here';
 }
 
@@ -191,6 +193,9 @@ export function TileChart({
   const flat = isFlat(history);
   const shownFrom = L?.firstVisible != null ? candles[L.firstVisible].t : null;
   const atStart = L && L.firstVisible === 0 && history;
+  // Where the server's history ends and this page's own record begins.
+  const seedX = L && history?.seededUntil ? L.xOf(Math.floor(history.seededUntil / intervalMs) * intervalMs) - 1.5 : null;
+  const showSeed = seedX !== null && seedX > 4 && seedX < width - 4;
   const bar = hover !== null ? L?.bars.find((b) => b.i === hover) : undefined;
   const hc = bar ? candles[bar.i] : null;
   const onMove = (e: RPointerEvent<HTMLDivElement>) => {
@@ -209,6 +214,7 @@ export function TileChart({
           <svg width={width} height={height} className="absolute inset-0">
             <line x1={0} x2={width} y1={L.y(candles[candles.length - 1].c)} y2={L.y(candles[candles.length - 1].c)} stroke="rgb(var(--c-line-strong))" strokeOpacity={0.45} strokeWidth={0.75} />
             {atStart && <line x1={L.xOf(candles[0].t) - 2} x2={L.xOf(candles[0].t) - 2} y1={0} y2={height} stroke="rgb(var(--c-subtle))" strokeOpacity={0.5} strokeDasharray="2 3" />}
+            {showSeed && <line x1={seedX!} x2={seedX!} y1={0} y2={height} stroke="rgb(var(--c-accent))" strokeOpacity={0.45} strokeDasharray="2 3" />}
             {bar && <rect x={bar.x - 1.5} y={0} width={bar.w + 3} height={height} fill="rgb(var(--c-fg))" fillOpacity={0.08} />}
             <Rescale range={L.range} height={height}>
               <Bars bars={L.bars} flat={flat} />
@@ -229,7 +235,7 @@ export function TileChart({
       </div>
       {L && shownFrom !== null && (
         <p className="mt-0.5 flex justify-between font-mono text-[11px] text-subtle" aria-hidden>
-          <span>{atStart && history ? (startLabel(history, openedAt) === 'You opened the page here' ? '↑ page opened' : '↑ tracking started') : ''}</span>
+          <span>{showSeed ? '← from the server' : atStart && history ? (startLabel(history, openedAt) === 'You opened the page here' ? '↑ page opened' : startLabel(history, openedAt) === 'Server history starts here' ? '↑ server history from here' : '↑ tracking started') : ''}</span>
           <span>
             {intervalMs / 1000}s candles · {spanText(L.tEnd + intervalMs - shownFrom)}
           </span>

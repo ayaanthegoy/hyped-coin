@@ -237,3 +237,38 @@ features add at most 120 MB at peak**, so the peak stays under about 77%.
   3. **One deploy** after Study III, logged in the study report as an incident: it restarts the recorder.
   4. After the deploy: check memory, connections, and that the recorder resumed (heartbeat, row counts) within
      15 minutes. Turn `LIVE_STREAM` off at the first sign of memory growth.
+
+## B1 and B1a as built (branch `partb-history`, 21 Dec; not deployed, ships in the post-26 Dec deploy)
+- **Code:** `server/history/priceHistory.ts` (in memory only), two read-only hooks in `pumpfunCohort.ts`
+  (`priceListener.snapshot` in `record()`, `priceListener.trade` in `onTrade()`; neither changes a written row),
+  `GET /api/recent` and `GET /api/coin/:mint/history` in `server/api.ts`, gated like the board. Tests:
+  `tests/priceHistory.test.ts`, `tests/chartData.test.ts`.
+- **Changed from the plan above:**
+  - Sent as price runs `[t0, t1, p, n, trades?, volSol?]` (times relative to `base`), not OHLC: the page builds
+    candles from runs already, so one format covers both. `n` = refreshes the page would have seen (3 s).
+  - Graduated recorder coins: the recorder's own snapshots, held until the next one (what the board shows), never
+    past a recorder gap. Not DexScreener.
+  - Curve coins: the window starts at the latest of 5 min ago, the coin's creation, the trade feed (re)connecting,
+    and (when the 600-change cap dropped older changes) the earliest change kept. No trade means no price change.
+  - B1 is 24 h of snapshot runs per coin, sent whole (at most a few hundred bytes per coin), so no paging yet.
+  - After a restart, history before it comes from the day files, which hold only changes over 0.5% and
+    checkpoints: those come back as single points. Read newest file first, in short slices, with a 120 s budget.
+  - Telegram-called coins priced from DexScreener get no server history (not recorded; see MISSING_DATA).
+- **Frontend:** `/api/recent` once on load (404 = old server, charts build from now as before), seeded runs marked
+  `src` and drawn like others; tiles show a dashed line where the page took over, captioned "← from the server";
+  tooltips and the pop-up legend say "from the server's trade feed / snapshots, before you opened the page". The
+  pop-up adds the coin's snapshot history and a 5m interval.
+- **Measured locally, 21 Dec, live data (local recorder, 15–31k coins in its 24 h window):**
+
+| Item | Measured |
+| --- | --- |
+| Rebuild on start (2 day files, 82 MB) | 3.8 s, 74k–165k points; longest event-loop block 13 ms |
+| Snapshot history in memory | 31.5k coins, 183k runs; heap +11 MB for 74k points (standalone), ~12.7 MB estimated at 183k |
+| Recent rings | 248 coins, 4.8k changes (~0.3 MB) |
+| `/api/recent` | 146 KB raw, 57.5 KB gzip, 473 coins (all recorder coins on the board), built in ~240 ms at most every 3 s |
+| 30 s candles per coin on arrival | median 11; 447 of 473 coins at 7 or more |
+| `/api/coin/:mint/history` | ≤ 0.8 KB, ≤ 11 ms |
+| Server RSS after 10 min | 340 MB (768 MB limit; same order as before) |
+
+- **Not yet:** 1s candles (need the per-trade stream to the page, B3); history for DexScreener rows; gzip on the
+  server (none today; would cut the board from 836 KB to 112 KB per refresh: a separate decision).

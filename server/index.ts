@@ -29,6 +29,7 @@ import { LiveSecurityProvider } from './security/providers/liveSecurityProvider.
 import { MockSecurityProvider } from './security/providers/mockSecurityProvider.js';
 import type { SecurityProvider } from './security/providers/SecurityProvider.js';
 import { ScannerWorker } from './worker.js';
+import { attachHistory } from './history/priceHistory.js';
 import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
@@ -300,6 +301,8 @@ async function main() {
   listener?.start().catch((err) => log.error(`telegram listener failed to start: ${(err as Error).message}`));
   const shippedChannels = loadChannels();
 
+  // Chart history (read-only hooks on the recorder; in memory, nothing written).
+  const hist = recorder ? attachHistory(recorder.pumpfun, recorder.store.dir) : null;
   const app = createApi(db, worker, apify, alerts, telegram, {
     signalFor: (mint) => recorder?.pumpfun.signalFor(mint) ?? null,
     topSignals: (min, limit) => recorder?.pumpfun.topSignals(min, limit) ?? [],
@@ -307,6 +310,8 @@ async function main() {
     channelCards: () => listener?.cards() ?? channelCards(shippedChannels, tl.showNames),
     listenerStatus: () => (listener ? listener.stats : null),
     board,
+    recent: hist ? (mints) => hist.recent(mints) : undefined,
+    coinHistory: hist ? (mint) => hist.coinHistory(mint) : undefined,
   });
   const server = app.listen(config.port, () => log.info(`API listening on http://localhost:${config.port}`));
   worker.start();
@@ -317,6 +322,7 @@ async function main() {
     telegram?.stop();
     void listener?.stop();
     calledDetails?.stop();
+    hist?.stop();
     recorder?.stop();
     db.save();
     server.close(() => process.exit(0));
