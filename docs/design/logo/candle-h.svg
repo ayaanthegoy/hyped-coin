@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="HypedCoin">
+  <!-- Flat, one colour (#D7FF3A) on the dark background. Left candle lower, right candle higher, joined by a rising price line. -->
+  <g fill="#D7FF3A" stroke="#D7FF3A" stroke-linecap="square">
+    <path d="M9 6v20" stroke-width="1.5" fill="none"/>
+    <rect x="6" y="10" width="6" height="12" stroke="none"/>
+    <path d="M23 3v19" stroke-width="1.5" fill="none"/>
+    <rect x="20" y="6" width="6" height="11" stroke="none"/>
+    <path d="M12 17 20 12.5" stroke-width="2.5" fill="none"/>
+  </g>
+</svg>

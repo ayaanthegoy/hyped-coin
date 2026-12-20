@@ -102,7 +102,37 @@ candles from before they arrived. No empty charts on arrival.
 - Those candles are drawn at 1m/5m, never split into 30 s candles, and labelled "1-minute history" / "5-minute
   history" on the axis.
 
-**Build order:** B1 history endpoint → B1a recent ring and `/api/recent` → B2 → B3 per-trade ticks.
+**Build order:** B1 history endpoint → B1a recent ring and `/api/recent` → B1b board build off the request path and gzip → B2 → B3 per-trade ticks.
+
+### B1b. Board build off the request path, pre-serialised and compressed (decided 21 Dec; after B1/B1a)
+**Why:** the board build is the largest event-loop pause on the server. It predates B1/B1a and was measured while
+testing them (branch `partb-history`, 21 Dec, local server, live data).
+
+**Before (measured):**
+
+| | Measured |
+| --- | --- |
+| `board()` build (~800 rows) | up to **283 ms**, every 3 s while anyone views |
+| `/api/board` send (836 KB of JSON, serialised per request) | up to **61 ms** per request |
+| Worst event-loop pause, 5 clients loading at once | **329 ms** (baseline with one viewer: 115–207 ms) |
+| Response size | **836 KB** raw per refresh per viewer; 112 KB if gzipped |
+
+**Change (two parts, same deploy as B1/B1a):**
+1. **Build on a timer, serialise once.** A 3 s timer builds the board and turns it into a JSON string once per build,
+   both outside any request. `/api/board` then sends that cached string (and its gzip, below); requests do no work.
+   - Builds only while someone has viewed in the last ~30 s, so an idle server doesn't build every 3 s.
+   - The safety-grade plan rule needs two copies of the string (with and without grades), both made once per build.
+   - Split the build into slices like `/api/recent` if a single build is still above ~50 ms after this.
+2. **Compress.** Gzip each built string once (not per request), and send it with `Content-Encoding: gzip` when the
+   client accepts it. Uses Node's built-in `zlib`, so no new dependency. Expected **836 KB → ~112 KB** per refresh.
+
+**Measured after, before deploy:** the same 5-client test. Targets:
+- worst event-loop pause under 100 ms;
+- send time near 0 ms;
+- `/api/board` under 120 KB on the wire;
+- no change to the board's content (byte-for-byte equal after decompression to the old response for the same build).
+
+**Off switch:** `BOARD_PREBUILD=off` falls back to the current per-request build.
 
 ### B2. Proper candles: 1s, 1m and 5m
 - **1m / 5m candles:** built on the server from B1 history plus live trades, as OHLC with a volume field.

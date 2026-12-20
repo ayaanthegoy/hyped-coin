@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="HypedCoin">
+  <rect width="16" height="16" rx="4" fill="#4DFFA6"/>
+  <rect x="3" y="5" width="3.5" height="7.5" rx="0.75" fill="#03140B"/>
+  <rect x="9.5" y="3" width="3.5" height="7.5" rx="0.75" fill="#03140B"/>
+  <path d="M6.5 8.6 9.5 7" stroke="#03140B" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
