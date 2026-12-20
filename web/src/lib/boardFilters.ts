@@ -2,7 +2,7 @@
  * Board filters: what the user can set per column, how a row is tested, and how a setup is saved
  * (named presets in this browser, and the page link). Pure functions, unit-tested.
  */
-import { handleFromUrl, matchesQuery } from './display';
+import { handleFromUrl, matchesQuery, signalView } from './display';
 import type { BoardRow } from '../../../shared/types';
 
 export type Range = { min: number | null; max: number | null };
@@ -108,7 +108,22 @@ export function removeChip(f: Filters, id: string): Filters {
 export const isEmpty = (f: Filters) => activeChips(f).length === 0;
 
 // ── Sorting ─────────────────────────────────────────────────
+/**
+ * "Signal, then activity" (default for New): coins with a current signal first (highest tier on top), then coins
+ * whose price moved in the last 5 minutes (biggest move first), then the newest; coins without a market cap on the
+ * board come after coins with one. Ordering only; it hides nothing.
+ */
+export function liveRank(r: BoardRow, now = Date.now()): number {
+  const v = signalView(r, now);
+  const tier = v?.tone === 'active' && r.signal && r.signal >= 60 ? r.signal : 0;
+  const moved = Math.min(9_999, Math.round(Math.abs(r.change5m ?? 0) * 10));
+  // Coins whose market cap the board can't show (and so can't chart) go after those it can, below any signal.
+  const charted = r.mcUsd !== null ? 1 : 0;
+  return tier * 1e10 + charted * 1e9 + moved * 1e4 + (r.createdAt ?? 0) / 1e13;
+}
+
 export const SORTS = [
+  { key: 'live', label: 'Signal, then activity', get: (r: BoardRow) => liveRank(r) },
   { key: 'age', label: 'Newest', get: (r: BoardRow) => r.createdAt ?? 0 },
   { key: 'mc', label: 'Market cap', get: (r: BoardRow) => r.mcUsd ?? -1 },
   { key: 'change', label: '5m change', get: (r: BoardRow) => r.change5m ?? -Infinity },
@@ -129,7 +144,7 @@ export interface ColumnSetup {
 export type BoardSetup = Record<ColumnKey, ColumnSetup>;
 
 export const defaultSetup = (): BoardSetup => ({
-  new: { filters: emptyFilters(), sort: 'age' },
+  new: { filters: emptyFilters(), sort: 'live' },
   stretch: { filters: emptyFilters(), sort: 'curve' },
   // Mayhem-mode coins often graduate with a few dollars of liquidity; a visible, removable default hides that dust.
   graduated: { filters: { ...emptyFilters(), ranges: { mcK: { min: 5, max: null } } }, sort: 'age' },

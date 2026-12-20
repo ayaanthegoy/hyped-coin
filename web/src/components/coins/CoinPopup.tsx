@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import type { BoardRow, PumpSignal, TelegramActivity } from '../../../../shared/types';
 import { usePlan } from '../../lib/plan';
 import { conditionText, drawdownWarn, safetyChip, signalView } from '../../lib/display';
-import { activeTier, badgeText, changeOver, chartEvents, coinState, displayName, realWarnings, redFlag, type Point } from '../../lib/coinView';
+import { activeTier, badgeText, changeOver, changeText, chartEvents, flatText, HISTORY_MS, mcView, coinState, displayName, realWarnings, redFlag, type Point } from '../../lib/coinView';
 import { useWatchlist } from '../../lib/watchlist';
 import { Button, IconButton } from '../../ui/Button';
 import { cn } from '../../ui/cn';
@@ -18,7 +18,7 @@ import { useToast } from '../../ui/Toast';
 import { AlertsModal } from '../AlertsModal';
 import { TIER_RESULTS } from '../Signals';
 import { age, changeTone, money, pct as rawPct, sol, type Unit } from '../board/format';
-import { AreaChart } from './AreaChart';
+import { CandleChart } from './CandleChart';
 import { CoinLogo } from './CoinLogo';
 
 /** Percent change; a change that rounds to zero reads 0.0%, never −0.0%. */
@@ -50,10 +50,14 @@ function Stat({ label, value, tone, big }: { label: string; value: string; tone?
 }
 
 const ago = (t: number, now: number) => `${age(t, now)} ago`;
-const RANGES = [
+/**
+ * Candle intervals. The board refreshes every 3 s, so 1-second candles would only repeat values (measured 20 Dec,
+ * see docs/LIVE_DATA_PLAN.md); they come with the live stream in Part B.
+ */
+const INTERVALS = [
+  { ms: 15_000, label: '15s' },
+  { ms: 30_000, label: '30s' },
   { ms: 60_000, label: '1m' },
-  { ms: 5 * 60_000, label: '5m' },
-  { ms: 10 * 60_000, label: '10m' },
 ];
 
 function useWide(): boolean {
@@ -90,7 +94,7 @@ export function CoinPopup({
   const { show } = useToast();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [alerts, setAlerts] = useState(false);
-  const [range, setRange] = useState<number | null>(null);
+  const [interval, setIntervalMs] = useState(15_000);
   const ref = useRef<HTMLDivElement>(null);
   const wide = useWide();
   useFocusTrap(ref, !alerts, onClose);
@@ -123,9 +127,8 @@ export function CoinPopup({
   const watching = ids.has(watchId);
   const m = (v: number | null) => money(v, unit, solUsd);
   const pts = points ?? [];
-  const span = pts.length > 1 ? pts[pts.length - 1].t - pts[0].t : 0;
-  const ranges = RANGES.filter((r) => span >= r.ms);
-  const shown = range ? pts.filter((p) => p.t >= pts[pts.length - 1].t - range) : pts;
+  const mv = mcView(row);
+  const dex = row.source === 'dexscreener';
   const ch1 = changeOver(points, 60_000);
   const w = detail?.signal?.wallets ?? null;
   const calls = detail?.telegram?.calls ?? [];
@@ -145,39 +148,42 @@ export function CoinPopup({
         Market
       </h3>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-5">
-        <Stat big label="Market cap" value={row.mcIssue ? 'Hidden' : m(row.mcUsd)} tone={row.mcIssue ? 'text-subtle' : undefined} />
-        {ch1 !== null && !row.mcIssue && <Stat label="1 min change" value={pct(ch1)} tone={changeTone(ch1)} />}
-        {row.change5m !== null && <Stat label="5 min change" value={pct(row.change5m)} tone={changeTone(row.change5m)} />}
-        {row.drawdownPct != null && <Stat label="From peak" value={row.drawdownPct < 1 ? 'At peak' : `−${Math.round(row.drawdownPct)}%`} tone={drawdownWarn(row.drawdownPct) ? 'text-danger' : undefined} />}
+        <Stat big label="Market cap" value={mv === 'hidden' ? 'Hidden' : mv === 'mayhem-not-sent' ? 'Not sent yet' : m(row.mcUsd)} tone={mv === 'hidden' || mv === 'mayhem-not-sent' ? 'text-subtle' : undefined} />
+        {ch1 !== null && <Stat label="1 min change" value={changeText(ch1)} tone={changeTone(ch1)} />}
+        {row.change5m !== null && <Stat label="5 min change" value={changeText(row.change5m)} tone={changeTone(row.change5m)} />}
+        {row.drawdownPct != null && <Stat label="From peak" value={row.drawdownPct < 1 ? 'At peak' : `▼ −${Math.round(row.drawdownPct)}%`} tone={drawdownWarn(row.drawdownPct) ? 'text-danger' : undefined} />}
         {row.vol5mUsd !== null && <Stat label="5 min volume" value={m(row.vol5mUsd)} />}
       </dl>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-subtle">Since this page opened{pts.length ? ` · ${pts.length} points` : ''}</span>
-        {ranges.length > 0 && (
-          <div role="group" aria-label="Chart range" className="ml-auto flex gap-1">
-            {[...ranges, { ms: 0, label: 'All' }].map((r) => (
-              <button
-                key={r.label}
-                type="button"
-                aria-pressed={(range ?? 0) === r.ms}
-                onClick={() => setRange(r.ms || null)}
-                className={cn('tap h-7 rounded border px-2 font-mono text-xs', (range ?? 0) === r.ms ? 'border-accent text-accent-fg' : 'border-line-strong text-muted hover:text-fg')}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-        )}
+        <span className="text-xs text-subtle">
+          {dex ? 'Price from DexScreener · updates about every minute' : 'Price from the live trade feed · board refreshes every 3 s'}
+          {pts.length ? ` · ${pts.length} samples since you opened the page` : ''}
+        </span>
+        <div role="group" aria-label="Candle interval" className="ml-auto flex gap-1">
+          {INTERVALS.map((r) => (
+            <button
+              key={r.label}
+              type="button"
+              aria-pressed={interval === r.ms}
+              onClick={() => setIntervalMs(r.ms)}
+              className={cn('tap h-7 rounded border px-2 font-mono text-xs', interval === r.ms ? 'border-accent text-accent-fg' : 'border-line-strong text-muted hover:text-fg')}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
       </div>
-      {row.mcIssue ? (
+      {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
         <p className="grid place-items-center rounded border border-dashed border-line px-4 text-center text-sm text-subtle" style={{ height: wide ? 300 : 220 }}>
-          Chart paused: the market cap and bonding curve can't both be right, so neither is shown.
+          {mv === 'hidden'
+            ? "Chart paused: this coin's market cap and bonding curve can't both be right, and the market cap is the unreliable one."
+            : 'Mayhem coin: its market cap is right but the board does not send it yet, so the chart can\'t start. Fix planned (docs/LIVE_DATA_PLAN.md).'}
         </p>
       ) : (
-        <AreaChart points={shown} state={state} height={wide ? 300 : 220} markers={events} />
+        <CandleChart points={pts} intervalMs={interval} slots={Math.round(HISTORY_MS / interval)} height={wide ? 300 : 220} markers={events} flatText={flatText(row, pts)} />
       )}
       <p className="sr-only">
-        {shown.length >= 3 ? `Market cap from ${m(Math.min(...shown.map((p) => p.v)))} to ${m(Math.max(...shown.map((p) => p.v)))} since this page opened.` : 'Collecting live data for the chart.'}
+        {pts.length >= 2 ? `Market cap from ${m(Math.min(...pts.map((p) => p.v)))} to ${m(Math.max(...pts.map((p) => p.v)))} since you opened the page.` : 'The chart builds from when you opened the page.'}
       </p>
       {events.length > 0 && (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle">
@@ -192,7 +198,7 @@ export function CoinPopup({
         </ul>
       )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
-        <Stat label="Bonding curve" value={row.stage === 'graduated' ? 'Graduated' : row.curvePct !== null ? `${row.curvePct.toFixed(1)}%` : 'Unknown'} />
+        <Stat label="Bonding curve" value={row.stage === 'graduated' ? 'Graduated' : row.curvePct !== null && mv === 'ok' ? `${row.curvePct.toFixed(1)}%` : 'Curve unknown'} />
         {row.buys5m !== null && row.sells5m !== null && <Stat label="Buys / sells 5 min" value={`${row.buys5m} / ${row.sells5m}`} />}
         {row.buyers !== null && <Stat label="Buyers" value={String(row.buyers)} />}
       </dl>

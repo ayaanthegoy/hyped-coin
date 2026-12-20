@@ -1,0 +1,156 @@
+# Live data plan (Part B): plan only
+
+**Status:** plan, not built. Nothing here is built until after the Study III analysis (26 Dec 2026) and the user's
+approval. Then it goes out in **one deploy**, logged as an incident because it restarts the recorder.
+**Written:** 20 Dec 2026, after the Part A chart debugging below.
+
+## What Part A showed (measured 20 Dec, local server, live pump.fun data)
+
+| Measurement | Result |
+|---|---|
+| Board refresh in the browser | Every 3 s, regular (31 refreshes in 93 s, largest gap 3.0 s); about 730 KB per refresh |
+| Market-cap points per tile (3 s polling) | 20 after 1 min, 100 after 5 min, for coins that stay on the board with a usable market cap |
+| How often an on-curve price changes | Of 141 on-curve New coins, **18 moved at all** in 30 s. The 10 busiest: 2 changed about every 2 s (median gap 2.0–2.1 s; across all 10, 48 of 65 gaps between changes were under 3 s); the other 8 changed 0–6 times in 2 min |
+| Distinct values per minute (1 s sampling, 10 busiest on-curve New coins) | STOMPY 12 / 21, LITTLEHE 11 / 7, ELVES 2 / 6, beer 3 / 0 (then flagged), HOPEIUM 2 / 1, Noco 1 / 2, CNN 1 / 1, WEAR, RIDEZ and lmd left the board |
+| 10 highest-buyer New coins (1 s, 2 min) | 1 change each, all at the same instant: SOL/USD moving $59.36 → $59.41, **not a trade** |
+| Graduated and other-launchpad coins (DexScreener) | About one change a minute (median gap 59–61 s) |
+| Coins dropping off the board | 4 of the 24 newest New coins disappeared within 3–18 s (curve account read came back empty → `status = 'gone'`) |
+| Mayhem coins | 57 of 66 "inconsistent" New coins are mayhem coins. Their market cap matched DexScreener for 23 of 24 checked; only the curve % is wrong. The board blanks their market cap anyway (`server/launch/boardEnrich.ts:16`) |
+| Local server with one extra client polling the full board every 1 s | CPU about 20% → 20–30% of one core (periodic 60–78% spikes are recorder work, present without it too); RSS 690–800 MB either way (GC noise) |
+
+**Conclusions.** 1-second candles are worth having only for the few coins trading every second or two. Polling
+the whole 730 KB board every second per viewer is not acceptable in production, so per-second updates need a
+visible-coins-only push from the server (B3 below). The frontend now builds candles from each coin's SOL market
+cap, so SOL/USD moves no longer draw candles on coins nobody traded.
+
+## Build order (after 26 Dec)
+
+### B1. Read-only price-history endpoint (charts start with history)
+- `GET /api/coin/:mint/history?from=&interval=` returns `{ t, mcSol, mcUsd? }[]`, downsampled to at most 500 points.
+- **Source:** what the recorder already keeps, read-only. **It must not change what the recorder writes.**
+  - In memory: each coin's snapshot history (`samples`, about 11 minutes today).
+  - On disk: the day files `pumpfun-YYYY-MM-DD.ndjson` (minute snapshots in the first hour, 5-minute after).
+- **Index, not scans.** Scanning a 50–200 MB day file per request is too slow.
+  - A small in-memory index per tracked coin: a compact ring of `(t: uint32 seconds since launch, mcSol: float32)`, 8 bytes per point.
+  - Up to 60 minute points plus 276 five-minute points = 336 points ≈ 2.7 KB per coin.
+  - Filled from the same snapshot rows the recorder already writes, at the moment it writes them (no new file).
+- **Retention:** 24 h per coin, the same as the recorder's tracking window. Coins marked `gone` keep their history until 24 h.
+- **Plan gating:** the same as the board.
+- **Caching:** `Cache-Control: max-age=15`, so many viewers of one coin cost one build.
+
+### B2. Proper candles: 1s, 1m and 5m
+- **1m / 5m candles:** built on the server from B1 history plus live trades, as OHLC with a volume field.
+- **1s candles:** only from the live trade stream (B3), and only for coins in the subscription set.
+- **No carried-forward candles.** A second with no trade draws nothing. The chart says "No trades in this period"
+  rather than repeating the last price.
+- **Graduated coins:** priced from DexScreener about once a minute. They stay 1m / 5m only, labelled "updates
+  about every minute". No 1s bars from repeated values.
+- **The frontend keeps its Part A candle code.** Only its input changes, from "samples this page saw" to
+  "history plus live".
+
+### B3. Per-second updates for visible coins
+- **Server-Sent Events** at `GET /api/live?mints=a,b,c`: one connection per browser tab.
+- **What the browser asks for:**
+  - the mints on screen (one page, at most 24),
+  - the open pop-up coin,
+  - the watchlist (at most 50).
+  - It re-subscribes when the view changes, debounced 1 s.
+- **What the server pushes:** per subscribed mint, at most once a second:
+  - `{ t, mcSol, mcUsd, curvePct, buys1s, sells1s, volSol1s }`, only when something changed;
+  - a heartbeat every 15 s.
+- **Source:** the existing pump.fun trade stream (`PumpTradeFeed`, logsSubscribe) and bonding-curve state, which
+  the recorder already decodes. Nothing new to subscribe to.
+- **Limits:**
+  - per connection: 80 mints;
+  - per user: 3 connections;
+  - in total: 300 connections and 2,000 distinct subscribed mints.
+  - Past a limit, the server answers `429` with a reason, and the page falls back to 3 s polling.
+- **The board's 3 s poll stays** for the list itself (new coins, signals, flags). The stream only makes visible
+  prices move faster.
+
+### B4. Live trades in the pop-up
+- The SSE stream also carries trades for **the open coin only** (one mint per connection):
+  - fields: time, side, SOL, short wallet (`AbC…xYz`), tags;
+  - tags: `bot` (BotTracker), `first-minute sniper` (bought in the creation slot or the next 2), `creator`.
+- **Server buffer:** a per-coin ring of the last 5 minutes of trades, kept **only while at least one viewer has
+  that coin open**, capped at 500 trades.
+  - Freed 60 s after the last viewer leaves.
+  - **The old all-coins trade buffer (`BOARD_TRADE_WINDOW`) stays off.**
+- **On connect:** a backfill of up to the last 100 trades, if the ring exists.
+
+### B5. The board sends the market cap of mayhem coins
+- A one-line change in `checkMarketCap`:
+  - for `mayhem` coins flagged inconsistent, blank only `curvePct` and keep `mcUsd`;
+  - other flagged coins keep both blanked.
+- **The frontend is already built for it:** a market cap shows normally with "curve unknown" once `mcUsd` arrives
+  (`mcView` in `web/src/lib/coinView.ts`).
+- **Evidence:** the DexScreener comparison above (23 of 24 matched). Re-check on 10 coins before deploy.
+- This is display only: no score, signal or tested rule reads it.
+
+### B6. Coin metadata (logos) for active coins
+- The board sends `image` only after the recorder fetched the coin's metadata. That happens once a coin holds
+  0.5+ SOL or has a 40+ SOL market cap.
+  - On 20 Dec: 3 of 24 active New coins had a logo; 72 of 95 active graduated coins had one.
+- **Option A:** fetch metadata as soon as the recorder sees a buy, with the existing metadata queue and rate limit.
+- **Option B:** an image proxy endpoint (`/api/img/:mint`) that fetches, resizes and caches.
+  - It also stops browsers from contacting arbitrary third-party image hosts chosen by coin creators.
+- Option B is preferred (privacy and speed). Memory: 64×64 WebP at about 3 KB × 2,000 cached = 6 MB, LRU.
+
+## Memory budget
+
+**The limit:** the server has about 1 GB; today's peak is 55–65%, so about 350–450 MB is free. **Target: these
+features add at most 120 MB at peak**, so the peak stays under about 77%.
+
+**Estimates for about 50 active coins and 100 viewers:**
+
+| Item | Estimate | Cap |
+|---|---|---|
+| B1 history index | 2.7 KB × all coins tracked in 24 h (about 11,500) ≈ **31 MB** | Drop coins at 24 h |
+| B2 1m / 5m candle cache | 50 coins × 2 intervals × 300 candles × 48 B ≈ **1.5 MB** | Built on demand, LRU 500 coins |
+| B3 SSE connections | 100 × (about 20 KB socket + 2 KB subscription state) ≈ **2.2 MB**; at the 300-connection cap ≈ 6.6 MB | 300 connections |
+| B3 per-mint live state | 2,000 mints × 200 B ≈ **0.4 MB** | 2,000 mints |
+| B4 trade rings | 50 open coins × 500 trades × 120 B ≈ **3 MB** | 500 trades, freed 60 s after the last viewer |
+| B6 image cache | about **6 MB** | 2,000 images, LRU |
+| **Total** | **about 45 MB typical; about 55 MB at every cap** | |
+
+**How to measure before deploying:**
+1. **Baseline.** Run the server locally with live data and production settings (recorder on, `--max-old-space-size`
+   matching production) for 60 minutes. Log `process.memoryUsage()` every 30 s: rss, heapUsed and external.
+2. **With load.** Turn the features on and repeat with a load script:
+   - 100 SSE clients, each subscribed to 24 visible mints plus 1 open coin, re-subscribing every 30 s;
+   - 20 history requests per second.
+3. **Pass.** Peak heapUsed is at most baseline + 120 MB; nothing still rising at the end of the 60 minutes; the
+   board refresh p95 doesn't get slower.
+4. **After deploy.** `scripts/server-watch.ts` keeps its memory alert; add the SSE connection count and subscribed
+   mints to `/api/research/status`.
+
+## Accuracy
+
+- **Price sources:**
+  - on-curve coins: the last trade's virtual reserves (already used, right for mayhem coins too);
+  - graduated coins: the DEX snapshot (DexScreener) about once a minute;
+  - USD values: the current SOL/USD price.
+  - Candles use the SOL market cap, so a SOL/USD move is not a candle.
+- **Stale detection:**
+  - every value carries its time;
+  - the page shows "data as of HH:MM:SS" when the newest value is over 10 s old (on-curve) or over 3 min old (DexScreener);
+  - a tile's Live dot turns grey.
+- **If the stream drops:**
+  - the browser reconnects with backoff (1 s, 2 s, 5 s, then every 10 s) and keeps 3 s polling meanwhile;
+  - on reconnect the server backfills the last 60 s of per-second values for the subscribed mints;
+  - the header shows "Live stream reconnecting · prices every 3 s".
+  - If the server's own trade feed is down (`tradeFeed: false`), the existing warning stays and 1s candles pause.
+
+## Off switch and rollout
+
+- **Config switch:** the setting `LIVE_STREAM` (on / off) lives in a new small runtime flags file on the data volume
+  (`flags.json`), re-read every 60 s.
+  - Turning it off makes `/api/live` answer `503 { fallback: 'poll' }`; the page falls back to 3 s polling.
+  - No redeploy, no restart.
+  - History (B1) has its own switch, `PRICE_HISTORY`.
+- **Rollout:**
+  1. Build and test locally after 26 Dec, with the memory test above.
+  2. Ask the user for the deploy OK.
+  3. **One deploy** after Study III, logged in the study report as an incident: it restarts the recorder.
+  4. After the deploy: check memory, connections, and that the recorder resumed (heartbeat, row counts) within
+     15 minutes. Turn `LIVE_STREAM` off at the first sign of memory growth.

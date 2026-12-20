@@ -8,10 +8,11 @@ import type { BoardRow } from '../../../../shared/types';
 import { BOARD_MS, useBoardFeed } from '../../hooks/useBoardFeed';
 import { activeChips, type BoardSetup, type ColumnKey, decodeSetup, defaultSetup, encodeSetup, matches, SORTS, type SortKey } from '../../lib/boardFilters';
 import { capNote, matchesQuery } from '../../lib/display';
-import { isDead, passesTier, stableOrder, TIER_OPTIONS, type TierFilter } from '../../lib/coinView';
+import { passesTier, stableOrder, TIER_OPTIONS, trapReason, type TierFilter } from '../../lib/coinView';
 import { usePlan } from '../../lib/plan';
 import { useWatchlist } from '../../lib/watchlist';
 import { Button } from '../../ui/Button';
+import { Menu } from '../../ui/Menu';
 import { Dialog } from '../../ui/Dialog';
 import { cn } from '../../ui/cn';
 import { Segmented } from '../../ui/Tabs';
@@ -33,8 +34,9 @@ const STAGES: { key: ColumnKey; title: string; hint: string }[] = [
 ];
 type Preset = { name: string; setup: BoardSetup; view?: ViewSetup };
 const PAGE = 24;
-const SETUP_KEY = 'hc-board-setup';
-const VIEW_KEY = 'hc-board-view';
+/** v2 (20 Dec): new defaults (New sorted by signal then activity, traps hidden); older saved setups are not reused. */
+const SETUP_KEY = 'hc-board-setup-v2';
+const VIEW_KEY = 'hc-board-view-v2';
 const PRESETS_KEY = 'hc-board-presets';
 const UNIT_KEY = 'hc-board-unit';
 
@@ -135,31 +137,32 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
     setOpenMint(null);
   }, []);
 
-  // Rows per stage after filters, tier, dead and search, sorted.
+  // Rows per stage after traps, filters, tier and search, sorted (sort keys computed once per row).
   const rows = data?.rows ?? [];
   const lists = useMemo(() => {
-    const out = {} as Record<ColumnKey, { sorted: BoardRow[]; total: number; dead: number }>;
+    const out = {} as Record<ColumnKey, { sorted: BoardRow[]; total: number; traps: { 'red-flag': number; collapsed: number; dead: number } }>;
     for (const s of STAGES) {
       const inStage = rows.filter((r) => r.stage === s.key);
       const c = setup[s.key];
       const sorter = SORTS.find((x) => x.key === c.sort) ?? SORTS[0];
-      let dead = 0;
-      const sorted = inStage
-        .filter((r) => {
-          if (!view.showDead && isDead(r)) {
-            dead++;
-            return false;
-          }
-          return matches(r, c.filters, now) && passesTier(r, view.tier, now) && (!query.trim() || matchesQuery(query, [r.name, r.symbol, r.mint]));
-        })
-        .sort((a, b) => sorter.get(b) - sorter.get(a));
-      out[s.key] = { sorted, total: inStage.length, dead };
+      const traps = { 'red-flag': 0, collapsed: 0, dead: 0 };
+      const kept: { r: BoardRow; k: number }[] = [];
+      for (const r of inStage) {
+        const trap = view.showTraps ? null : trapReason(r);
+        if (trap) {
+          traps[trap]++;
+          continue;
+        }
+        if (matches(r, c.filters, now) && passesTier(r, view.tier, now) && (!query.trim() || matchesQuery(query, [r.name, r.symbol, r.mint]))) kept.push({ r, k: sorter.get(r) });
+      }
+      kept.sort((a, b) => b.k - a.k);
+      out[s.key] = { sorted: kept.map((x) => x.r), total: inStage.length, traps };
     }
     return out;
-  }, [rows, setup, view.tier, view.showDead, query, now]);
+  }, [rows, setup, view.tier, view.showTraps, query, now]);
 
   // Stable order: rebuilt only when the reader changes the view or presses "show".
-  const key = JSON.stringify([col, view.tier, view.showDead, query, showTick]);
+  const key = JSON.stringify([col, view.tier, view.showTraps, query, showTick]);
   const list = lists[stage];
   const rebuild = orderKey.current[stage] !== key;
   const { order, pending } = stableOrder(orders.current[stage], list.sorted.map((r) => r.mint), rebuild);
@@ -184,36 +187,48 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
   }, [visibleKey, watched, openMint, feed.setKeep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updateCol = (patch: Partial<BoardSetup[ColumnKey]>) => setSetup((s) => ({ ...s, [stage]: { ...s[stage], ...patch } }));
-  const chips = activeChips(col.filters).length + (view.tier ? 1 : 0) + (view.showDead ? 1 : 0);
+  const chips = activeChips(col.filters).length + (view.tier ? 1 : 0);
+  const trapCount = list.traps['red-flag'] + list.traps.collapsed + list.traps.dead;
+  const showTrapsToggle = (
+    <label className="tap inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted">
+      <input type="checkbox" checked={view.showTraps} onChange={(e) => setView((v) => ({ ...v, showTraps: e.target.checked }))} className="h-4 w-4 accent-[rgb(var(--c-accent))]" />
+      Show traps
+    </label>
+  );
   const sortLabel = SORTS.find((s) => s.key === col.sort)?.label ?? 'Newest';
   const openRow = openMint ? byMint.get(openMint) ?? feed.lastRows.get(openMint) ?? null : null;
   const savePresets = (next: Preset[]) => {
     setPresets(next);
     save(PRESETS_KEY, JSON.stringify(next));
   };
+  const copyLink = () =>
+    navigator.clipboard
+      .writeText(window.location.href.replace(/\/coin\/[^/#]+/, ''))
+      .then(() => show('Link copied: it opens the board with these filters'))
+      .catch(() => show('Could not copy: your browser blocked clipboard access'));
   const status = feed.error ? `✕ ${feed.error}` : frozen ? '❚❚ Frozen' : '● Live';
 
   return (
     <div>
       <header className="sticky top-0 z-sticky border-b border-line bg-bg">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 md:flex-nowrap lg:px-8">
+          <div className="flex shrink-0 items-center gap-2">
             <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0" aria-hidden>
               <rect width="24" height="24" rx="6" fill="rgb(var(--c-accent))" />
               <path d="M8 6.5v11M16 6.5v11M8 12h8" stroke="rgb(var(--c-on-accent))" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
             <h1 className="whitespace-nowrap text-lg font-bold tracking-tight">HypedCoin</h1>
-            {info && <PlanChip plan={info.plan} className="hidden sm:inline" />}
+            {info && <PlanChip plan={info.plan} className="hidden xl:inline" />}
           </div>
           {nav}
-          <span role="status" className={cn('num whitespace-nowrap font-mono text-xs', feed.error ? 'text-danger' : frozen ? 'text-warning' : 'text-accent-fg')}>
+          <span role="status" className={cn('num shrink-0 whitespace-nowrap font-mono text-xs', feed.error ? 'text-danger' : frozen ? 'text-warning' : 'text-accent-fg')}>
             {status}
-            {!feed.error && !frozen && <span className="hidden sm:inline"> · every {BOARD_MS / 1000} s</span>}
+            {!feed.error && !frozen && <span className="hidden xl:inline"> · every {BOARD_MS / 1000} s</span>}
           </span>
 
-          <div className="order-last flex w-full items-center gap-2 lg:order-none lg:ml-auto lg:w-auto">
-            <label htmlFor="coin-search" className="shrink-0 text-xs text-subtle">
-              Search <kbd className="hidden font-mono lg:inline">/</kbd>
+          <div className="order-last flex w-full min-w-0 items-center gap-2 md:order-none md:ml-auto md:w-auto">
+            <label htmlFor="coin-search" className="shrink-0 text-xs text-subtle md:sr-only xl:not-sr-only">
+              Search <kbd className="hidden font-mono xl:inline">/</kbd>
             </label>
             <input
               id="coin-search"
@@ -221,30 +236,41 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Name, ticker or address"
-              className="tap h-9 min-w-0 flex-1 rounded border border-line-strong bg-surface px-3 text-sm placeholder:text-subtle lg:w-64 lg:flex-none"
+              placeholder="Search name, ticker or address"
+              className="tap h-9 min-w-0 flex-1 rounded border border-line-strong bg-surface px-3 text-sm placeholder:text-subtle md:w-44 md:flex-none xl:w-64"
             />
-            <Button size="md" onClick={() => setFiltering(true)} aria-haspopup="dialog">
+            <Button size="md" className="shrink-0" onClick={() => setFiltering(true)} aria-haspopup="dialog">
               Filters{chips ? ` · ${chips}` : ''}
-              <span className="hidden sm:inline"> · {sortLabel}</span>
+              <span className="hidden xl:inline"> · {sortLabel}</span>
             </Button>
           </div>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <Button size="sm" className="hidden w-[7.5rem] sm:inline-flex" disabled={!pending.length || frozen} onClick={() => setShowTick((n) => n + 1)}>
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+            <Button size="sm" className="hidden w-[7.5rem] min-[900px]:inline-flex" disabled={!pending.length || frozen} onClick={() => setShowTick((n) => n + 1)}>
               {pending.length ? `${pending.length} new · show` : 'No new coins'}
             </Button>
-            <Button size="sm" className="hidden sm:inline-flex" aria-pressed={frozen} onClick={() => feed.setFrozen(!frozen)} title={frozen ? 'Resume live updates' : 'Stop all updates and requests'}>
+            <Button size="sm" className="hidden min-[900px]:inline-flex" aria-pressed={frozen} onClick={() => feed.setFrozen(!frozen)} title={frozen ? 'Resume live updates' : 'Stop all updates and requests'}>
               Freeze
             </Button>
-            <Button size="sm" className="hidden sm:inline-flex" onClick={() => setAlerts(true)}>
+            <Button size="sm" className="hidden 2xl:inline-flex" onClick={() => setAlerts(true)}>
               Alerts{info && !info.alerts && <PlanChip plan="elite" className="ml-1" />}
             </Button>
             {info && info.plan !== 'elite' && (
-              <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} className="tap hidden h-8 items-center whitespace-nowrap rounded bg-accent px-3 text-xs font-semibold text-accent-on hover:brightness-110 sm:inline-flex">
+              <a href={upgradeLink(info.plan === 'free' ? 'pro' : 'elite')} className="tap hidden h-8 items-center whitespace-nowrap rounded bg-accent px-3 text-xs font-semibold text-accent-on hover:brightness-110 2xl:inline-flex">
                 Upgrade
               </a>
             )}
+            <span className="hidden sm:inline 2xl:hidden">
+              <Menu
+                label="More"
+                button={<span className="text-xs font-medium">More</span>}
+                items={[
+                  { kind: 'action', label: info && !info.alerts ? 'Alerts (Elite)' : 'Alerts', onSelect: () => setAlerts(true) },
+                  ...(info && info.plan !== 'elite' ? [{ kind: 'action' as const, label: 'Upgrade', onSelect: () => window.location.assign(upgradeLink(info.plan === 'free' ? 'pro' : 'elite')) }] : []),
+                  { kind: 'action', label: 'Copy link to this view', onSelect: copyLink },
+                ]}
+              />
+            </span>
             <WalletButton />
           </div>
         </div>
@@ -280,11 +306,12 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-subtle">
           <p className="num">
             Showing {order.length} of {list.total} {STAGES.find((s) => s.key === stage)!.title.toLowerCase()} coins
-            {list.dead > 0 && ` · ${list.dead} dead hidden (no trades, no volume)`}
+            {!view.showTraps && trapCount > 0 && ` · ${trapCount} traps hidden (${[list.traps.collapsed && `${list.traps.collapsed} collapsed`, list.traps['red-flag'] && `${list.traps['red-flag']} red flag${list.traps['red-flag'] === 1 ? '' : 's'}`, list.traps.dead && `${list.traps.dead} dead`].filter(Boolean).join(', ')})`}
             {view.tier ? ` · signal ${view.tier}+ only` : ''}
           </p>
           {stage === 'new' && capNote(data?.newestCap, data?.tracked) && <p>{capNote(data?.newestCap, data?.tracked)}</p>}
-          <div className="flex items-center gap-2 sm:hidden">
+          {showTrapsToggle}
+          <div className="flex items-center gap-2 min-[900px]:hidden">
             <Button size="sm" disabled={!pending.length || frozen} onClick={() => setShowTick((n) => n + 1)}>
               {pending.length ? `${pending.length} new · show` : 'No new coins'}
             </Button>
@@ -295,16 +322,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Segmented label="View as" hideLabel value={view.layout} onChange={(l) => setView((v) => ({ ...v, layout: l }))} options={[{ value: 'tiles', label: 'Tiles' }, { value: 'table', label: 'Table' }]} />
             <Segmented label="Values in" hideLabel value={unit} onChange={setUnit} options={[{ value: 'usd', label: 'USD' }, { value: 'sol', label: 'SOL' }]} />
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() =>
-                navigator.clipboard
-                  .writeText(window.location.href.replace(/\/coin\/[^/#]+/, ''))
-                  .then(() => show('Link copied: it opens the board with these filters'))
-                  .catch(() => show('Could not copy: your browser blocked clipboard access'))
-              }
-            >
+            <Button size="sm" variant="ghost" className="2xl:inline-flex sm:hidden" onClick={copyLink}>
               Copy link
             </Button>
           </div>
@@ -340,7 +358,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
                     className="min-h-6 text-accent-fg underline"
                     onClick={() => {
                       updateCol({ filters: defaultSetup()[stage].filters });
-                      setView((v) => ({ ...v, tier: 0, showDead: false }));
+                      setView((v) => ({ ...v, tier: 0 }));
                       setQuery('');
                     }}
                   >
@@ -355,7 +373,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
             <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]" aria-label="Coins">
               {visible.map((r) => (
                 <li key={r.mint}>
-                  <Tile row={r} points={feed.history.get(r.mint)} now={now} unit={unit} solUsd={data.solUsd} safetyLocked={safetyLocked} onOpen={openCoin} />
+                  <Tile row={r} gone={!byMint.has(r.mint)} points={feed.history.get(r.mint)} now={now} unit={unit} solUsd={data.solUsd} safetyLocked={safetyLocked} onOpen={openCoin} />
                 </li>
               ))}
             </ul>
@@ -416,10 +434,10 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
               options={TIER_OPTIONS.map((t) => ({ value: String(t), label: t ? `${t}+` : 'Any' }))}
             />
             <label className="flex cursor-pointer items-start gap-2.5 text-[13px]">
-              <input type="checkbox" checked={view.showDead} onChange={(e) => setView((v) => ({ ...v, showDead: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-accent))]" />
+              <input type="checkbox" checked={view.showTraps} onChange={(e) => setView((v) => ({ ...v, showTraps: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-accent))]" />
               <span>
-                Show dead coins
-                <span className="block text-[11px] text-ink-400">No trades and no volume in the last 5 minutes (only coins where the trade feed can tell).</span>
+                Show traps
+                <span className="block text-[11px] text-ink-400">Collapsed coins, coins with red flags, and dead coins (no trades and no volume in 5 minutes, only where the trade feed can tell). Hidden by default.</span>
               </span>
             </label>
           </section>
@@ -471,7 +489,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
               variant="ghost"
               onClick={() => {
                 setSetup(defaultSetup());
-                setView((v) => ({ ...defaultView(), stage: v.stage, layout: v.layout }));
+                setView((v) => ({ ...defaultView(), stage: v.stage, layout: v.layout, showTraps: v.showTraps }));
               }}
             >
               Reset all filters

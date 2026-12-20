@@ -5,14 +5,15 @@
  */
 import { memo } from 'react';
 import type { BoardRow } from '../../../../shared/types';
-import { badgeText, changeOver, coinState, displayName, reasonLine, tileNameDetail, type CoinState, type Point } from '../../lib/coinView';
+import { changeText, flatText, mcView, badgeText, changeOver, coinState, displayName, reasonLine, tileNameDetail, type CoinState, type Point } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
-import { age, money, pct as rawPct, type Unit } from '../board/format';
-import { AreaChart } from './AreaChart';
+import { age, money, type Unit } from '../board/format';
+import { CandleChart } from './CandleChart';
 import { CoinLogo } from './CoinLogo';
 
-/** Percent change; a change that rounds to zero reads 0.0%, never −0.0%. */
-const pct = (v: number | null, d = 1) => rawPct(v !== null && Math.abs(v) < 0.5 * 10 ** -d ? 0 : v, d);
+
+/** Tile candles: 30 seconds (20 across, the last 10 minutes). */
+export const TILE_CANDLE_MS = 30_000;
 
 export const STAGE_LABEL: Record<BoardRow['stage'], string> = { new: 'New', stretch: 'Final stretch', graduated: 'Graduated' };
 
@@ -33,6 +34,7 @@ function TileView({
   solUsd,
   safetyLocked,
   onOpen,
+  gone = false,
 }: {
   row: BoardRow;
   points: Point[] | undefined;
@@ -41,6 +43,8 @@ function TileView({
   solUsd: number | null;
   safetyLocked: boolean;
   onOpen: (mint: string) => void;
+  /** The coin is no longer on the board: the tile shows its last values and says so. */
+  gone?: boolean;
 }) {
   const state = coinState(row, now);
   const name = displayName(row);
@@ -48,6 +52,7 @@ function TileView({
   const reason = reasonLine(row, safetyLocked);
   const calls = row.telegram?.calls.length ?? 0;
   const badge = badgeText(row, now);
+  const mv = mcView(row);
   return (
     <article className={cn('relative flex flex-col gap-2 rounded-lg border bg-surface p-3 transition-colors hover:bg-surface-2', BORDER[state])}>
       <div className="flex items-start gap-2.5">
@@ -74,38 +79,46 @@ function TileView({
       </div>
 
       <div className="flex items-baseline gap-2" aria-hidden>
-        {row.mcIssue ? (
+        {mv === 'hidden' ? (
           <span className="text-sm text-subtle">Market cap hidden: price data inconsistent</span>
+        ) : mv === 'mayhem-not-sent' ? (
+          <span className="text-sm text-subtle">Mayhem coin: market cap not on the board yet</span>
         ) : (
           <span className="num font-mono text-xl font-semibold text-fg">{money(row.mcUsd, unit, solUsd)}</span>
         )}
-        {ch1m !== null && !row.mcIssue && (
-          <span className={cn('num font-mono text-sm', ch1m > 0 ? 'text-accent-fg' : ch1m < 0 ? 'text-danger' : 'text-subtle')}>
-            {pct(ch1m)} <span className="text-subtle">1m</span>
+        {ch1m !== null && (
+          <span className={cn('num whitespace-nowrap font-mono text-sm', ch1m > 0 ? 'text-accent-fg' : ch1m < 0 ? 'text-danger' : 'text-subtle')}>
+            {changeText(ch1m)} <span className="text-subtle">1m</span>
           </span>
         )}
-        {!row.mcIssue && <span className="ml-auto text-xs text-subtle">market cap</span>}
+        {gone ? (
+          <span className="ml-auto whitespace-nowrap text-xs text-warning">left the board · last values</span>
+        ) : (
+          (mv === 'ok' || mv === 'curve-unknown') && <span className="ml-auto whitespace-nowrap text-xs text-subtle">{row.source === 'dexscreener' ? 'updates ~1 min' : 'market cap'}</span>
+        )}
       </div>
 
-      {row.mcIssue ? (
+      {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
         <div aria-hidden className="grid h-[140px] place-items-center rounded border border-dashed border-line px-4 text-center text-xs text-subtle">
-          Chart paused while the market cap and bonding curve disagree
+          {mv === 'hidden' ? 'Chart paused while the market cap is unreliable' : 'Chart starts once the board sends this coin\'s market cap'}
         </div>
       ) : (
-        <AreaChart points={points} state={state} height={140} />
+        <CandleChart points={points} intervalMs={TILE_CANDLE_MS} slots={20} height={140} flatText={flatText(row, points)} />
       )}
 
       <div aria-hidden>
         {row.stage === 'graduated' ? (
           <p className="text-xs text-subtle">Graduated to PumpSwap</p>
-        ) : row.curvePct !== null ? (
+        ) : row.curvePct !== null && mv === 'ok' ? (
           <div className="flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
               <div className="h-full rounded-full bg-accent/70" style={{ width: `${Math.min(100, row.curvePct)}%` }} />
             </div>
             <span className="num font-mono text-xs text-muted">curve {Math.round(row.curvePct)}%</span>
           </div>
-        ) : null}
+        ) : (
+          <p className="text-xs text-subtle">curve unknown</p>
+        )}
       </div>
 
       <p className="flex flex-wrap gap-x-3 font-mono text-xs text-muted" aria-hidden>

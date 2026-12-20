@@ -40,6 +40,7 @@ export function useBoardFeed(): BoardFeed {
   const lastRows = useRef(new Map<string, BoardRow>());
   const history = useRef(new Map<string, Point[]>());
   const keep = useRef(new Set<string>());
+  const latest = useRef<{ rows: BoardRow[]; t: number; solUsd: number | null } | null>(null);
 
   const setFrozen = useCallback((v: boolean) => {
     setFrozenState(v);
@@ -51,9 +52,16 @@ export function useBoardFeed(): BoardFeed {
   }, []);
 
   const setKeep = useCallback((mints: Set<string>) => {
+    const added = [...mints].filter((m) => !keep.current.has(m));
     keep.current = mints;
     // Coins that left the view lose their history straight away.
     for (const m of [...history.current.keys()]) if (!mints.has(m)) history.current.delete(m);
+    // Coins that just came into view start from the data already on screen, not from the next refresh.
+    const l = latest.current;
+    if (l && added.length) {
+      const add = new Set(added);
+      recordHistory(history.current, l.rows.filter((r) => add.has(r.mint)), mints, l.t, l.solUsd);
+    }
   }, []);
 
   useEffect(() => {
@@ -69,7 +77,8 @@ export function useBoardFeed(): BoardFeed {
           if (stop) return;
           const t = Date.now();
           for (const row of d.rows) lastRows.current.set(row.mint, row);
-          recordHistory(history.current, d.rows, keep.current, t);
+          recordHistory(history.current, d.rows, keep.current, t, d.solUsd);
+          latest.current = { rows: d.rows, t, solUsd: d.solUsd };
           setData(d);
           setError(null);
           setNow(t);

@@ -1,12 +1,10 @@
 /** Table view: the same coins and order as the tiles, as a real table. The coin name opens the pop-up. */
 import type { BoardRow } from '../../../../shared/types';
-import { badgeText, changeOver, coinState, displayName, reasonLine, tileNameDetail, type Point } from '../../lib/coinView';
+import { badgeText, changeOver, changeText, mcView, coinState, displayName, reasonLine, tileNameDetail, type Point } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
-import { age, money, pct as rawPct, type Unit } from '../board/format';
+import { age, money, type Unit } from '../board/format';
 import { CoinLogo } from './CoinLogo';
 
-/** Percent change; a change that rounds to zero reads 0.0%, never −0.0%. */
-const pct = (v: number | null, d = 1) => rawPct(v !== null && Math.abs(v) < 0.5 * 10 ** -d ? 0 : v, d);
 import { BADGE, STAGE_LABEL } from './Tile';
 
 const th = 'whitespace-nowrap px-3 py-2 text-left text-xs font-semibold text-subtle';
@@ -68,9 +66,9 @@ export function CoinTable({
                 <td className={td}>
                   <span className={cn('num rounded px-1.5 py-0.5 font-mono text-xs', BADGE[state])}>{badgeText(r, now)}</span>
                 </td>
-                <td className={cn(td, 'num text-right font-mono')}>{r.mcIssue ? 'Inconsistent' : money(r.mcUsd, unit, solUsd)}</td>
-                <td className={cn(td, 'num text-right font-mono', ch === null ? 'text-subtle' : ch > 0 ? 'text-accent-fg' : ch < 0 ? 'text-danger' : '')}>{ch === null ? '' : pct(ch)}</td>
-                <td className={cn(td, 'num text-right font-mono')}>{r.stage === 'graduated' ? 'Graduated' : r.curvePct === null ? '' : `${Math.round(r.curvePct)}%`}</td>
+                <td className={cn(td, 'num text-right font-mono')}>{mcView(r) === 'hidden' ? 'Hidden (unreliable)' : mcView(r) === 'mayhem-not-sent' ? 'Not sent yet' : money(r.mcUsd, unit, solUsd)}</td>
+                <td className={cn(td, 'num text-right font-mono', ch === null ? 'text-subtle' : ch > 0 ? 'text-accent-fg' : ch < 0 ? 'text-danger' : '')}>{ch === null ? '' : changeText(ch)}</td>
+                <td className={cn(td, 'num text-right font-mono')}>{r.stage === 'graduated' ? 'Graduated' : r.curvePct === null || r.mcIssue ? 'Unknown' : `${Math.round(r.curvePct)}%`}</td>
                 <td className={cn(td, 'num text-right font-mono')}>{r.buys5m !== null && r.sells5m !== null ? `${r.buys5m}/${r.sells5m}` : ''}</td>
                 <td className={cn(td, 'num text-right font-mono')}>{r.buyers ?? ''}</td>
                 <td className={cn(td, 'num text-right font-mono')}>{r.telegram?.calls.length ?? 0}</td>
