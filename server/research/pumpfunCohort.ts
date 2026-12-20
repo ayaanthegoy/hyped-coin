@@ -218,6 +218,20 @@ export class PumpfunCohort {
    * already has; they change nothing it writes.
    */
   priceListener: { snapshot(mint: string, t: number, mcSol: number): void; trade(mint: string, t: number, mcSol: number, sol: number): void } | null = null;
+  /** Hook failures (caught; never reach the recorder). */
+  priceHookErrors = 0;
+
+  /** Run a price hook; any error is counted and logged (throttled), never thrown into the recorder. */
+  private priceHook(call: (l: NonNullable<PumpfunCohort['priceListener']>) => void): void {
+    const l = this.priceListener;
+    if (!l) return;
+    try {
+      call(l);
+    } catch (err) {
+      this.priceHookErrors++;
+      if (this.priceHookErrors <= 5 || this.priceHookErrors % 1_000 === 0) log.warn(`price history hook failed (${this.priceHookErrors} so far, recording unaffected): ${(err as Error)?.message ?? String(err)}`);
+    }
+  }
   private smart: ReadonlySet<string> = new Set();
   private tradeRows = 0;
   // Dashboard view of the latest scores (not persisted).
@@ -275,8 +289,10 @@ export class PumpfunCohort {
     const firstBuy = ev.isBuy && !w.hasBought(ev.user);
     w.add(ev, slot);
     if (this.priceListener && c.status === 'curve') {
-      const mc = liveMcSol(c, w.lastMarketCap());
-      if (mc !== null) this.priceListener.trade(c.mint, now, mc, ev.sol);
+      this.priceHook((l) => {
+        const mc = liveMcSol(c, w.lastMarketCap());
+        if (mc !== null) l.trade(c.mint, now, mc, ev.sol);
+      });
     }
     if (!firstBuy || now - c.createdAt > HOUR) return;
     const row = JSON.stringify({ t: ev.ts * 1000, m: c.mint, w: ev.user, s: Math.round(ev.sol * 1e6) / 1e6, sl: slot });
@@ -753,7 +769,7 @@ export class PumpfunCohort {
 
   /** Update a coin's state at `now`, score it, and write a row if anything changed or a checkpoint passed. */
   private record(c: Coin, now: number, mc: number, rs: number): void {
-    this.priceListener?.snapshot(c.mint, now, mc);
+    this.priceHook((l) => l.snapshot(c.mint, now, mc));
     const age = now - c.createdAt;
     c.hist.push({ t: now, rs, mc });
     c.hist = c.hist.filter((h) => now - h.t <= 6 * MIN);

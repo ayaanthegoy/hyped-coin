@@ -12,10 +12,16 @@
  */
 import fs from 'node:fs';
 import readline from 'node:readline';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 
 const MIN = 60_000;
 export const RECENT_MS = 5 * MIN;
 export const RECENT_MAX = 600;
+const TRIM_CHUNK = 100;
+/** Board-priced coins (DexScreener rows): at most this many runs per coin in the 5-minute window (3 s sampling = 100). */
+export const BOARD_MAX = 120;
+/** Board refreshes further apart than this end a run (server busy, sampler paused). */
+const BOARD_GAP_MS = 10_000;
 export const SNAP_KEEP_MS = 24 * 60 * MIN + 10 * MIN;
 /** A snapshot gap longer than this ends a run (recorder down, coin paused). 5-minute cadence plus slack. */
 const SNAP_GAP_MS = 6 * MIN + 30_000;
@@ -58,12 +64,16 @@ export interface FeedProbe {
 export class PriceHistory {
   private readonly snaps = new Map<string, SnapRun[]>();
   private readonly recent = new Map<string, Recent>();
+  /** Coins only the board prices (DexScreener rows): the board's own value every refresh, as runs, 5 minutes. */
+  private readonly board = new Map<string, SnapRun[]>();
   /** Time from which the trade feed has been continuously up (null while down). */
   private feedUpSince: number | null = null;
   private lastReconnects = -1;
   /** Snapshot points before this time came from the day files (changes only), after it from live snapshots. */
   rebuiltUntil: number | null = null;
   readonly stats = { snapshots: 0, trades: 0, rebuildRows: 0, rebuildMs: 0, rebuildCut: false };
+  /** Bumped by clear(): a rebuild started before it discards its results. */
+  private generation = 0;
 
   // ── Hooks ──────────────────────────────────────────────────────────────────
 
@@ -94,11 +104,44 @@ export class PriceHistory {
       last.vol += sol;
     } else {
       r.changes.push({ t, p, k: 1, vol: sol });
-      if (r.changes.length > RECENT_MAX) {
+      // Trim in chunks (amortised O(1) per trade); reads use at most the newest RECENT_MAX.
+      if (r.changes.length > RECENT_MAX + TRIM_CHUNK) {
         r.changes.splice(0, r.changes.length - RECENT_MAX);
         r.keptFrom = r.changes[0].t;
       }
     }
+  }
+
+  /** The market cap the board computed for a coin it alone prices (USD, DexScreener rows). O(1) amortised. */
+  boardSample(mint: string, t: number, usd: number): void {
+    if (!(usd > 0)) return;
+    const p = Math.round(usd * 100) / 100;
+    let runs = this.board.get(mint);
+    if (!runs) this.board.set(mint, (runs = []));
+    const last = runs[runs.length - 1];
+    if (last && t <= last.t1) return;
+    if (last && last.p === p && t - last.t1 <= BOARD_GAP_MS) {
+      last.t1 = t;
+      last.n++;
+    } else {
+      runs.push({ t0: t, t1: t, p, n: 1 });
+      if (runs.length > BOARD_MAX + TRIM_CHUNK) runs.splice(0, runs.length - BOARD_MAX);
+    }
+  }
+
+  /** Last 5 minutes of a board-priced coin, as the page would have recorded it (USD). */
+  boardRuns(mint: string, now: number): WireRun[] | null {
+    const runs = this.board.get(mint);
+    if (!runs?.length) return null;
+    const from = now - RECENT_MS;
+    const out: WireRun[] = [];
+    for (const r of runs.slice(-BOARD_MAX)) {
+      if (r.t1 < from) continue;
+      const t0 = Math.max(r.t0, from);
+      const n = r.n > 1 && t0 > r.t0 ? Math.max(1, Math.round(r.n * ((r.t1 - t0) / Math.max(1, r.t1 - r.t0)))) : r.n;
+      out.push([t0, r.t1, r.p, n]);
+    }
+    return out.length ? out : null;
   }
 
   /** Track whether the trade feed has been up the whole time (called on a timer and before each build). */
@@ -127,6 +170,12 @@ export class PriceHistory {
       if (i > 0) r.changes.splice(0, i);
       if (r.lastT < now - SNAP_KEEP_MS) this.recent.delete(m);
     }
+    for (const [m, runs] of this.board) {
+      let i = 0;
+      while (i < runs.length && runs[i].t1 < cutoff) i++;
+      if (i) runs.splice(0, i);
+      if (!runs.length) this.board.delete(m);
+    }
   }
 
   // ── Reads ──────────────────────────────────────────────────────────────────
@@ -142,9 +191,14 @@ export class PriceHistory {
     if (!curve) return this.heldSnapshots(mint, now);
     if (this.feedUpSince === null) return null;
     const r = this.recent.get(mint);
-    const start = Math.max(now - RECENT_MS, this.feedUpSince, createdAt ?? 0, r?.keptFrom ?? 0);
+    let ch = r?.changes ?? [];
+    let keptFrom = r?.keptFrom ?? 0;
+    if (ch.length > RECENT_MAX) {
+      ch = ch.slice(ch.length - RECENT_MAX);
+      keptFrom = ch[0].t;
+    }
+    const start = Math.max(now - RECENT_MS, this.feedUpSince, createdAt ?? 0, keptFrom);
     if (now - start < PAGE_SAMPLE_MS) return null;
-    const ch = r?.changes ?? [];
     let i = 0;
     while (i < ch.length && ch[i].t <= start) i++;
     const atStart = i > 0 ? ch[i - 1].p : currentP !== null ? round4(currentP) : null;
@@ -207,15 +261,30 @@ export class PriceHistory {
     let n = 0;
     for (const runs of this.snaps.values()) n += 80 + runs.length * 56;
     for (const r of this.recent.values()) n += 96 + r.changes.length * 56;
+    for (const r of this.board.values()) n += 80 + r.length * 56;
     return n;
   }
 
-  counts(): { snapCoins: number; snapRuns: number; recentCoins: number; recentChanges: number } {
+  counts(): { snapCoins: number; snapRuns: number; recentCoins: number; recentChanges: number; boardCoins: number; boardRuns: number } {
     let snapRuns = 0;
     let recentChanges = 0;
+    let boardRuns = 0;
     for (const r of this.snaps.values()) snapRuns += r.length;
     for (const r of this.recent.values()) recentChanges += r.changes.length;
-    return { snapCoins: this.snaps.size, snapRuns, recentCoins: this.recent.size, recentChanges };
+    for (const r of this.board.values()) boardRuns += r.length;
+    return { snapCoins: this.snaps.size, snapRuns, recentCoins: this.recent.size, recentChanges, boardCoins: this.board.size, boardRuns };
+  }
+
+  /** Free everything (history switched off). */
+  clear(): void {
+    this.snaps.clear();
+    this.recent.clear();
+    this.board.clear();
+    this.feedUpSince = null;
+    this.lastReconnects = -1;
+    this.rebuiltUntil = null;
+    this.generation++;
+    Object.assign(this.stats, { snapshots: 0, trades: 0, rebuildRows: 0, rebuildMs: 0, rebuildCut: false });
   }
 
   // ── Restart ────────────────────────────────────────────────────────────────
@@ -228,11 +297,14 @@ export class PriceHistory {
    */
   async rebuildFrom(files: string[], now: number, budgetMs = 120_000): Promise<void> {
     const started = Date.now();
+    const gen = this.generation;
     const from = now - SNAP_KEEP_MS;
     // ISO times compare as text: rows older than the window are skipped before parsing.
     const fromIso = new Date(from).toISOString();
     const rows: Map<string, SnapRun[]> = new Map();
     let count = 0;
+    let kept = 0;
+    let cut = false;
     let slice = Date.now();
     // Newest file first, so a budget cut loses the oldest hours, not the latest.
     for (const file of [...files].reverse()) {
@@ -244,6 +316,10 @@ export class PriceHistory {
         if ((count & 255) === 0 && Date.now() - slice > 8) {
           await new Promise((r) => setImmediate(r));
           slice = Date.now();
+          if (gen !== this.generation) {
+            rl.close();
+            return;
+          }
           if (Date.now() - started > budgetMs) break;
         }
         if (line.length < 30 || line.slice(6, 30) < fromIso || !line.includes('"mc"') || line.includes('"ev"')) continue;
@@ -259,14 +335,17 @@ export class PriceHistory {
         let r = rows.get(o.mint);
         if (!r) rows.set(o.mint, (r = []));
         r.push({ t0: t, t1: t, p: round4(o.mc), n: 1 });
-        this.stats.rebuildRows++;
+        kept++;
       }
       rl.close();
       if (Date.now() - started > budgetMs) {
-        this.stats.rebuildCut = true;
+        cut = true;
         break;
       }
     }
+    if (gen !== this.generation) return; // switched off (and maybe on again) meanwhile: a newer rebuild owns the data
+    this.stats.rebuildRows = kept;
+    this.stats.rebuildCut = cut;
     // Older points go before whatever live snapshots arrived meanwhile.
     for (const [m, r] of rows) {
       r.sort((x, y) => x.t0 - y.t0);
@@ -286,8 +365,11 @@ export interface RecentResponse {
   base: number;
   solUsd: number | null;
   windowMs: number;
-  /** [mint, runs, source]: source "trades" (curve coins, from the trade feed) or "snapshots" (graduated). */
-  coins: [string, WireRun[], 'trades' | 'snapshots'][];
+  /**
+   * [mint, runs, source]: "trades" (curve coins, trade feed; SOL), "snapshots" (graduated recorder coins; SOL) or
+   * "board" (coins only the board prices, from DexScreener; USD).
+   */
+  coins: [string, WireRun[], 'trades' | 'snapshots' | 'board'][];
   /** Why some coins have none (feed down since …). */
   note: string | null;
 }
@@ -313,44 +395,120 @@ export interface HistorySource {
   solPriceUsd(): number | null;
 }
 
+export interface HistoryOptions {
+  /** Start with collection on (HISTORY=off turns it off at start; the admin switch changes it at run time). */
+  enabled?: boolean;
+  /** Size and event-loop report interval (default 5 min). */
+  reportMs?: number;
+}
+
+/** Work done between yields when building /api/recent (keeps each event-loop turn short). */
+const SLICE_MS = 8;
+
 /**
- * Attach a PriceHistory to the recorder: hooks, a feed probe every 5 s, pruning every minute, and a rebuild of
- * snapshot history from today's and yesterday's day files (read-only, in the background).
+ * Attach a PriceHistory to the recorder: hooks, a feed probe every 5 s, pruning every minute, a rebuild of snapshot
+ * history from today's and yesterday's day files (read-only, in the background), and a size / event-loop report.
+ * `setEnabled(false)` detaches the hooks and frees the memory at run time; the endpoints then answer 404 and the
+ * page builds charts from when it opened, as before.
  */
-export function attachHistory(src: HistorySource, dir: string, now = Date.now()) {
+export function attachHistory(src: HistorySource, dir: string, opts: HistoryOptions = {}) {
   const h = new PriceHistory();
-  src.priceListener = h;
-  h.probeFeed(src.tradeStats(), now);
-  const probe = setInterval(() => h.probeFeed(src.tradeStats(), Date.now()), 5_000);
-  const prune = setInterval(() => h.prune(Date.now()), MIN);
-  // Size report every 5 minutes (memory budget check, LIVE_DATA_PLAN B1/B1a).
+  let enabled = false;
+  let rebuilt: Promise<void> = Promise.resolve();
+  const loop = monitorEventLoopDelay({ resolution: 10 });
+  loop.enable();
+  const build = { count: 0, maxMs: 0, maxSliceMs: 0, boards: 0, boardMaxMs: 0, jsonMaxMs: 0 };
+  const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const files = (t: number) => [...new Set([day(t - 24 * 60 * MIN), day(t)])].map((d) => `${dir}/pumpfun-${d}.ndjson`);
+  const turnOn = () => {
+    enabled = true;
+    const t = Date.now();
+    h.probeFeed(src.tradeStats(), t);
+    src.priceListener = h;
+    rebuilt = h.rebuildFrom(files(t), t).catch(() => undefined);
+  };
+  const turnOff = () => {
+    enabled = false;
+    src.priceListener = null;
+    h.clear();
+  };
+  if (opts.enabled !== false) turnOn();
+  const probe = setInterval(() => enabled && h.probeFeed(src.tradeStats(), Date.now()), 5_000);
+  const prune = setInterval(() => enabled && h.prune(Date.now()), MIN);
   const report = setInterval(() => {
     const c = h.counts();
     const heap = Math.round(process.memoryUsage().heapUsed / 1e6);
-    console.log(`[history] ${c.snapCoins} coins · ${c.snapRuns} snapshot runs · ${c.recentCoins} coins / ${c.recentChanges} recent changes · ~${Math.round(h.approxBytes() / 1024)} KB · heap ${heap} MB · rebuilt ${h.stats.rebuildRows} rows in ${h.stats.rebuildMs} ms`);
-  }, 5 * MIN);
+    const ms = (ns: number) => Math.round(ns / 1e6);
+    console.log(
+      `[history] ${enabled ? 'on' : 'OFF'} · ${c.snapCoins} coins / ${c.snapRuns} snapshot runs · ${c.recentCoins} coins / ${c.recentChanges} trade changes · ${c.boardCoins} board-priced coins / ${c.boardRuns} runs · ~${Math.round(h.approxBytes() / 1024)} KB · heap ${heap} MB · rebuilt ${h.stats.rebuildRows} rows in ${h.stats.rebuildMs} ms · /api/recent builds ${build.count}, longest ${Math.round(build.maxMs)} ms (longest slice ${Math.round(build.maxSliceMs)} ms) · board builds ${build.boards}, longest ${Math.round(build.boardMaxMs)} ms · /api/board send longest ${Math.round(build.jsonMaxMs)} ms · event loop max ${ms(loop.max)} ms, p99 ${ms(loop.percentile(99))} ms`,
+    );
+    loop.reset();
+    build.count = 0;
+    build.maxMs = 0;
+    build.maxSliceMs = 0;
+    build.boards = 0;
+    build.boardMaxMs = 0;
+    build.jsonMaxMs = 0;
+  }, opts.reportMs ?? 5 * MIN);
   probe.unref();
   prune.unref();
   report.unref();
-  const day = (t: number) => new Date(t).toISOString().slice(0, 10);
-  const files = [...new Set([day(now - 24 * 60 * MIN), day(now)])].map((d) => `${dir}/pumpfun-${d}.ndjson`);
-  const rebuilt = h.rebuildFrom(files, now).catch(() => undefined);
   return {
     history: h,
-    rebuilt,
-    recent(mints: string[]): RecentResponse {
+    get rebuilt() {
+      return rebuilt;
+    },
+    get enabled() {
+      return enabled;
+    },
+    setEnabled(on: boolean): boolean {
+      if (on && !enabled) turnOn();
+      if (!on && enabled) turnOff();
+      return enabled;
+    },
+    /** Timing of the existing board build and its send (for the event-loop report only). */
+    noteBoard(kind: 'build' | 'send', ms: number): void {
+      if (kind === 'build') {
+        build.boards++;
+        build.boardMaxMs = Math.max(build.boardMaxMs, ms);
+      } else build.jsonMaxMs = Math.max(build.jsonMaxMs, ms);
+    },
+    /** Record the price the board computed for a coin only the board prices (DexScreener rows). */
+    boardSample(mint: string, t: number, usd: number | null): void {
+      if (enabled && usd !== null) h.boardSample(mint, t, usd);
+    },
+    /** Every board coin's last 5 minutes. Built in short slices, yielding between them; null when off. */
+    async recent(mints: string[]): Promise<RecentResponse | null> {
+      if (!enabled) return null;
+      const started = performance.now();
+      let slice = started;
       const t = Date.now();
       h.probeFeed(src.tradeStats(), t);
       const coins: RecentResponse['coins'] = [];
       for (const m of mints) {
         const info = src.priceInfo(m);
-        if (!info) continue;
-        const runs = h.recentRuns(m, t, info.createdAt, info.mcSol, info.curve);
-        if (runs?.length) coins.push([m, rebase(runs, t), info.curve ? 'trades' : 'snapshots']);
+        if (info) {
+          const runs = h.recentRuns(m, t, info.createdAt, info.mcSol, info.curve);
+          if (runs?.length) coins.push([m, rebase(runs, t), info.curve ? 'trades' : 'snapshots']);
+        } else {
+          const runs = h.boardRuns(m, t);
+          if (runs?.length) coins.push([m, rebase(runs, t), 'board']);
+        }
+        const now = performance.now();
+        if (now - slice > SLICE_MS) {
+          build.maxSliceMs = Math.max(build.maxSliceMs, now - slice);
+          await new Promise((r) => setImmediate(r));
+          if (!enabled) return null;
+          slice = performance.now();
+        }
       }
+      build.maxSliceMs = Math.max(build.maxSliceMs, performance.now() - slice);
+      build.count++;
+      build.maxMs = Math.max(build.maxMs, performance.now() - started);
       return { base: t, solUsd: src.solPriceUsd(), windowMs: RECENT_MS, coins, note: h.feedNote(t) };
     },
     coinHistory(mint: string): HistoryResponse | null {
+      if (!enabled) return null;
       const runs = h.snapRuns(mint);
       if (!runs) return null;
       const t = Date.now();
@@ -360,6 +518,7 @@ export function attachHistory(src: HistorySource, dir: string, now = Date.now())
       clearInterval(probe);
       clearInterval(prune);
       clearInterval(report);
+      loop.disable();
       src.priceListener = null;
     },
   };

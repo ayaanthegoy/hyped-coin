@@ -33,7 +33,7 @@ import { attachHistory } from './history/priceHistory.js';
 import { ResearchRecorder } from './research/recorder.js';
 import { TelegramListener, channelCards, loadChannels } from './telegram/listener.js';
 import { CalledCoinDetails, calledToBoardRow } from './launch/calledCoins.js';
-import type { BoardResponse } from '../shared/types.js';
+import type { BoardResponse, BoardRow } from '../shared/types.js';
 import { CoinWallets } from './research/pumpTrades.js';
 import { addPeakAndSignal, checkMarketCap, loadWarningConfig, ObservedPeaks, RelaunchIndex, untestedWarnings } from './launch/boardEnrich.js';
 import { canAlert } from './plans.js';
@@ -295,6 +295,7 @@ async function main() {
       row.warnings = untestedWarnings(row, { creator, relaunches: creator ? relaunch.launches(creator, r.name, r.symbol) : 0, sellers: w?.sellers ?? null, buyers: w?.buyers ?? null }, warningCfg);
       return row;
     });
+    sampleBoardPriced(out, now);
     return { rows: out, solUsd, generatedAt: new Date().toISOString(), tradeFeed: recorder?.pumpfun.tradeFeedConnected() ?? null, tracked, newestCap: BOARD_NEWEST };
   };
   if (listener && recorder) launchTrackers.pumpfun.setPinned(() => [...fromRecorder(), ...(calledDetails?.list() ?? [])]);
@@ -302,7 +303,26 @@ async function main() {
   const shippedChannels = loadChannels();
 
   // Chart history (read-only hooks on the recorder; in memory, nothing written).
-  const hist = recorder ? attachHistory(recorder.pumpfun, recorder.store.dir) : null;
+  // HISTORY=off starts with collection off; POST /api/admin/history switches it at run time.
+  const hist = recorder ? attachHistory(recorder.pumpfun, recorder.store.dir, { enabled: process.env.HISTORY?.trim().toLowerCase() !== 'off', reportMs: Number(process.env.HISTORY_REPORT_SEC) > 0 ? Number(process.env.HISTORY_REPORT_SEC) * 1000 : undefined }) : null;
+  // Coins only the board prices (Telegram-called coins from DexScreener): record the market cap the board computes
+  // for them, every 3 s, whether or not anyone is viewing (same rows and checks as the board build, nothing else).
+  let boardSampledAt = 0;
+  const sampleBoardPriced = (rows: BoardRow[], now: number) => {
+    if (!hist?.enabled) return;
+    boardSampledAt = now;
+    for (const r of rows) if (r.source === 'dexscreener' && !(r.mcIssue && !r.mayhem)) hist.boardSample(r.mint, now, r.mcUsd);
+  };
+  const boardPricedTimer = hist
+    ? setInterval(() => {
+        const now = Date.now();
+        if (now - boardSampledAt < 2_500) return; // the board build just did it
+        const followed = (m: string) => !!recorder?.pumpfun.priceInfo(m);
+        const solUsd = recorder?.pumpfun.solPriceUsd() ?? null;
+        sampleBoardPriced((calledDetails?.list() ?? []).filter((c) => !followed(c.mint)).map((c) => checkMarketCap(calledToBoardRow(c), solUsd)), now);
+      }, 3_000)
+    : null;
+  boardPricedTimer?.unref();
   const app = createApi(db, worker, apify, alerts, telegram, {
     signalFor: (mint) => recorder?.pumpfun.signalFor(mint) ?? null,
     topSignals: (min, limit) => recorder?.pumpfun.topSignals(min, limit) ?? [],
@@ -311,6 +331,8 @@ async function main() {
     listenerStatus: () => (listener ? listener.stats : null),
     board,
     recent: hist ? (mints) => hist.recent(mints) : undefined,
+    historySwitch: hist ? (on) => hist.setEnabled(on) : undefined,
+    timing: hist ? (kind, ms) => hist.noteBoard(kind, ms) : undefined,
     coinHistory: hist ? (mint) => hist.coinHistory(mint) : undefined,
   });
   const server = app.listen(config.port, () => log.info(`API listening on http://localhost:${config.port}`));
@@ -322,6 +344,7 @@ async function main() {
     telegram?.stop();
     void listener?.stop();
     calledDetails?.stop();
+    if (boardPricedTimer) clearInterval(boardPricedTimer);
     hist?.stop();
     recorder?.stop();
     db.save();

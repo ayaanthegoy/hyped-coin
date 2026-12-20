@@ -50,7 +50,7 @@ export function candleText(c: Candle, intervalMs: number, unit: Unit, solUsd: nu
   if (c.k !== undefined) parts.push(`${c.k} trade${c.k === 1 ? '' : 's'}`);
   if (c.vol !== undefined) parts.push(`${c.vol < 10 ? c.vol.toFixed(2) : Math.round(c.vol)} SOL volume`);
   else if (c.k === undefined) parts.push(c.src === 'snapshots' ? (c.n < 2 ? 'one recorder snapshot' : `${c.n} recorder snapshots`) : c.n < 2 ? 'one sample' : `${c.n} samples`);
-  if (c.src) parts.push(c.src === 'trades' ? 'from the server’s trade feed, before you opened the page' : 'from the server’s snapshots, before you opened the page');
+  if (c.src) parts.push(`from the server’s ${c.src === 'trades' ? 'trade feed' : c.src === 'snapshots' ? 'snapshots' : 'board record'}, before you opened the page`);
   return parts.join(' · ') + extra;
 }
 

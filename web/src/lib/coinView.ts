@@ -93,9 +93,13 @@ export type Run = {
   /** Trades and SOL volume in this run, when it came from the server's trade-level history (not the 3 s board). */
   k?: number;
   vol?: number;
-  /** From the server (before this page was open): 'trades' = the recorder's trade feed, 'snapshots' = its 1/5-minute snapshots. */
-  src?: 'trades' | 'snapshots';
+  /**
+   * From the server (before this page was open): 'trades' = the recorder's trade feed, 'snapshots' = its 1/5-minute
+   * snapshots, 'board' = the board's own value every refresh (coins priced from DexScreener).
+   */
+  src?: ServerSrc;
 };
+export type ServerSrc = 'trades' | 'snapshots' | 'board';
 /**
  * One coin's history. `start` is when the history begins (this page's first sight, or earlier server data);
  * `ver` changes whenever runs change; `seededUntil`: runs before this time came from the server.
@@ -105,9 +109,9 @@ export type History = { runs: Run[]; start: number; ver: number; seededUntil?: n
 /** A run as the server sends it: [t0, t1, p, n, trades?, volSol?], times relative to `base`. */
 export type WireRun = [number, number, number, number] | [number, number, number, number, number, number];
 
-/** Server runs (SOL price measure) as page runs; v from the SOL price. */
-export function fromWire(runs: WireRun[], base: number, solUsd: number, src: 'trades' | 'snapshots'): Run[] {
-  return runs.map((w) => ({ t0: w[0] + base, t1: w[1] + base, p: w[2], v: w[2] * solUsd, n: w[3], src, ...(w.length === 6 ? { k: w[4], vol: w[5] } : {}) }));
+/** Server runs as page runs. Recorder sources are SOL (v from the SOL price); 'board' runs are USD, as on the page. */
+export function fromWire(runs: WireRun[], base: number, solUsd: number, src: ServerSrc): Run[] {
+  return runs.map((w) => ({ t0: w[0] + base, t1: w[1] + base, p: w[2], v: src === 'board' ? w[2] : w[2] * solUsd, n: w[3], src, ...(w.length === 6 ? { k: w[4], vol: w[5] } : {}) }));
 }
 
 /**
@@ -292,7 +296,7 @@ export type Candle = {
   k?: number;
   vol?: number;
   /** Any part from the server (before this page was open): which kind (snapshots win, they are the coarser). */
-  src?: 'trades' | 'snapshots';
+  src?: ServerSrc;
 };
 export const MIN_CANDLES = 2;
 

@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardResponse, BoardRow } from '../../../shared/types';
-import { fromWire, recordHistory, seedHistory, type History, type WireRun } from '../lib/coinView';
+import { fromWire, recordHistory, seedHistory, type History, type ServerSrc, type WireRun } from '../lib/coinView';
 
 const FREEZE_KEY = 'hc-freeze';
 export const BOARD_MS = 3_000;
@@ -65,7 +65,7 @@ export function useBoardFeed(): BoardFeed {
   useEffect(() => {
     let stop = false;
     fetch('/api/recent')
-      .then((r) => (r.ok ? (r.json() as Promise<{ base: number; solUsd: number | null; coins: [string, WireRun[], 'trades' | 'snapshots'][] }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ base: number; solUsd: number | null; coins: [string, WireRun[], ServerSrc][] }>) : null))
       .then((d) => {
         if (stop || !d || !d.solUsd) return;
         const t = Date.now();

@@ -272,3 +272,36 @@ features add at most 120 MB at peak**, so the peak stays under about 77%.
 
 - **Not yet:** 1s candles (need the per-trade stream to the page, B3); history for DexScreener rows; gzip on the
   server (none today; would cut the board from 836 KB to 112 KB per refresh: a separate decision).
+
+### Pre-ship fixes (21 Dec, branch `partb-history`)
+- **Recorder safety:** both hooks run through `PumpfunCohort.priceHook()`: any error is caught, counted
+  (`priceHookErrors`) and logged (first 5, then every 1,000), never thrown into the recorder. Each hook call is O(1)
+  (map lookup, append or extend; the trade ring trims in chunks of 100). Test: a recorder instance with throwing hooks
+  still writes both snapshot rows, counts the trade and schedules the next snapshot.
+- **Off switch, no restart:** `POST /api/admin/history {"on": false}` (Bearer `ADMIN_TOKEN`) detaches both hooks and
+  frees all history memory; the endpoints answer 404 and the page builds charts from when it opened, as before.
+  `{"on": true}` re-attaches and rebuilds in the background. `HISTORY=off` sets the state at start. A rebuild still
+  running when history is switched off discards its results.
+- **Event loop:** `/api/recent` is built only when asked, in slices of at most ~8 ms (yielding between them), one
+  shared build at a time, cached 3 s. The server logs its own event-loop delay (`monitorEventLoopDelay`) with each
+  history report.
+- **Coverage:** coins only the board prices (Telegram-called coins from DexScreener) now get the board's own value
+  recorded every 3 s (the same row and market cap check as the board build; from the board build when it runs,
+  otherwise a 3 s sampler over those rows only), 5 minutes, at most 120 runs per coin. Sent as source `board` (USD).
+
+**Measured (local, live data, 21 Dec):**
+
+| Item | Result |
+| --- | --- |
+| `/api/recent` build | 155 ms in total, longest slice 8 ms |
+| 5 clients loading the page at once, then polling the board every 3 s for 60 s | event-loop max 106–329 ms per 15 s window, p99 30–61 ms; the longest pauses match the existing board build (up to 283 ms), not history |
+| Same, no extra clients (baseline) | event-loop max 115–207 ms, p99 18–39 ms (board build up to 131 ms) |
+| First `/api/recent` per client | 245–272 ms (all 200) |
+| Coverage: recorder coins | 501 of 502 (missing one 2 s old); 478 with 7+ candles of 30 s |
+| Coverage: DexScreener coins | 480 of 492 (the 12 missing have no market cap from DexScreener); 479 with 7+ candles |
+| Memory | ~13.5 MB history in total, of which board-priced coins ~0.05 MB (480 coins, ~840 runs); RSS 358 MB |
+
+**Found, not changed here:** the existing board build (`board()` in `server/index.ts`, ~800 rows, then an 836 KB JSON
+send) is the largest event-loop pause, 80–283 ms, every 3 s while anyone views. It predates this branch. Options for
+the same post-26 Dec deploy: build it on a timer off the request path with the JSON string pre-serialised once per
+build (send cost then near zero), and gzip (836 KB → 112 KB).

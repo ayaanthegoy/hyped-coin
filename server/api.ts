@@ -12,6 +12,7 @@
  *   POST /api/scan { mode }    "Scan now": start an Apify run immediately (simulator / free launch sources: run one cycle)
  *   GET /api/settings/mode?mode=  whether that mode uses (paid) live X scans
  *   POST /api/admin/plan { account, plan }  set an account's plan (Authorization: Bearer ADMIN_TOKEN)
+ *   POST /api/admin/history { on }          chart history collection on/off at run time (same token)
  *   POST /api/stripe/webhook   Stripe events: unlock / re-lock plans automatically (signed with STRIPE_WEBHOOK_SECRET)
  *   GET/POST /api/settings/interval  the signed-in user's own X auto-scan choice
  *   GET /api/launches/:id      one launch with all of its posts
@@ -91,8 +92,12 @@ export interface ApiExtras {
   channelCards?: () => ChannelTrustCard[];
   listenerStatus?: () => object | null;
   board?: () => BoardResponse;
-  /** Last 5 minutes per board coin (B1a), when the history module is on. */
-  recent?: (mints: string[]) => RecentResponse;
+  /** Last 5 minutes per board coin (B1a); null while history is switched off. */
+  recent?: (mints: string[]) => Promise<RecentResponse | null>;
+  /** Turn history collection on or off at run time (admin); returns the new state. */
+  historySwitch?: (on: boolean) => boolean;
+  /** Timing note for the history module's event-loop report. */
+  timing?: (kind: 'build' | 'send', ms: number) => void;
   /** One coin's snapshot history, 24 h (B1). */
   coinHistory?: (mint: string) => HistoryResponse | null;
 }
@@ -233,23 +238,52 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
     if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
     if (!extras.board) return res.json({ rows: [], solUsd: null, generatedAt: new Date().toISOString(), tradeFeed: null } satisfies BoardResponse);
     const now = Date.now();
-    if (!boardCache || now - boardCache.at > 2_000) boardCache = { at: now, body: extras.board() };
+    if (!boardCache || now - boardCache.at > 2_000) {
+      const t0 = performance.now();
+      boardCache = { at: now, body: extras.board() };
+      extras.timing?.('build', performance.now() - t0);
+    }
     const body = boardCache.body;
+    const t1 = performance.now();
     res.json(canSeeSafety(user) ? body : { ...body, rows: body.rows.map((r) => ({ ...r, safety: null })) });
+    extras.timing?.('send', performance.now() - t1);
   });
 
   // Last 5 minutes of every board coin, so a new visitor sees candles at once (B1a). Same plan as the board.
-  let recentCache: { at: number; body: string } | null = null;
-  app.get('/api/recent', (req, res) => {
+  // Built only when asked, in short slices (never one long event-loop turn), one shared build at a time, kept 3 s.
+  let recentCache: { at: number; body: string | null } | null = null;
+  let recentBuild: Promise<string | null> | null = null;
+  app.get('/api/recent', async (req, res) => {
     const user = viewer(req);
     if (!canOpen(user, 'pumpfun')) return res.status(403).json({ error: lockedMsg('pumpfun'), upgrade: true });
     if (!extras.recent || !extras.board) return res.status(404).json({ error: 'No recent history on this server' });
     const now = Date.now();
-    if (!recentCache || now - recentCache.at > 3_000) {
-      if (!boardCache || now - boardCache.at > 2_000) boardCache = { at: now, body: extras.board() };
-      recentCache = { at: now, body: JSON.stringify(extras.recent(boardCache.body.rows.map((r) => r.mint))) };
+    let body: string | null;
+    if (recentCache && now - recentCache.at <= 3_000) body = recentCache.body;
+    else {
+      if (!recentBuild) {
+        // The page loads the board alongside this, so the board's own cache is normally fresh; reuse it up to 30 s.
+        if (!boardCache || now - boardCache.at > 30_000) boardCache = { at: now, body: extras.board() };
+        const mints = boardCache.body.rows.map((r) => r.mint);
+        recentBuild = extras
+          .recent(mints)
+          .then((r) => (r ? JSON.stringify(r) : null))
+          .then((b) => {
+            recentCache = { at: Date.now(), body: b };
+            return b;
+          })
+          .finally(() => {
+            recentBuild = null;
+          });
+      }
+      try {
+        body = await recentBuild;
+      } catch {
+        return res.status(500).json({ error: 'Recent history failed' });
+      }
     }
-    res.set('Cache-Control', 'private, max-age=3').type('application/json').send(recentCache.body);
+    if (body === null) return res.status(404).json({ error: 'Recent history is switched off' });
+    res.set('Cache-Control', 'private, max-age=3').type('application/json').send(body);
   });
 
   // One coin's snapshot history (pop-up's older candles, B1). Same plan as the board.
@@ -586,6 +620,17 @@ export function createApi(db: JsonDb, worker: ScannerWorker, apify: ScheduledXSo
     const b = Buffer.from(want);
     return a.length === b.length && timingSafeEqual(a, b);
   };
+  // Chart history on/off at run time, no restart (the recorder keeps running either way). Body: { "on": false }.
+  app.post('/api/admin/history', express.json(), (req, res) => {
+    if (!config.plans.adminToken) return res.status(404).json({ error: 'Admin endpoint is off: set ADMIN_TOKEN in .env.' });
+    if (!adminOk(req)) return res.status(401).json({ error: 'Wrong admin token.' });
+    if (!extras.historySwitch) return res.status(404).json({ error: 'No history module on this server.' });
+    const on = (req.body as { on?: unknown })?.on;
+    if (typeof on !== 'boolean') return res.status(400).json({ error: 'Send { "on": true } or { "on": false }.' });
+    recentCache = null;
+    res.json({ history: extras.historySwitch(on) ? 'on' : 'off' });
+  });
+
   app.post('/api/admin/plan', express.json(), (req, res) => {
     if (!config.plans.adminToken) return res.status(404).json({ error: 'Admin endpoint is off: set ADMIN_TOKEN in .env.' });
     if (!adminOk(req)) return res.status(401).json({ error: 'Wrong admin token.' });
