@@ -61,6 +61,49 @@ through the whole life of the coin.
 - **Frontend:** older candles from B1 are drawn to the left of the page's own candles; the "You opened the page here"
   marker stays at the join. Part A's in-browser recording is unchanged.
 
+### B1a. History on join: the last 7 candles for every coin on arrival (with B1, before B3)
+**Goal (decided 20 Dec):** when someone opens the board, every coin already shows at least its last 7 × 30-second
+candles from before they arrived. No empty charts on arrival.
+
+**Server: a recent-price ring per board coin (in memory only).**
+- For each coin on the board, keep the last 5 minutes of prices: 7 × 30 s = 3.5 minutes, plus a margin.
+- **Stored as changes, not samples:** one entry `(t: uint32 ms offset, mcSol: float32)` only when the price changes,
+  so a quiet coin costs one entry, the same idea as the page's price runs. A refresh with no change only moves the
+  coin's "last seen" time.
+- **Source:**
+  - curve coins: each trade's price from the trade stream (`PumpTradeFeed`, which already decodes the reserves);
+  - graduated coins: each new DexScreener price (about once a minute).
+- **No change to what the recorder writes:** the ring is filled where the board already reads these values.
+- **Bounded:**
+  - per coin: entries older than 5 minutes are dropped, and at most 600 entries (enough for the busiest coin
+    measured, about 1 change every 2 s, with room to spare);
+  - in total: only coins on the board (about 750), and a coin's ring is freed when it leaves the board.
+- **Memory:** typical 750 coins × about 10 changes × 8 B ≈ **60 KB**. Worst case 750 × 600 × 8 B ≈ **3.6 MB**,
+  plus about 100 B of object overhead per coin (≈ 75 KB). Added to the budget below.
+
+**How it reaches the page: a separate one-time request, not the board.**
+- `GET /api/recent` returns every board coin's ring in a compact columnar form:
+  `{ t0, mints: [...], offsets: [...], t: [...], p: [...] }`, with times as seconds since `t0` and prices rounded to
+  the recorder's 1e-4 SOL.
+- The page loads it once, in parallel with the first board load, and seeds its price runs from it. After that the
+  3 s board (and later B3) carries on as now.
+- **Why not inside the board:** the board is already about 811 KB, downloaded and parsed every 3 s by every viewer.
+  Adding 5 minutes of history to it would add roughly 100–200 KB to every refresh, to send data a viewer needs only
+  once. A separate request costs that once per visit.
+- **Why not one B1 history call per coin:** 750 requests on arrival. B1 stays the endpoint for one coin's full
+  history (pop-up scroll-back); `/api/recent` is the cheap "last few minutes for everyone" batch.
+- **Cost:** built at most once every 3 s and shared by all viewers (`Cache-Control: max-age=3`). Expected size about
+  30–60 KB gzipped (most coins have one entry), measured before deploy. Plan-gated like the board.
+- **On the page:** the seeded candles are drawn like any others. The "You opened the page here" marker moves to the
+  join, and the earlier candles carry a quieter label: "from the server, before you opened the page".
+
+**Older than 5 minutes:**
+- Comes from B1: the recorder's snapshots at their coarser resolution (1-minute in the first hour, 5-minute after).
+- Those candles are drawn at 1m/5m, never split into 30 s candles, and labelled "1-minute history" / "5-minute
+  history" on the axis.
+
+**Build order:** B1 history endpoint → B1a recent ring and `/api/recent` → B2 → B3 per-trade ticks.
+
 ### B2. Proper candles: 1s, 1m and 5m
 - **1m / 5m candles:** built on the server from B1 history plus live trades, as OHLC with a volume field.
 - **1s candles:** only from the live trade stream (B3), and only for coins in the subscription set.
@@ -144,12 +187,14 @@ features add at most 120 MB at peak**, so the peak stays under about 77%.
 | Item | Estimate | Cap |
 |---|---|---|
 | B1 history index | 2.7 KB × all coins tracked in 24 h (about 11,500) ≈ **31 MB** | Drop coins at 24 h |
+| B1a recent-price rings | 750 board coins × about 10 changes × 8 B ≈ **0.1 MB** typical; ≈ 3.7 MB worst case | 5 min and 600 entries per coin; board coins only |
+| B1a `/api/recent` cached response | one shared copy, about 0.3 MB before gzip | Rebuilt at most every 3 s |
 | B2 1m / 5m candle cache | 50 coins × 2 intervals × 300 candles × 48 B ≈ **1.5 MB** | Built on demand, LRU 500 coins |
 | B3 SSE connections | 100 × (about 20 KB socket + 2 KB subscription state) ≈ **2.2 MB**; at the 300-connection cap ≈ 6.6 MB | 300 connections |
 | B3 per-mint live state | 2,000 mints × 200 B ≈ **0.4 MB** | 2,000 mints |
 | B4 trade rings | 50 open coins × 500 trades × 120 B ≈ **3 MB** | 500 trades, freed 60 s after the last viewer |
 | B6 image cache | about **6 MB** | 2,000 images, LRU |
-| **Total** | **about 45 MB typical; about 55 MB at every cap** | |
+| **Total** | **about 45 MB typical; about 60 MB at every cap** | |
 
 **How to measure before deploying:**
 1. **Baseline.** Run the server locally with live data and production settings (recorder on, `--max-old-space-size`

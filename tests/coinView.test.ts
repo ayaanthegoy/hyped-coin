@@ -7,6 +7,10 @@ import {
   changeOver,
   buildCandles,
   layoutCandles,
+  robustRange,
+  StableRange,
+  rescaleFrom,
+  candleMove,
   spanText,
   isActive,
   HISTORY_MS,
@@ -189,6 +193,75 @@ test('flat: a pause in refreshes splits runs but the same price stays flat and i
   assert.equal(h.get('a')!.runs.length, 2);
   assert.equal(isFlat(h.get('a')), true);
   assert.equal(isActive(row({ mint: 'a' }), h.get('a'), NOW + 40_000), false);
+});
+
+const C = (o: number, c: number, t = 0, h = Math.max(o, c), l = Math.min(o, c)) => ({ t, o, h, l, c, n: 3, r: 1 });
+
+test('robust range: one big candle cannot flatten the rest; it is capped and flagged, values untouched', () => {
+  // A -15% spike that reverts in the next candle: both big bodies are capped; the normal candles keep the scale.
+  const cs = [C(100, 101), C(101, 100.5), C(100.5, 101.5), C(101.5, 101), C(101, 86), C(86, 100.8), C(100.8, 101.2)];
+  const { range, big } = robustRange(cs);
+  assert.deepEqual([...big].sort(), [4, 5], 'the spike and its recovery are the outliers');
+  assert.ok(range.lo > 86, `range bottom ${range.lo} stays above the spike`);
+  assert.ok(range.hi - range.lo < 10, 'the rest keep a readable scale');
+  assert.equal(cs[4].c, 86);
+  assert.equal(candleMove(cs[4]).toFixed(1), '-14.9');
+  // A level shift (price stays at the new level) is shown in full: the candles after it are normal candles, and
+  // clipping them would hide real candles.
+  const shift = [C(100, 100.5), C(100.5, 100), C(100, 90), C(90, 90.4), C(90.4, 90)];
+  assert.ok(robustRange(shift).range.lo < 90 && robustRange(shift).range.hi > 100.5);
+});
+
+test('robust range: wicks do not set the range; 10% headroom; flat stays centred with a 1% minimum', () => {
+  const { range } = robustRange([C(100, 101, 0, 130, 99), C(101, 102), C(102, 101)]);
+  assert.ok(range.hi < 110, 'a 130 wick is clipped, not used for the range');
+  const flat = robustRange([C(50, 50), C(50, 50)]).range;
+  assert.ok(Math.abs((flat.lo + flat.hi) / 2 - 50) < 1e-9);
+  assert.ok(flat.hi - flat.lo >= 0.5);
+  const log = robustRange([C(10, 20), C(20, 40)], true).range;
+  assert.ok(log.lo < Math.log(10) && log.hi > Math.log(40));
+});
+
+test('layout: clipped candles are flagged and drawn to the edge', () => {
+  const cs = [C(100, 101, 0), C(101, 100.5, 30_000), C(100.5, 101.5, 60_000), C(101.5, 101, 90_000), C(101, 86, 120_000), C(86, 100.8, 150_000), C(100.8, 101.2, 180_000)];
+  const L = layoutCandles(cs, 30_000, 300, 140, 7, 3)!;
+  const b = L.bars.find((x) => x.i === 4)!;
+  assert.equal(b.big, true);
+  assert.equal(b.clipBottom, true);
+  assert.ok(b.bodyTop + b.bodyH <= 140 + 1e-9);
+});
+
+test('stable range: holds between refreshes, grows at once, shrinks only after 2 refreshes 25% smaller', () => {
+  const s = new StableRange();
+  assert.deepEqual(s.update({ lo: 0, hi: 10 }, 1, 'k'), { lo: 0, hi: 10 });
+  assert.deepEqual(s.update({ lo: 1, hi: 9 }, 2, 'k'), { lo: 0, hi: 10 }, 'small change: held');
+  assert.deepEqual(s.update({ lo: 0, hi: 12 }, 3, 'k'), { lo: 0, hi: 12 }, 'value outside: grows at once');
+  assert.deepEqual(s.update({ lo: 2, hi: 6 }, 4, 'k'), { lo: 0, hi: 12 }, 'first smaller refresh: waits');
+  assert.deepEqual(s.update({ lo: 2, hi: 6 }, 4, 'k'), { lo: 0, hi: 12 }, 'same refresh again: not counted twice');
+  assert.deepEqual(s.update({ lo: 2, hi: 6 }, 5, 'k'), { lo: 2, hi: 6 }, 'second: shrinks');
+  assert.deepEqual(s.update({ lo: 50, hi: 60 }, 6, 'other'), { lo: 50, hi: 60 }, 'reset key: applied at once');
+});
+
+test('rescale map: geometry for the new range drawn where the old range put it', () => {
+  const H = 140, pad = 3;
+  const yFor = (v: number, r: { lo: number; hi: number }) => pad + (1 - (v - r.lo) / (r.hi - r.lo)) * (H - 2 * pad);
+  const from = { lo: 0, hi: 10 }, to = { lo: 2, hi: 20 };
+  const { a, b } = rescaleFrom(from, to, H, pad);
+  for (const v of [2, 5, 9]) assert.ok(Math.abs(a * yFor(v, to) + b - yFor(v, from)) < 1e-9);
+});
+
+test('flat text: active on the board but flat since page open gives the trade window, not a contradiction', () => {
+  const h = new Map<string, History>();
+  const t0 = NOW;
+  [0, 3000].forEach((dt) => recordHistory(h, [row({ mint: 'a', mcUsd: 5000, createdAt: NOW - 20 * MIN, change5m: -4.2 })], t0 + dt, 100));
+  const r = row({ mint: 'a', createdAt: NOW - 20 * MIN, change5m: -4.2 });
+  assert.equal(flatText(r, h.get('a'), t0 + 30_000), 'Traded in the last 5 min');
+  assert.equal(flatText(r, h.get('a'), t0 + 2.5 * MIN), 'Last traded ~2–5 min ago');
+  assert.equal(flatText(r, h.get('a'), t0 + 6 * MIN), 'No trades since you opened the page', 'watched 5+ min: page record wins');
+  assert.equal(isActive(r, h.get('a'), t0 + 2 * MIN), true);
+  assert.equal(isActive(r, h.get('a'), t0 + 6 * MIN), false, 'board change5m lags; page saw no trade in 5 min');
+  const dex = row({ mint: 'a', source: 'dexscreener', buys5m: 3, sells5m: 1 });
+  assert.equal(flatText(dex, h.get('a'), t0 + MIN), 'Traded in the last 5 min · price updates about every minute');
 });
 
 test('span text', () => {

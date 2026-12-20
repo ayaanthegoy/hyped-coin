@@ -190,7 +190,7 @@ export function CoinPopup({
           intervalMs={interval}
           height={wide ? 320 : 240}
           markers={events}
-          flatText={flatText(row, history)}
+          flatText={flatText(row, history, now)}
           openedAt={openedAt}
           unit={unit}
           solUsd={solUsd}

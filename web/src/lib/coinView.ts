@@ -187,12 +187,25 @@ export function changeText(v: number, digits = 1): string {
   return `${r > 0 ? '▲ +' : '▼ −'}${Math.abs(r).toFixed(digits)}%`;
 }
 
-/** Text over a flat chart: no trade moved the price while this page watched. */
-export function flatText(r: BoardRow, h: History | undefined): string | null {
+/** The board's own sign of a trade in about the last 5 minutes (no last-trade time is sent). */
+export const boardTraded5m = (r: BoardRow) => (r.buys5m ?? 0) + (r.sells5m ?? 0) > 0 || (r.vol5mUsd ?? 0) > 0 || (r.change5m !== null && r.change5m !== 0);
+
+/**
+ * Text over a flat chart: no trade moved the price while this page watched. When the board's 5-minute data says the
+ * coin traded (buys5m / sells5m / vol5mUsd for DexScreener rows; change5m, the recorder's 5-minute market-cap change,
+ * for curve coins), the trade came after "5 minutes ago" and before this page started watching, so the text gives
+ * that window: "Last traded ~2–5 min ago". With no usable window: "Traded in the last 5 min".
+ */
+export function flatText(r: BoardRow, h: History | undefined, now: number = Date.now()): string | null {
   if (!isFlat(h) || !h?.runs.length) return null;
-  if (r.source === 'dexscreener') return 'No price change yet · updates about every minute';
+  if (r.source === 'dexscreener') {
+    return (r.buys5m ?? 0) + (r.sells5m ?? 0) > 0 ? 'Traded in the last 5 min · price updates about every minute' : 'No price change yet · updates about every minute';
+  }
   const createdAfterStart = r.createdAt !== null && r.createdAt >= h.start - 5_000;
-  if (createdAfterStart || (r.buys5m === 0 && r.sells5m === 0)) return 'No trades yet';
+  if (createdAfterStart) return 'No trades yet';
+  const watched = Math.floor((now - h.start) / 60_000);
+  if (boardTraded5m(r) && watched < 5) return watched >= 1 ? `Last traded ~${watched}–5 min ago` : 'Traded in the last 5 min';
+  if (r.buys5m === 0 && r.sells5m === 0) return 'No trades yet';
   return 'No trades since you opened the page';
 }
 
@@ -204,11 +217,14 @@ export const ACTIVE_MS = 5 * MIN;
  * price change this page saw in the last 5 minutes.
  */
 export function isActive(r: BoardRow, h: History | undefined, now: number): boolean {
-  if ((r.buys5m ?? 0) + (r.sells5m ?? 0) > 0) return true;
-  if ((r.vol5mUsd ?? 0) > 0) return true;
-  if (r.change5m !== null && r.change5m !== 0) return true;
   const c = lastChangeAt(h);
-  return c !== null && now - c <= ACTIVE_MS;
+  if (c !== null && now - c <= ACTIVE_MS) return true;
+  // DexScreener rows carry real 5-minute trade counts.
+  if ((r.buys5m ?? 0) + (r.sells5m ?? 0) > 0) return true;
+  // Once this page has watched the coin for 5 minutes, its own record is the better evidence: the recorder's
+  // 5-minute change comes from snapshots and can lag behind.
+  if (h && h.runs.length && now - h.start >= ACTIVE_MS) return false;
+  return boardTraded5m(r);
 }
 
 // ── Candles ────────────────────────────────────────────────────────────────
@@ -254,11 +270,112 @@ export interface CandleBar {
   wickBottom: number;
   up: boolean;
   single: boolean;
+  /** Part of the candle (wick or body) is beyond the top / bottom edge and drawn clipped. */
+  clipTop: boolean;
+  clipBottom: boolean;
+  /** Body far bigger than the rest in view (over 4× the typical body): allowed to widen the range only a little. */
+  big: boolean;
+}
+
+/** A price range in scale space (the price itself, or its logarithm on a log scale). */
+export type Range = { lo: number; hi: number };
+export const OUTLIER_X = 4;
+const HEADROOM = 0.1;
+const median = (xs: number[]) => {
+  const a = [...xs].sort((x, y) => x - y);
+  return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+};
+
+/**
+ * Robust range for the candles in view: from candle bodies (open/close), not wicks, so one spike can't flatten the
+ * rest. A body over 4× the typical body in view (median of the other moving bodies) may widen the range only by
+ * max(the rest's span, 4× typical body) on each side; it is drawn clipped. 10% headroom top and bottom; at least a 1%
+ * range so float-level moves draw flat and a flat series sits centred. Values are never changed, only the view.
+ */
+export function robustRange(cs: Candle[], log = false): { range: Range; big: Set<number> } {
+  const f = log ? Math.log : (v: number) => v;
+  const body = cs.map((c) => [f(Math.min(c.o, c.c)), f(Math.max(c.o, c.c))] as const);
+  const sizes = body.map(([l, h]) => h - l);
+  const moving = sizes.map((x, i) => [x, i] as const).filter(([x]) => x > 0).sort((a, b) => a[0] - b[0]);
+  const big = new Set<number>();
+  let typical = 0;
+  if (moving.length >= 2) {
+    // Typical body = median of the moving bodies without the largest, so a single huge one can't set its own bar.
+    typical = median(moving.slice(0, -1).map(([x]) => x));
+    for (const [x, i] of moving) if (x > OUTLIER_X * typical) big.add(i);
+  }
+  const normal = body.filter((_, i) => !big.has(i));
+  let lo = Math.min(...normal.map(([l]) => l));
+  let hi = Math.max(...normal.map(([, h]) => h));
+  if (big.size) {
+    const allow = Math.max(hi - lo, OUTLIER_X * typical);
+    for (const i of big) {
+      lo = Math.min(lo, Math.max(body[i][0], lo - allow));
+      hi = Math.max(hi, Math.min(body[i][1], hi + allow));
+    }
+  }
+  const mid = (lo + hi) / 2;
+  const minSpan = log ? Math.log(1 + MIN_RANGE) : Math.abs(mid) * MIN_RANGE;
+  if (hi - lo < minSpan) {
+    lo = mid - minSpan / 2;
+    hi = mid + minSpan / 2;
+  }
+  const pad = (hi - lo) * HEADROOM;
+  return { range: { lo: lo - pad, hi: hi + pad }, big };
 }
 
 /**
+ * Keeps a chart's range steady between refreshes: grows at once when a value in view falls outside it; shrinks only
+ * when the robust range is over 25% smaller for 2 refreshes in a row. `reset` (interval, zoom, scroll, scale)
+ * applies the new range at once. Returns the range to draw with.
+ */
+export class StableRange {
+  cur: Range | null = null;
+  private key = '';
+  private tick = -1;
+  private shrinkFor = 0;
+  update(target: Range, tick: number, reset: string): Range {
+    if (!this.cur || reset !== this.key) {
+      this.cur = target;
+      this.key = reset;
+      this.tick = tick;
+      this.shrinkFor = 0;
+      return this.cur;
+    }
+    if (tick === this.tick) return this.cur;
+    this.tick = tick;
+    if (target.lo < this.cur.lo || target.hi > this.cur.hi) {
+      this.cur = target;
+      this.shrinkFor = 0;
+    } else if (target.hi - target.lo < 0.75 * (this.cur.hi - this.cur.lo)) {
+      if (++this.shrinkFor >= 2) {
+        this.cur = target;
+        this.shrinkFor = 0;
+      }
+    } else this.shrinkFor = 0;
+    return this.cur;
+  }
+}
+
+export type CandleLayout = {
+  bars: CandleBar[];
+  /** Range drawn (scale space) and the robust range for what is in view. */
+  range: Range;
+  target: Range;
+  /** Price (in the candles' own measure) at the bottom / top edge. */
+  lo: number;
+  hi: number;
+  y: (v: number) => number;
+  xOf: (t: number) => number;
+  slots: number;
+  firstVisible: number | null;
+  tEnd: number;
+};
+
+/**
  * Fixed-width candles drawn from the right edge, filling leftwards: slot = width + gap pixels, newest interval in
- * the rightmost slot, `offset` slots scrolled back. Prices are scaled to the visible candles, at least a 1% range.
+ * the rightmost slot, `offset` slots scrolled back. Vertical range: `opts.range` if given (a held or steadied range),
+ * otherwise the robust range of the candles in view. Anything beyond the edges is clipped and flagged.
  */
 export function layoutCandles(
   candles: Candle[],
@@ -268,9 +385,12 @@ export function layoutCandles(
   candleW: number,
   gap: number,
   offset = 0,
-  pad = 8,
-): { bars: CandleBar[]; lo: number; hi: number; y: (v: number) => number; xOf: (t: number) => number; slots: number; firstVisible: number | null; tEnd: number } | null {
+  pad = 3,
+  opts: { range?: Range | null; log?: boolean } = {},
+): CandleLayout | null {
   if (candles.length < MIN_CANDLES) return null;
+  const log = Boolean(opts.log);
+  const f = log ? Math.log : (v: number) => v;
   const slot = candleW + gap;
   const slots = Math.max(1, Math.floor(widthPx / slot));
   const tEnd = candles[candles.length - 1].t;
@@ -278,22 +398,54 @@ export function layoutCandles(
   const fromRight = (t: number) => Math.round((tEnd - t) / intervalMs) - offset;
   const xOf = (t: number) => widthPx - (fromRight(t) + 1) * slot + gap / 2;
   const vis = candles.map((c, i) => ({ c, i, k: fromRight(c.t) })).filter((x) => x.k >= 0 && x.k < slots);
-  if (!vis.length) return { bars: [], lo: 0, hi: 1, y: () => heightPx / 2, xOf, slots, firstVisible: null, tEnd };
-  let lo = Math.min(...vis.map((x) => x.c.l));
-  let hi = Math.max(...vis.map((x) => x.c.h));
-  const mid = (lo + hi) / 2;
-  if (hi - lo < mid * MIN_RANGE) {
-    lo = mid - (mid * MIN_RANGE) / 2;
-    hi = mid + (mid * MIN_RANGE) / 2;
+  if (!vis.length) {
+    const r = opts.range ?? { lo: 0, hi: 1 };
+    return { bars: [], range: r, target: r, lo: 0, hi: 1, y: () => heightPx / 2, xOf, slots, firstVisible: null, tEnd };
   }
-  const y = (v: number) => pad + (1 - (v - lo) / (hi - lo)) * (heightPx - 2 * pad);
-  const bars = vis.map(({ c, i }) => {
-    const top = y(Math.max(c.o, c.c));
-    const bot = y(Math.min(c.o, c.c));
-    return { i, x: xOf(c.t), w: candleW, bodyTop: top, bodyH: Math.max(2, bot - top), wickTop: y(c.h), wickBottom: y(c.l), up: c.c >= c.o, single: c.n < 2 };
+  const { range: target, big } = robustRange(vis.map((x) => x.c), log);
+  const range = opts.range ?? target;
+  const H = heightPx - 2 * pad;
+  const yRaw = (v: number) => pad + (1 - (f(v) - range.lo) / (range.hi - range.lo)) * H;
+  const clamp = (y: number) => Math.max(0, Math.min(heightPx, y));
+  const y = (v: number) => clamp(yRaw(v));
+  const bars = vis.map(({ c, i }, j) => {
+    const top = yRaw(Math.max(c.o, c.c));
+    const bot = yRaw(Math.min(c.o, c.c));
+    const wt = yRaw(c.h);
+    const wb = yRaw(c.l);
+    const bt = clamp(top);
+    const bb = clamp(bot);
+    return {
+      i,
+      x: xOf(c.t),
+      w: candleW,
+      bodyTop: Math.min(bt, heightPx - 2),
+      bodyH: Math.max(2, bb - bt),
+      wickTop: clamp(wt),
+      wickBottom: clamp(wb),
+      up: c.c >= c.o,
+      single: c.n < 2,
+      clipTop: wt < 0,
+      clipBottom: wb > heightPx,
+      big: big.has(j),
+    };
   });
-  return { bars, lo, hi, y, xOf, slots, firstVisible: vis[0].i, tEnd };
+  const inv = (s: number) => (log ? Math.exp(s) : s);
+  const lo = inv(range.lo + ((range.hi - range.lo) * -pad) / H);
+  const hi = inv(range.hi + ((range.hi - range.lo) * pad) / H);
+  return { bars, range, target, lo, hi, y, xOf, slots, firstVisible: vis[0].i, tEnd };
 }
+
+/** Linear map that draws geometry made for range `to` where range `from` would have put it (for a smooth rescale). */
+export function rescaleFrom(from: Range, to: Range, heightPx: number, pad = 3): { a: number; b: number } {
+  const H = heightPx - 2 * pad;
+  const a = (to.hi - to.lo) / (from.hi - from.lo);
+  const b = pad + H - (H * (to.lo - from.lo)) / (from.hi - from.lo) - a * (H + pad);
+  return { a, b };
+}
+
+/** True move of one candle, open to close, in percent (for the readout; never altered by clipping). */
+export const candleMove = (c: Candle) => (c.o > 0 ? ((c.c - c.o) / c.o) * 100 : 0);
 
 /** "last 45 s", "last 4 min", "last 1 h" for the span the chart shows. */
 export function spanText(ms: number): string {
