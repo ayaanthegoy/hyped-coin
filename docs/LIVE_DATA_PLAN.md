@@ -23,20 +23,43 @@ the whole 730 KB board every second per viewer is not acceptable in production, 
 visible-coins-only push from the server (B3 below). The frontend now builds candles from each coin's SOL market
 cap, so SOL/USD moves no longer draw candles on coins nobody traded.
 
+### Browser cost per refresh (20 Dec, with every board coin recorded)
+- The board response is now about 811 KB. Parsing it takes about 23 ms at full speed (about 90 ms on a 4× slower
+  device), the largest single cost of each refresh.
+- The page's own work added this round (history for every coin, activity check, tile candles) is about 3.5 ms per
+  refresh at full speed.
+- Result: no refresh over 50 ms at normal speed over 60 s (and none in a 60-minute run); at 4× slowdown most refreshes
+  take 51–115 ms, mostly parsing.
+- **Fix (server, with B3):** a slimmer board for the page (only the fields it shows) or changes-only updates, so a
+  slow device stays under 50 ms. Measured before and after like the memory budget.
+
 ## Build order (after 26 Dec)
 
-### B1. Read-only price-history endpoint (charts start with history)
-- `GET /api/coin/:mint/history?from=&interval=` returns `{ t, mcSol, mcUsd? }[]`, downsampled to at most 500 points.
-- **Source:** what the recorder already keeps, read-only. **It must not change what the recorder writes.**
-  - In memory: each coin's snapshot history (`samples`, about 11 minutes today).
-  - On disk: the day files `pumpfun-YYYY-MM-DD.ndjson` (minute snapshots in the first hour, 5-minute after).
+### B1. Read-only price-history endpoint: back to each coin's launch (built first)
+**Decided 20 Dec:** built first, and history goes back to each coin's launch, so scrolling back in the pop-up works
+through the whole life of the coin.
+- `GET /api/coin/:mint/history?from=&to=&interval=` returns `{ t, o, h, l, c, mcUsd? }[]` (OHLC in SOL market cap for
+  curve coins, USD for graduated), at most 500 candles per call. The pop-up asks for older pages as you scroll left.
+- **Source:** what the recorder already writes, read-only. **It must not change what the recorder writes.**
+  - The day files `pumpfun-YYYY-MM-DD.ndjson`: snapshots from launch (dense in the first hour, 5-minute after),
+    per coin, for its 24 h tracking window.
+  - In memory: each coin's recent snapshots (`samples`, about 11 minutes today).
 - **Index, not scans.** Scanning a 50–200 MB day file per request is too slow.
-  - A small in-memory index per tracked coin: a compact ring of `(t: uint32 seconds since launch, mcSol: float32)`, 8 bytes per point.
-  - Up to 60 minute points plus 276 five-minute points = 336 points ≈ 2.7 KB per coin.
-  - Filled from the same snapshot rows the recorder already writes, at the moment it writes them (no new file).
-- **Retention:** 24 h per coin, the same as the recorder's tracking window. Coins marked `gone` keep their history until 24 h.
+  - A per-coin index built as the recorder writes each snapshot: a compact ring of `(t: uint32 seconds since
+    launch, mcSol: float32)`, 8 bytes per point. No new file.
+  - Launch to 24 h: up to 60 one-minute points plus 276 five-minute points = 336 points ≈ 2.7 KB per coin.
+  - On restart, rebuilt once from the last 24 h of day files, in a background pass with a time budget (no request
+    waits on it; until done the endpoint answers "history loading" and the page keeps its own candles).
+- **Resolution limit, said on the chart:** before the page opened, the finest history is the recorder's snapshot
+  rate (1 minute early, 5 minutes later), so older candles are 1m/5m only. Finer candles start where per-second
+  data starts (B3). The x-axis label says which.
+- **Coins older than 24 h** (mostly graduated): DexScreener's own candle API is the only free source; out of scope
+  until checked. Until then history stops at the recorder's 24 h window, with "History before this is not kept".
+- **Retention:** 24 h per coin. Coins marked `gone` keep their history until 24 h.
 - **Plan gating:** the same as the board.
 - **Caching:** `Cache-Control: max-age=15`, so many viewers of one coin cost one build.
+- **Frontend:** older candles from B1 are drawn to the left of the page's own candles; the "You opened the page here"
+  marker stays at the join. Part A's in-browser recording is unchanged.
 
 ### B2. Proper candles: 1s, 1m and 5m
 - **1m / 5m candles:** built on the server from B1 history plus live trades, as OHLC with a volume field.
@@ -48,25 +71,29 @@ cap, so SOL/USD moves no longer draw candles on coins nobody traded.
 - **The frontend keeps its Part A candle code.** Only its input changes, from "samples this page saw" to
   "history plus live".
 
-### B3. Per-second updates for visible coins
+### B3. Per-second ticks: coins on screen, the open coin and watched coins
+**Decided 20 Dec:** push each new trade price from the live trade stream for the coins on screen, the open coin and
+the watched coins.
 - **Server-Sent Events** at `GET /api/live?mints=a,b,c`: one connection per browser tab.
 - **What the browser asks for:**
-  - the mints on screen (one page, at most 24),
+  - the coins on screen (one page, at most 24),
   - the open pop-up coin,
   - the watchlist (at most 50).
   - It re-subscribes when the view changes, debounced 1 s.
-- **What the server pushes:** per subscribed mint, at most once a second:
-  - `{ t, mcSol, mcUsd, curvePct, buys1s, sells1s, volSol1s }`, only when something changed;
-  - a heartbeat every 15 s.
-- **Source:** the existing pump.fun trade stream (`PumpTradeFeed`, logsSubscribe) and bonding-curve state, which
-  the recorder already decodes. Nothing new to subscribe to.
+- **What the server pushes:** each trade's resulting price for a subscribed mint, as it happens
+  (`{ t, mcSol, side, sol }`), coalesced to at most 4 messages a second per mint (last price plus high and low of
+  the coalesced trades, so candles stay true); a heartbeat every 15 s.
+- **Source:** the existing pump.fun trade stream (`PumpTradeFeed`, logsSubscribe), whose virtual reserves already
+  give the price after each trade. Nothing new to subscribe to.
+- **Graduated coins:** no on-chain feed in this plan; they stay on the ~1-minute DexScreener price, labelled.
+- **The browser:** these ticks go into the same in-browser history as the 3 s board values, so 1s candles in the
+  pop-up become possible for subscribed coins.
 - **Limits:**
   - per connection: 80 mints;
   - per user: 3 connections;
   - in total: 300 connections and 2,000 distinct subscribed mints.
   - Past a limit, the server answers `429` with a reason, and the page falls back to 3 s polling.
-- **The board's 3 s poll stays** for the list itself (new coins, signals, flags). The stream only makes visible
-  prices move faster.
+- **The board's 3 s poll stays** for the list itself (new coins, signals, flags) and for every coin not subscribed.
 
 ### B4. Live trades in the pop-up
 - The SSE stream also carries trades for **the open coin only** (one mint per connection):
@@ -79,6 +106,7 @@ cap, so SOL/USD moves no longer draw candles on coins nobody traded.
 - **On connect:** a backfill of up to the last 100 trades, if the ring exists.
 
 ### B5. The board sends the market cap of mayhem coins
+**Decided 20 Dec:** yes, in the single post-26 Dec deploy. Not changed before then.
 - A one-line change in `checkMarketCap`:
   - for `mayhem` coins flagged inconsistent, blank only `curvePct` and keep `mcUsd`;
   - other flagged coins keep both blanked.
@@ -88,13 +116,23 @@ cap, so SOL/USD moves no longer draw candles on coins nobody traded.
 - This is display only: no score, signal or tested rule reads it.
 
 ### B6. Coin metadata (logos) for active coins
+**Decided 20 Dec:** yes, in the same single deploy, served through our own server (option B) with size and type
+limits.
 - The board sends `image` only after the recorder fetched the coin's metadata. That happens once a coin holds
   0.5+ SOL or has a 40+ SOL market cap.
   - On 20 Dec: 3 of 24 active New coins had a logo; 72 of 95 active graduated coins had one.
 - **Option A:** fetch metadata as soon as the recorder sees a buy, with the existing metadata queue and rate limit.
 - **Option B:** an image proxy endpoint (`/api/img/:mint`) that fetches, resizes and caches.
   - It also stops browsers from contacting arbitrary third-party image hosts chosen by coin creators.
-- Option B is preferred (privacy and speed). Memory: 64×64 WebP at about 3 KB × 2,000 cached = 6 MB, LRU.
+- **Chosen: both.** Fetch metadata early (option A) so more coins have an image, and serve every image only through
+  `/api/img/:mint` (option B).
+- **Limits on images:** fetch over https only, 5 s timeout, at most 2 MB downloaded (stream aborted past it), only
+  `image/png`, `image/jpeg`, `image/gif`, `image/webp` by both header and magic bytes (no SVG: it can carry
+  scripts), decoded size at most 4,096 × 4,096, re-encoded to 64×64 and 128×128 WebP (strips anything embedded).
+  Private and loopback addresses are refused after DNS resolution (no fetching internal hosts). Failures are cached
+  as "no image" for 1 h.
+- **Memory:** 64×64 WebP at about 3 KB × 2,000 cached = 6 MB, LRU. Resizing needs an image library: a new server
+  dependency, to be approved before building.
 
 ## Memory budget
 

@@ -8,9 +8,8 @@ import type { BoardRow } from '../../../../shared/types';
 import { BOARD_MS, useBoardFeed } from '../../hooks/useBoardFeed';
 import { activeChips, type BoardSetup, type ColumnKey, decodeSetup, defaultSetup, encodeSetup, matches, SORTS, type SortKey } from '../../lib/boardFilters';
 import { capNote, matchesQuery } from '../../lib/display';
-import { passesTier, stableOrder, TIER_OPTIONS, trapReason, type TierFilter } from '../../lib/coinView';
+import { isActive, passesTier, stableOrder, TIER_OPTIONS, trapReason, type TierFilter } from '../../lib/coinView';
 import { usePlan } from '../../lib/plan';
-import { useWatchlist } from '../../lib/watchlist';
 import { Button } from '../../ui/Button';
 import { Menu } from '../../ui/Menu';
 import { Dialog } from '../../ui/Dialog';
@@ -71,7 +70,6 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
   const feed = useBoardFeed();
   const { data, now, frozen } = feed;
   const { info, upgradeLink } = usePlan();
-  const { ids: watched } = useWatchlist();
   const { show } = useToast();
   const [setup, setSetup] = useState<BoardSetup>(() => load(SETUP_KEY, 'board', decodeSetup, defaultSetup));
   const [view, setView] = useState<ViewSetup>(() => load(VIEW_KEY, 'view', (s) => decodeView(s), defaultView));
@@ -137,32 +135,44 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
     setOpenMint(null);
   }, []);
 
-  // Rows per stage after traps, filters, tier and search, sorted (sort keys computed once per row).
+  // Rows per stage after traps, activity, filters, tier and search, sorted (sort keys computed once per row).
+  // Active coins always sort above quiet ones (quiet ones show only when "Active only" is off).
   const rows = data?.rows ?? [];
   const lists = useMemo(() => {
-    const out = {} as Record<ColumnKey, { sorted: BoardRow[]; total: number; traps: { 'red-flag': number; collapsed: number; dead: number } }>;
+    const out = {} as Record<ColumnKey, { sorted: BoardRow[]; total: number; traps: { 'red-flag': number; collapsed: number; dead: number }; quietHidden: number; quiet: Set<string> }>;
     for (const s of STAGES) {
       const inStage = rows.filter((r) => r.stage === s.key);
       const c = setup[s.key];
       const sorter = SORTS.find((x) => x.key === c.sort) ?? SORTS[0];
       const traps = { 'red-flag': 0, collapsed: 0, dead: 0 };
-      const kept: { r: BoardRow; k: number }[] = [];
+      const quiet = new Set<string>();
+      let quietHidden = 0;
+      const kept: { r: BoardRow; k: number; a: number }[] = [];
       for (const r of inStage) {
         const trap = view.showTraps ? null : trapReason(r);
         if (trap) {
           traps[trap]++;
           continue;
         }
-        if (matches(r, c.filters, now) && passesTier(r, view.tier, now) && (!query.trim() || matchesQuery(query, [r.name, r.symbol, r.mint]))) kept.push({ r, k: sorter.get(r) });
+        if (!(matches(r, c.filters, now) && passesTier(r, view.tier, now) && (!query.trim() || matchesQuery(query, [r.name, r.symbol, r.mint])))) continue;
+        const active = isActive(r, feed.history.get(r.mint), now);
+        if (!active) {
+          if (view.activeOnly) {
+            quietHidden++;
+            continue;
+          }
+          quiet.add(r.mint);
+        }
+        kept.push({ r, k: sorter.get(r), a: active ? 1 : 0 });
       }
-      kept.sort((a, b) => b.k - a.k);
-      out[s.key] = { sorted: kept.map((x) => x.r), total: inStage.length, traps };
+      kept.sort((x, y) => y.a - x.a || y.k - x.k);
+      out[s.key] = { sorted: kept.map((x) => x.r), total: inStage.length, traps, quietHidden, quiet };
     }
     return out;
-  }, [rows, setup, view.tier, view.showTraps, query, now]);
+  }, [rows, setup, view.tier, view.showTraps, view.activeOnly, query, now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Stable order: rebuilt only when the reader changes the view or presses "show".
-  const key = JSON.stringify([col, view.tier, view.showTraps, query, showTick]);
+  const key = JSON.stringify([col, view.tier, view.showTraps, view.activeOnly, query, showTick]);
   const list = lists[stage];
   const rebuild = orderKey.current[stage] !== key;
   const { order, pending } = stableOrder(orders.current[stage], list.sorted.map((r) => r.mint), rebuild);
@@ -176,19 +186,19 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
     .slice(pg * PAGE, pg * PAGE + PAGE)
     .map((m) => byMint.get(m) ?? feed.lastRows.get(m))
     .filter((r): r is BoardRow => Boolean(r));
-
-  // Chart history only for coins in view, watched coins and the open coin.
-  const visibleKey = visible.map((r) => r.mint).join(',');
-  useEffect(() => {
-    const keep = new Set(visibleKey ? visibleKey.split(',') : []);
-    for (const id of watched) if (id.startsWith('pumpfun:')) keep.add(id.slice(8));
-    if (openMint) keep.add(openMint);
-    feed.setKeep(keep);
-  }, [visibleKey, watched, openMint, feed.setKeep]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Coins the board is still holding a place for (any tab's current order, kept when you switch tabs) and the open
+  // coin keep their history if they leave the board, so their tile shows its last chart; released on rebuild.
+  feed.setShown(new Set([...Object.values(orders.current).flatMap((o) => o ?? []), ...(openMint ? [openMint] : [])]));
 
   const updateCol = (patch: Partial<BoardSetup[ColumnKey]>) => setSetup((s) => ({ ...s, [stage]: { ...s[stage], ...patch } }));
   const chips = activeChips(col.filters).length + (view.tier ? 1 : 0);
   const trapCount = list.traps['red-flag'] + list.traps.collapsed + list.traps.dead;
+  const activeToggle = (
+    <label className="tap inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted" title="At least one trade in about the last 5 minutes">
+      <input type="checkbox" checked={view.activeOnly} onChange={(e) => setView((v) => ({ ...v, activeOnly: e.target.checked }))} className="h-4 w-4 accent-[rgb(var(--c-accent))]" />
+      Active only
+    </label>
+  );
   const showTrapsToggle = (
     <label className="tap inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted">
       <input type="checkbox" checked={view.showTraps} onChange={(e) => setView((v) => ({ ...v, showTraps: e.target.checked }))} className="h-4 w-4 accent-[rgb(var(--c-accent))]" />
@@ -307,9 +317,11 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
           <p className="num">
             Showing {order.length} of {list.total} {STAGES.find((s) => s.key === stage)!.title.toLowerCase()} coins
             {!view.showTraps && trapCount > 0 && ` · ${trapCount} traps hidden (${[list.traps.collapsed && `${list.traps.collapsed} collapsed`, list.traps['red-flag'] && `${list.traps['red-flag']} red flag${list.traps['red-flag'] === 1 ? '' : 's'}`, list.traps.dead && `${list.traps.dead} dead`].filter(Boolean).join(', ')})`}
+            {view.activeOnly && list.quietHidden > 0 && ` · ${list.quietHidden} quiet hidden (no trades in 5 min)`}
             {view.tier ? ` · signal ${view.tier}+ only` : ''}
           </p>
           {stage === 'new' && capNote(data?.newestCap, data?.tracked) && <p>{capNote(data?.newestCap, data?.tracked)}</p>}
+          {activeToggle}
           {showTrapsToggle}
           <div className="flex items-center gap-2 min-[900px]:hidden">
             <Button size="sm" disabled={!pending.length || frozen} onClick={() => setShowTick((n) => n + 1)}>
@@ -335,6 +347,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
         )}
 
         <section id="coin-panel" role="tabpanel" aria-labelledby={`tab-${stage}`}>
+          <h2 className="sr-only">{STAGES.find((x) => x.key === stage)?.title ?? 'Coins'} coins</h2>
           {!data ? (
             feed.error ? (
               <p role="alert" className="rounded border border-danger-line bg-danger-soft p-6 text-sm text-danger">
@@ -358,7 +371,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
                     className="min-h-6 text-accent-fg underline"
                     onClick={() => {
                       updateCol({ filters: defaultSetup()[stage].filters });
-                      setView((v) => ({ ...v, tier: 0 }));
+                      setView((v) => ({ ...v, tier: 0, activeOnly: false }));
                       setQuery('');
                     }}
                   >
@@ -373,7 +386,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
             <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]" aria-label="Coins">
               {visible.map((r) => (
                 <li key={r.mint}>
-                  <Tile row={r} gone={!byMint.has(r.mint)} points={feed.history.get(r.mint)} now={now} unit={unit} solUsd={data.solUsd} safetyLocked={safetyLocked} onOpen={openCoin} />
+                  <Tile row={r} gone={!byMint.has(r.mint)} quiet={list.quiet.has(r.mint)} history={feed.history.get(r.mint)} ver={feed.history.get(r.mint)?.ver ?? 0} openedAt={feed.openedAt} now={now} unit={unit} solUsd={data.solUsd} safetyLocked={safetyLocked} onOpen={openCoin} />
                 </li>
               ))}
             </ul>
@@ -489,7 +502,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
               variant="ghost"
               onClick={() => {
                 setSetup(defaultSetup());
-                setView((v) => ({ ...defaultView(), stage: v.stage, layout: v.layout, showTraps: v.showTraps }));
+                setView((v) => ({ ...defaultView(), stage: v.stage, layout: v.layout, showTraps: v.showTraps, activeOnly: v.activeOnly }));
               }}
             >
               Reset all filters
@@ -502,7 +515,7 @@ export function CoinsScreen({ nav, footerLinks }: { nav?: ReactNode; footerLinks
 
       {openMint &&
         (openRow ? (
-          <CoinPopup row={openRow} points={feed.history.get(openMint)} now={now} unit={unit} solUsd={data?.solUsd ?? null} frozen={frozen} onClose={closeCoin} />
+          <CoinPopup row={openRow} history={feed.history.get(openMint)} ver={feed.history.get(openMint)?.ver ?? 0} openedAt={feed.openedAt} now={now} unit={unit} solUsd={data?.solUsd ?? null} frozen={frozen} onClose={closeCoin} />
         ) : data ? (
           <MissingCoin mint={openMint} onClose={closeCoin} />
         ) : null)}

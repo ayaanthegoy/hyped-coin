@@ -1,6 +1,6 @@
 /** Table view: the same coins and order as the tiles, as a real table. The coin name opens the pop-up. */
 import type { BoardRow } from '../../../../shared/types';
-import { badgeText, changeOver, changeText, mcView, coinState, displayName, reasonLine, tileNameDetail, type Point } from '../../lib/coinView';
+import { badgeText, changeOver, changeText, mcView, coinState, displayName, reasonLine, tileNameDetail, type History } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { age, money, type Unit } from '../board/format';
 import { CoinLogo } from './CoinLogo';
@@ -21,7 +21,7 @@ export function CoinTable({
   onOpen,
 }: {
   rows: BoardRow[];
-  history: Map<string, Point[]>;
+  history: Map<string, History>;
   now: number;
   unit: Unit;
   solUsd: number | null;

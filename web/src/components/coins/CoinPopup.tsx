@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom';
 import type { BoardRow, PumpSignal, TelegramActivity } from '../../../../shared/types';
 import { usePlan } from '../../lib/plan';
 import { conditionText, drawdownWarn, safetyChip, signalView } from '../../lib/display';
-import { activeTier, badgeText, changeOver, changeText, chartEvents, flatText, HISTORY_MS, mcView, coinState, displayName, realWarnings, redFlag, type Point } from '../../lib/coinView';
+import { activeTier, badgeText, changeOver, changeText, chartEvents, flatText, mcView, coinState, displayName, realWarnings, redFlag, type History } from '../../lib/coinView';
 import { useWatchlist } from '../../lib/watchlist';
 import { Button, IconButton } from '../../ui/Button';
 import { cn } from '../../ui/cn';
@@ -18,7 +18,7 @@ import { useToast } from '../../ui/Toast';
 import { AlertsModal } from '../AlertsModal';
 import { TIER_RESULTS } from '../Signals';
 import { age, changeTone, money, pct as rawPct, sol, type Unit } from '../board/format';
-import { CandleChart } from './CandleChart';
+import { PanChart } from './Candles';
 import { CoinLogo } from './CoinLogo';
 
 /** Percent change; a change that rounds to zero reads 0.0%, never −0.0%. */
@@ -74,7 +74,9 @@ function useWide(): boolean {
 
 export function CoinPopup({
   row,
-  points,
+  history,
+  ver,
+  openedAt,
   now,
   unit,
   solUsd,
@@ -82,7 +84,9 @@ export function CoinPopup({
   onClose,
 }: {
   row: BoardRow;
-  points: Point[] | undefined;
+  history: History | undefined;
+  ver: number;
+  openedAt: number;
   now: number;
   unit: Unit;
   solUsd: number | null;
@@ -126,10 +130,10 @@ export function CoinPopup({
   const watchId = `pumpfun:${row.mint}`;
   const watching = ids.has(watchId);
   const m = (v: number | null) => money(v, unit, solUsd);
-  const pts = points ?? [];
+  const samples = history ? history.runs.reduce((a, r) => a + r.n, 0) : 0;
   const mv = mcView(row);
   const dex = row.source === 'dexscreener';
-  const ch1 = changeOver(points, 60_000);
+  const ch1 = changeOver(history, 60_000);
   const w = detail?.signal?.wallets ?? null;
   const calls = detail?.telegram?.calls ?? [];
   const events = chartEvents(row);
@@ -157,7 +161,7 @@ export function CoinPopup({
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-subtle">
           {dex ? 'Price from DexScreener · updates about every minute' : 'Price from the live trade feed · board refreshes every 3 s'}
-          {pts.length ? ` · ${pts.length} samples since you opened the page` : ''}
+          {samples ? ` · ${samples} samples since ${history && Math.abs(history.start - openedAt) <= 10_000 ? 'you opened the page' : 'this page started tracking it'}` : ''}
         </span>
         <div role="group" aria-label="Candle interval" className="ml-auto flex gap-1">
           {INTERVALS.map((r) => (
@@ -180,10 +184,21 @@ export function CoinPopup({
             : 'Mayhem coin: its market cap is right but the board does not send it yet, so the chart can\'t start. Fix planned (docs/LIVE_DATA_PLAN.md).'}
         </p>
       ) : (
-        <CandleChart points={pts} intervalMs={interval} slots={Math.round(HISTORY_MS / interval)} height={wide ? 300 : 220} markers={events} flatText={flatText(row, pts)} />
+        <PanChart
+          history={history}
+          ver={ver}
+          intervalMs={interval}
+          height={wide ? 320 : 240}
+          markers={events}
+          flatText={flatText(row, history)}
+          openedAt={openedAt}
+          unit={unit}
+          solUsd={solUsd}
+          label={`${name} market cap candles`}
+        />
       )}
       <p className="sr-only">
-        {pts.length >= 2 ? `Market cap from ${m(Math.min(...pts.map((p) => p.v)))} to ${m(Math.max(...pts.map((p) => p.v)))} since you opened the page.` : 'The chart builds from when you opened the page.'}
+        {history && history.runs.length ? `Market cap from ${m(Math.min(...history.runs.map((r) => r.v)))} to ${m(Math.max(...history.runs.map((r) => r.v)))} since this page started tracking it.` : 'The chart builds from when you opened the page.'}
       </p>
       {events.length > 0 && (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-subtle">
@@ -400,7 +415,7 @@ export function CoinPopup({
         tabIndex={-1}
         className="m-auto flex h-full w-full max-w-[1240px] flex-col border-line bg-bg text-fg shadow-float sm:h-[calc(100dvh-2rem)] sm:rounded-lg sm:border"
       >
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3">
           <CoinLogo mint={row.mint} image={row.image} label={name} size={48} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -439,7 +454,7 @@ export function CoinPopup({
           <IconButton label="Close" onClick={onClose} className="self-start lg:order-last lg:self-center">
             <IconClose />
           </IconButton>
-        </header>
+        </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {wide ? (

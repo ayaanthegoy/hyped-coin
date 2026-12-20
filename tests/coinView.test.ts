@@ -6,7 +6,11 @@ import {
   badgeText,
   changeOver,
   buildCandles,
-  candleGeometry,
+  layoutCandles,
+  spanText,
+  isActive,
+  HISTORY_MS,
+  type History,
   changeText,
   chartEvents,
   flatText,
@@ -23,7 +27,6 @@ import {
   spokenMoney,
   stableOrder,
   tileNameDetail,
-  type Point,
 } from '../web/src/lib/coinView';
 import { decodeView } from '../web/src/components/coins/viewSetup';
 import { liveRank } from '../web/src/lib/boardFilters';
@@ -93,33 +96,33 @@ test('tier filter: 95/90/80 use the current signal only', () => {
   assert.equal(passesTier(row({ mint: 'a', signal: 95, signalPeak: 95, signalAt: iso(NOW - 40 * MIN) }), 80, NOW), false, 'stale signal does not pass');
 });
 
-test('history: kept coins only, 10 minutes max, bad market caps skipped, left coins dropped, new arrays', () => {
-  const h = new Map<string, Point[]>();
-  const keep = new Set(['a', 'b']);
-  for (let i = 0; i <= 12; i++) recordHistory(h, [row({ mint: 'a', mcUsd: 1000 + i }), row({ mint: 'c', mcUsd: 5 })], keep, NOW + i * MIN);
-  assert.equal(h.has('c'), false, 'not kept, not recorded');
-  const a = h.get('a')!;
-  assert.ok(a[a.length - 1].t - a[0].t <= HISTORY_MS);
-  assert.equal(a.length, 11);
-  recordHistory(h, [row({ mint: 'a', mcUsd: null }), row({ mint: 'b', mcUsd: 9, mcIssue: 'inconsistent' })], keep, NOW + 13 * MIN);
-  assert.equal(h.get('a')!.length, 10, 'null market cap adds no point, old points still age out');
-  assert.notEqual(h.get('a'), a, 'a new array, so memoised charts redraw');
-  assert.equal(h.has('b'), false);
-  recordHistory(h, [], new Set(['b']), NOW + 14 * MIN);
-  assert.equal(h.has('a'), false, 'coin that left the view loses its history');
+/** Feeds rows to a history map the way the page does: one refresh every 3 s. */
+function feed(h: Map<string, History>, seq: (number | null)[], mint = 'a', t0 = NOW, extra: Partial<BoardRow> = {}, solUsd = 100) {
+  seq.forEach((usd, i) => recordHistory(h, [row({ mint, mcUsd: usd, ...extra })], t0 + i * 3000, solUsd));
+}
+
+test('history: every coin in the board data, on screen or not; dropped only when it leaves the board', () => {
+  const h = new Map<string, History>();
+  recordHistory(h, [row({ mint: 'a', mcUsd: 1000 }), row({ mint: 'b', mcUsd: 2000 })], NOW, 100);
+  assert.deepEqual([...h.keys()].sort(), ['a', 'b']);
+  recordHistory(h, [row({ mint: 'a', mcUsd: 1000 }), row({ mint: 'b', mcUsd: null, mcIssue: 'inconsistent', mayhem: true })], NOW + 3000, 100);
+  assert.ok(h.has('b'), 'still on the board (no usable value this refresh): history kept');
+  recordHistory(h, [row({ mint: 'a', mcUsd: 1000 })], NOW + 6000, 100, new Set(['b']));
+  assert.ok(h.has('b'), 'left the board but its tile is still shown: kept (frozen)');
+  recordHistory(h, [row({ mint: 'a', mcUsd: 1000 })], NOW + 9000, 100);
+  assert.equal(h.has('b'), false, 'left the board data and no longer shown: dropped');
 });
 
-test('price measure: SOL market cap for curve coins (a SOL/USD move is not a trade), USD for DexScreener rows', () => {
-  assert.deepEqual(priceOf(row({ mint: 'a', mcUsd: 6000 }), 60), { v: 6000, p: 100 });
-  assert.deepEqual(priceOf(row({ mint: 'a', mcUsd: 6000, source: 'dexscreener' }), 60), { v: 6000, p: 6000 });
-  assert.equal(priceOf(row({ mint: 'a', mcUsd: null }), 60), null);
-  assert.equal(priceOf(row({ mint: 'a', mcUsd: 500, mcIssue: 'inconsistent' }), 60), null, 'non-mayhem inconsistent: unreliable cap, no point');
-  assert.ok(priceOf(row({ mint: 'a', mcUsd: 500, mcIssue: 'inconsistent', mayhem: true }), 60), 'mayhem: cap is right, chart it');
-  // Same SOL cap, SOL price moved: the price measure is unchanged.
-  const h = new Map<string, Point[]>();
-  recordHistory(h, [row({ mint: 'a', mcUsd: 2351.56 })], new Set(['a']), NOW, 59.36);
-  recordHistory(h, [row({ mint: 'a', mcUsd: 2353.54 })], new Set(['a']), NOW + 3000, 59.41);
-  assert.equal(isFlat(h.get('a')), true);
+test('history: identical prices extend one run (a quiet coin costs one entry); 60-minute window', () => {
+  const h = new Map<string, History>();
+  feed(h, Array(1300).fill(1000));
+  const e = h.get('a')!;
+  assert.equal(e.runs.length, 1);
+  assert.ok(e.runs[0].t1 - e.runs[0].t0 <= HISTORY_MS);
+  assert.ok(e.runs[0].n <= 1201 && e.runs[0].n >= 1199, `samples in window, got ${e.runs[0].n}`);
+  const h2 = new Map<string, History>();
+  feed(h2, [1000, 1000, 1100, 1100, 1000]);
+  assert.deepEqual(h2.get('a')!.runs.map((r) => [r.p, r.n]), [[10, 2], [11, 2], [10, 1]]);
 });
 
 test('market cap view: mayhem flagged → curve unknown (cap kept); other flagged → hidden', () => {
@@ -135,43 +138,87 @@ test('change text: sign and arrow, never colour alone; no minus zero', () => {
   assert.equal(changeText(-0.01), '0.0%');
 });
 
-const P = (t: number, p: number): Point => ({ t, v: p, p });
-test('changes: 1-minute change needs a point a minute old', () => {
-  const pts = [P(0, 100), P(30_000, 110), P(61_000, 150)];
-  assert.equal(changeOver(pts, MIN), 50);
-  assert.equal(changeOver(pts.slice(1), MIN), null);
+test('changes: 1-minute change needs history a minute old', () => {
+  const h = new Map<string, History>();
+  feed(h, [1000, ...Array(19).fill(1000), 1500]);
+  assert.equal(changeOver(h.get('a'), MIN), 50);
+  const short = new Map<string, History>();
+  feed(short, [1000, 1500]);
+  assert.equal(changeOver(short.get('a'), MIN), null);
   assert.equal(changeOver(undefined, MIN), null);
 });
 
-test('candles: OHLC per interval from real samples; one sample = thin bar; 2 candles needed', () => {
-  const c = buildCandles([P(0, 10), P(3000, 12), P(6000, 9), P(9000, 11), P(30_000, 11)], 30_000);
-  assert.deepEqual(c, [
-    { t: 0, o: 10, h: 12, l: 9, c: 11, n: 4 },
-    { t: 30_000, o: 11, h: 11, l: 11, c: 11, n: 1 },
+test('candles: OHLC per interval from observed prices; one sample = thin bar; empty intervals stay empty', () => {
+  const h = new Map<string, History>();
+  // 0 s: 10, 3 s: 12, 6 s: 9, 9 s: 11 … then a 30 s gap (page hidden) … 45 s: 11
+  const t0 = 1_800_000_000_000;
+  [[0, 1000], [3000, 1200], [6000, 900], [9000, 1100], [45_000, 1100]].forEach(([dt, usd]) => recordHistory(h, [row({ mint: 'a', mcUsd: usd })], t0 + dt, 100));
+  const c = buildCandles(h.get('a')!.runs, 15_000);
+  assert.deepEqual(c.map(({ t, o, h: hi, l, c: cl, n }) => [t - t0, o, hi, l, cl, n]), [
+    [0, 10, 12, 9, 11, 4],
+    [45_000, 11, 11, 11, 11, 1],
   ]);
-  assert.equal(candleGeometry(c.slice(0, 1), 30_000, 300, 140, 20), null, 'one candle: still collecting');
-  const g = candleGeometry(c, 30_000, 300, 140, 20)!;
-  assert.equal(g.bars.length, 2);
-  assert.equal(g.bars[0].up, true);
-  assert.equal(g.bars[1].single, true);
-  assert.ok(g.bars[1].x > g.bars[0].x, 'newest on the right');
 });
 
-test('candles: flat series sits centred (1% minimum range), not on the top edge', () => {
-  const c = buildCandles([P(0, 50), P(30_000, 50), P(60_000, 50)], 30_000);
-  const g = candleGeometry(c, 30_000, 300, 140, 20)!;
-  assert.ok(Math.abs(g.lastY - 70) < 1, `centred, got ${g.lastY}`);
-  // A 0.01% wiggle draws nearly flat, not full height.
-  const w = candleGeometry(buildCandles([P(0, 100), P(30_000, 100.01)], 30_000), 30_000, 300, 140, 20)!;
-  assert.ok(Math.abs(w.bars[0].bodyTop - w.bars[1].bodyTop) < 2);
+test('candle layout: fixed width from the right edge, a few candles are never stretched', () => {
+  const h = new Map<string, History>();
+  feed(h, [1000, 1000, 1100, 1100, 1050, 1050, 1200], 'a', 1_800_000_000_000);
+  const c = buildCandles(h.get('a')!.runs, 3000);
+  const L = layoutCandles(c, 3000, 300, 140, 7, 3)!;
+  assert.equal(L.bars.length, c.length);
+  assert.ok(L.bars.every((b) => b.w === 7));
+  const newest = L.bars[L.bars.length - 1];
+  assert.equal(newest.x, 300 - 10 + 1.5, 'newest candle in the rightmost slot');
+  assert.ok(L.bars[0].x > 200, 'seven candles take 70 px at the right, the rest stays empty');
+  // Scrolled back 2 slots: the newest candle moves right out of view.
+  const back = layoutCandles(c, 3000, 300, 140, 7, 3, 2)!;
+  assert.equal(back.bars.length, c.length - 2);
+  assert.equal(layoutCandles(c.slice(0, 1), 3000, 300, 140, 7, 3), null, 'one candle: still collecting');
+});
+
+test('candle layout: flat series sits centred (1% minimum range)', () => {
+  const h = new Map<string, History>();
+  feed(h, Array(30).fill(5000), 'a', 1_800_000_000_000);
+  const L = layoutCandles(buildCandles(h.get('a')!.runs, 15_000), 15_000, 300, 140, 7, 3)!;
+  assert.ok(Math.abs(L.y(50) - 70) < 1);
+});
+
+test('flat: a pause in refreshes splits runs but the same price stays flat and is not a change', () => {
+  const h = new Map<string, History>();
+  [[0, 1000], [3000, 1000], [30_000, 1000], [33_000, 1000]].forEach(([dt, usd]) => recordHistory(h, [row({ mint: 'a', mcUsd: usd })], NOW + dt, 100));
+  assert.equal(h.get('a')!.runs.length, 2);
+  assert.equal(isFlat(h.get('a')), true);
+  assert.equal(isActive(row({ mint: 'a' }), h.get('a'), NOW + 40_000), false);
+});
+
+test('span text', () => {
+  assert.equal(spanText(45_000), 'last 45 s');
+  assert.equal(spanText(4 * MIN), 'last 4 min');
+  assert.equal(spanText(90 * MIN), 'last 1.5 h');
 });
 
 test('flat text: honest reason for a flat chart', () => {
-  const pts = [P(NOW, 5), P(NOW + 3000, 5)];
-  assert.equal(flatText(row({ mint: 'a', createdAt: NOW - 30 * MIN }), pts), 'No trades since you opened the page');
-  assert.equal(flatText(row({ mint: 'a', createdAt: NOW }), pts), 'No trades yet');
-  assert.equal(flatText(row({ mint: 'a', source: 'dexscreener' }), pts), 'No price change yet · updates about every minute');
-  assert.equal(flatText(row({ mint: 'a' }), [P(NOW, 5), P(NOW + 3000, 6)]), null);
+  const one = (seq: number[], mint: string, extra: Partial<BoardRow> = {}) => {
+    const h = new Map<string, History>();
+    feed(h, seq, mint, NOW, extra);
+    return flatText(row({ mint, ...extra }), h.get(mint));
+  };
+  assert.equal(one([5000, 5000], 'old', { createdAt: NOW - 30 * MIN }), 'No trades since you opened the page');
+  assert.equal(one([5000, 5000], 'new', { createdAt: NOW }), 'No trades yet');
+  assert.equal(one([5000, 5000], 'dex', { source: 'dexscreener' }), 'No price change yet · updates about every minute');
+  assert.equal(one([5000, 6000], 'moved'), null);
+});
+
+test('active: a trade in about the last 5 minutes, from board fields or a price change this page saw', () => {
+  assert.equal(isActive(row({ mint: 'a', buys5m: 1, sells5m: 0 }), undefined, NOW), true);
+  assert.equal(isActive(row({ mint: 'a', vol5mUsd: 20 }), undefined, NOW), true);
+  assert.equal(isActive(row({ mint: 'a', change5m: -3.2 }), undefined, NOW), true);
+  assert.equal(isActive(row({ mint: 'a', change5m: 0 }), undefined, NOW), false);
+  assert.equal(isActive(row({ mint: 'a' }), undefined, NOW), false, 'nothing known: quiet');
+  const h = new Map<string, History>();
+  feed(h, [1000, 1100]);
+  assert.equal(isActive(row({ mint: 'a' }), h.get('a'), NOW + 3000), true, 'page saw a price change');
+  assert.equal(isActive(row({ mint: 'a' }), h.get('a'), NOW + 6 * MIN), false, 'over 5 minutes ago');
 });
 
 test('traps: red flag, collapsed and known-dead coins; unknown activity is not a trap', () => {
@@ -198,12 +245,12 @@ test('stable order: tiles never reorder; new coins wait until "show" or a view c
 });
 
 test('view setup: decodes saved values, falls back safely on junk', () => {
-  assert.deepEqual(decodeView(null), { stage: 'new', tier: 0, showTraps: false, layout: 'tiles' });
-  assert.deepEqual(decodeView('not base64 !!'), { stage: 'new', tier: 0, showTraps: false, layout: 'tiles' });
+  assert.deepEqual(decodeView(null), { stage: 'new', tier: 0, showTraps: false, activeOnly: true, layout: 'tiles' });
+  assert.deepEqual(decodeView('not base64 !!'), { stage: 'new', tier: 0, showTraps: false, activeOnly: true, layout: 'tiles' });
   const enc = Buffer.from(JSON.stringify({ stage: 'graduated', tier: 90, showDead: true, layout: 'table' })).toString('base64url');
-  assert.deepEqual(decodeView(enc), { stage: 'graduated', tier: 90, showTraps: true, layout: 'table' });
+  assert.deepEqual(decodeView(enc), { stage: 'graduated', tier: 90, showTraps: true, activeOnly: true, layout: 'table' });
   const bad = Buffer.from(JSON.stringify({ stage: 'x', tier: 70, layout: 'grid' })).toString('base64url');
-  assert.deepEqual(decodeView(bad), { stage: 'new', tier: 0, showTraps: false, layout: 'tiles' });
+  assert.deepEqual(decodeView(bad), { stage: 'new', tier: 0, showTraps: false, activeOnly: true, layout: 'tiles' });
 });
 
 test('default sort: current signal first (highest tier), then coins that moved in 5 min, then newest', () => {

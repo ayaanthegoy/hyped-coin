@@ -5,14 +5,14 @@
  */
 import { memo } from 'react';
 import type { BoardRow } from '../../../../shared/types';
-import { changeText, flatText, mcView, badgeText, changeOver, coinState, displayName, reasonLine, tileNameDetail, type CoinState, type Point } from '../../lib/coinView';
+import { changeText, flatText, mcView, badgeText, changeOver, coinState, displayName, reasonLine, tileNameDetail, type CoinState, type History } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { age, money, type Unit } from '../board/format';
-import { CandleChart } from './CandleChart';
+import { TileChart } from './Candles';
 import { CoinLogo } from './CoinLogo';
 
 
-/** Tile candles: 30 seconds (20 across, the last 10 minutes). */
+/** Tile candles: 30 seconds, fixed width, newest at the right. */
 export const TILE_CANDLE_MS = 30_000;
 
 export const STAGE_LABEL: Record<BoardRow['stage'], string> = { new: 'New', stretch: 'Final stretch', graduated: 'Graduated' };
@@ -28,7 +28,10 @@ const REASON: Record<CoinState, string> = { signal: 'text-muted', warn: 'text-wa
 
 function TileView({
   row,
-  points,
+  history,
+  ver,
+  openedAt,
+  quiet = false,
   now,
   unit,
   solUsd,
@@ -37,7 +40,12 @@ function TileView({
   gone = false,
 }: {
   row: BoardRow;
-  points: Point[] | undefined;
+  history: History | undefined;
+  /** Changes whenever the coin's history changes (the history object itself is updated in place). */
+  ver: number;
+  openedAt: number;
+  /** No trade in about 5 minutes: compact tile without a chart. */
+  quiet?: boolean;
   now: number;
   unit: Unit;
   solUsd: number | null;
@@ -48,7 +56,7 @@ function TileView({
 }) {
   const state = coinState(row, now);
   const name = displayName(row);
-  const ch1m = changeOver(points, 60_000);
+  const ch1m = changeOver(history, 60_000);
   const reason = reasonLine(row, safetyLocked);
   const calls = row.telegram?.calls.length ?? 0;
   const badge = badgeText(row, now);
@@ -65,7 +73,7 @@ function TileView({
               className="text-left after:absolute after:inset-0 after:rounded-lg after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
             >
               {name}
-              <span className="sr-only">{tileNameDetail(row, now)}</span>
+              <span className="sr-only">{tileNameDetail(row, now).replace(', open details', `${gone ? ', left the board, last values' : ''}${quiet ? ', quiet, no trades in 5 minutes' : ''}, open details`)}</span>
             </button>
           </h3>
           <p className="truncate text-xs text-subtle">
@@ -78,7 +86,7 @@ function TileView({
         </span>
       </div>
 
-      <div className="flex items-baseline gap-2" aria-hidden>
+      <div className="flex flex-wrap items-baseline gap-x-2" aria-hidden>
         {mv === 'hidden' ? (
           <span className="text-sm text-subtle">Market cap hidden: price data inconsistent</span>
         ) : mv === 'mayhem-not-sent' ? (
@@ -92,18 +100,22 @@ function TileView({
           </span>
         )}
         {gone ? (
-          <span className="ml-auto whitespace-nowrap text-xs text-warning">left the board · last values</span>
+          <span className="ml-auto whitespace-nowrap text-xs text-warning">left the board</span>
         ) : (
           (mv === 'ok' || mv === 'curve-unknown') && <span className="ml-auto whitespace-nowrap text-xs text-subtle">{row.source === 'dexscreener' ? 'updates ~1 min' : 'market cap'}</span>
         )}
       </div>
 
-      {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
+      {quiet ? (
+        <p className="rounded border border-dashed border-line px-3 py-2 text-xs text-subtle" aria-hidden>
+          Quiet · no trades in 5 min
+        </p>
+      ) : mv === 'hidden' || mv === 'mayhem-not-sent' ? (
         <div aria-hidden className="grid h-[140px] place-items-center rounded border border-dashed border-line px-4 text-center text-xs text-subtle">
-          {mv === 'hidden' ? 'Chart paused while the market cap is unreliable' : 'Chart starts once the board sends this coin\'s market cap'}
+          {mv === 'hidden' ? 'Chart paused while the market cap is unreliable' : "Chart starts once the board sends this coin's market cap"}
         </div>
       ) : (
-        <CandleChart points={points} intervalMs={TILE_CANDLE_MS} slots={20} height={140} flatText={flatText(row, points)} />
+        <TileChart history={history} ver={ver} intervalMs={TILE_CANDLE_MS} height={140} flatText={flatText(row, history)} openedAt={openedAt} />
       )}
 
       <div aria-hidden>

@@ -79,14 +79,21 @@ export const isDead = (r: BoardRow) => r.vol5mUsd === 0 && (r.buys5m ?? 0) === 0
 
 // ── In-browser history (charts) ────────────────────────────────────────────
 /**
- * One sample per refresh. `v`: market cap in USD as received. `p`: the coin's own price measure: market cap in SOL
- * for coins on the bonding curve (it moves only when someone trades), USD for DexScreener rows (graduated coins,
- * priced in USD). Candles and changes use `p`, so a SOL/USD move never draws a candle on a coin nobody traded.
+ * Price runs: one entry per stretch of identical prices. `p` is the coin's own price measure: market cap in SOL for
+ * coins on the bonding curve (it moves only when someone trades), USD for DexScreener rows (graduated coins, priced
+ * in USD). `v` is the latest market cap in USD for that run. `n` is how many refreshes saw it. A quiet coin is one
+ * run however long the page is open, so every coin on the board can be recorded.
  */
-export type Point = { t: number; v: number; p: number };
-export const HISTORY_MS = 10 * MIN;
+export type Run = { t0: number; t1: number; p: number; v: number; n: number };
+/** One coin's history. `start` is when this page first saw the coin; `ver` changes whenever runs change. */
+export type History = { runs: Run[]; start: number; ver: number };
+export const HISTORY_MS = 60 * MIN;
+/** The board refreshes every 3 s; used to estimate samples per candle inside a run. */
+const SAMPLE_MS = 3_000;
+/** A longer pause between refreshes (tab hidden, frozen, offline) ends a run, so the gap stays empty. */
+const GAP_MS = 10_000;
 
-/** Price measure for one board row (see Point). Null when the market cap can't be used. */
+/** Price measure for one board row (see Run). Null when the market cap can't be used. */
 export function priceOf(r: BoardRow, solUsd: number | null): { v: number; p: number } | null {
   if (r.mcUsd === null || !(r.mcUsd > 0) || (r.mcIssue && !r.mayhem)) return null;
   if (r.source === 'dexscreener' || !solUsd) return { v: r.mcUsd, p: r.mcUsd };
@@ -95,38 +102,70 @@ export function priceOf(r: BoardRow, solUsd: number | null): { v: number; p: num
 }
 
 /**
- * Adds this refresh's market caps for the coins we keep (visible + watched + open), drops points older than 10
- * minutes and every coin no longer kept. Inconsistent or missing market caps add no point. Mutates and returns `h`.
+ * Adds this refresh for every coin in the board data, whether on screen or not. Keeps up to 60 minutes per coin.
+ * A coin's history is dropped when it is no longer in the board data, unless it is still shown (`shown`: a tile
+ * that stays in place as "left the board", or the open pop-up); it is then frozen and dropped once no longer shown.
+ * Mutates `h`.
  */
-export function recordHistory(h: Map<string, Point[]>, rows: BoardRow[], keep: Set<string>, now: number, solUsd: number | null = null): Map<string, Point[]> {
-  for (const [m, pts] of [...h]) {
-    if (!keep.has(m)) h.delete(m);
-    else if (pts.length && pts[0].t < now - HISTORY_MS) h.set(m, pts.filter((p) => p.t >= now - HISTORY_MS));
-  }
+export function recordHistory(h: Map<string, History>, rows: BoardRow[], now: number, solUsd: number | null = null, shown: ReadonlySet<string> = new Set()): void {
+  const onBoard = new Set<string>();
+  const cutoff = now - HISTORY_MS;
   for (const r of rows) {
-    if (!keep.has(r.mint)) continue;
+    onBoard.add(r.mint);
     const q = priceOf(r, solUsd);
     if (!q) continue;
-    // A new array each time, so memoised charts see the change.
-    const old = h.get(r.mint) ?? [];
-    const last = old[old.length - 1];
-    const pts = (!last || now > last.t ? [...old, { t: now, ...q }] : old).filter((p) => p.t >= now - HISTORY_MS);
-    h.set(r.mint, pts);
+    let e = h.get(r.mint);
+    if (!e) {
+      e = { runs: [], start: now, ver: 0 };
+      h.set(r.mint, e);
+    }
+    const last = e.runs[e.runs.length - 1];
+    if (last && now <= last.t1) continue;
+    if (last && last.p === q.p && now - last.t1 <= GAP_MS) {
+      last.t1 = now;
+      last.v = q.v;
+      last.n++;
+    } else e.runs.push({ t0: now, t1: now, p: q.p, v: q.v, n: 1 });
+    while (e.runs.length && e.runs[0].t1 < cutoff) e.runs.shift();
+    if (e.runs.length && e.runs[0].t0 < cutoff) {
+      const r0 = e.runs[0];
+      r0.n = Math.max(1, Math.round(r0.n * ((r0.t1 - cutoff) / Math.max(1, r0.t1 - r0.t0))));
+      r0.t0 = cutoff;
+    }
+    if (e.start < cutoff) e.start = cutoff;
+    e.ver++;
   }
-  return h;
+  for (const m of h.keys()) if (!onBoard.has(m) && !shown.has(m)) h.delete(m);
 }
 
-/** Change (%) of the coin's price from the latest point to the last point at least `ms` earlier; null when too short. */
-export function changeOver(pts: Point[] | undefined, ms: number): number | null {
-  if (!pts || pts.length < 2) return null;
-  const last = pts[pts.length - 1];
-  let ref: Point | null = null;
-  for (const p of pts) if (p.t <= last.t - ms) ref = p;
-  return ref && ref.p > 0 ? ((last.p - ref.p) / ref.p) * 100 : null;
+/** Price measure at time t (the run that started last at or before t); null before history starts. */
+function priceAt(runs: Run[], t: number): number | null {
+  if (!runs.length || t < runs[0].t0) return null;
+  let p: number | null = null;
+  for (const r of runs) {
+    if (r.t0 > t) break;
+    p = r.p;
+  }
+  return p;
 }
 
-/** True when the price never moved across the samples (nobody traded while this page watched). */
-export const isFlat = (pts: Point[] | undefined) => !pts || pts.length < 2 || pts.every((x) => x.p === pts[0].p);
+/** Change (%) of the coin's price from `ms` ago to the latest value; null when history is too short. */
+export function changeOver(h: History | undefined, ms: number): number | null {
+  if (!h || !h.runs.length) return null;
+  const last = h.runs[h.runs.length - 1];
+  const ref = priceAt(h.runs, last.t1 - ms);
+  return ref && ref > 0 ? ((last.p - ref) / ref) * 100 : null;
+}
+
+/** True when the price never moved while this page watched (nobody traded). */
+export const isFlat = (h: History | undefined) => !h || h.runs.every((r) => r.p === h.runs[0].p);
+
+/** Time of the latest price change this page saw (null if none). */
+export function lastChangeAt(h: History | undefined): number | null {
+  if (!h) return null;
+  for (let i = h.runs.length - 1; i > 0; i--) if (h.runs[i].p !== h.runs[i - 1].p) return h.runs[i].t0;
+  return null;
+}
 
 /**
  * How to show a coin's market cap and curve. Checked 20 Dec against DexScreener: for mayhem coins flagged
@@ -149,30 +188,55 @@ export function changeText(v: number, digits = 1): string {
 }
 
 /** Text over a flat chart: no trade moved the price while this page watched. */
-export function flatText(r: BoardRow, pts: Point[] | undefined): string | null {
-  if (!isFlat(pts) || !pts?.length) return null;
+export function flatText(r: BoardRow, h: History | undefined): string | null {
+  if (!isFlat(h) || !h?.runs.length) return null;
   if (r.source === 'dexscreener') return 'No price change yet · updates about every minute';
-  const createdAfterOpen = r.createdAt !== null && r.createdAt >= pts[0].t - 5_000;
-  if (createdAfterOpen || (r.buys5m === 0 && r.sells5m === 0)) return 'No trades yet';
+  const createdAfterStart = r.createdAt !== null && r.createdAt >= h.start - 5_000;
+  if (createdAfterStart || (r.buys5m === 0 && r.sells5m === 0)) return 'No trades yet';
   return 'No trades since you opened the page';
 }
 
+// ── Activity ───────────────────────────────────────────────────────────────
+export const ACTIVE_MS = 5 * MIN;
+/**
+ * Active = at least one trade in about the last 5 minutes, from what the board already has: buys or sells in the
+ * 5-minute window, 5-minute volume above zero, a non-zero 5-minute price change (prices move only on trades), or a
+ * price change this page saw in the last 5 minutes.
+ */
+export function isActive(r: BoardRow, h: History | undefined, now: number): boolean {
+  if ((r.buys5m ?? 0) + (r.sells5m ?? 0) > 0) return true;
+  if ((r.vol5mUsd ?? 0) > 0) return true;
+  if (r.change5m !== null && r.change5m !== 0) return true;
+  const c = lastChangeAt(h);
+  return c !== null && now - c <= ACTIVE_MS;
+}
+
 // ── Candles ────────────────────────────────────────────────────────────────
-/** OHLC from the samples in one interval; `n` samples. Open = first sample, close = last (no carried values). */
-export type Candle = { t: number; o: number; h: number; l: number; c: number; n: number };
+/** OHLC per interval from the observed prices; `n` ≈ samples; `r` = USD per price unit at close (for labels). */
+export type Candle = { t: number; o: number; h: number; l: number; c: number; n: number; r: number };
 export const MIN_CANDLES = 2;
 
-export function buildCandles(pts: Point[], intervalMs: number): Candle[] {
+/** Candles from runs. Intervals with no refresh (page hidden, frozen) stay empty: no carried candles. */
+export function buildCandles(runs: Run[], intervalMs: number): Candle[] {
   const out: Candle[] = [];
-  for (const x of pts) {
-    const t = Math.floor(x.t / intervalMs) * intervalMs;
-    const c = out[out.length - 1];
-    if (c && c.t === t) {
-      c.h = Math.max(c.h, x.p);
-      c.l = Math.min(c.l, x.p);
-      c.c = x.p;
-      c.n++;
-    } else out.push({ t, o: x.p, h: x.p, l: x.p, c: x.p, n: 1 });
+  for (const run of runs) {
+    const dt = run.n > 1 ? (run.t1 - run.t0) / (run.n - 1) : SAMPLE_MS;
+    const b0 = Math.floor(run.t0 / intervalMs) * intervalMs;
+    const b1 = Math.floor(run.t1 / intervalMs) * intervalMs;
+    for (let b = b0; b <= b1; b += intervalMs) {
+      const from = Math.max(run.t0, b);
+      const to = Math.min(run.t1, b + intervalMs - 1);
+      const n = run.n === 1 ? 1 : Math.max(1, Math.round((to - from) / dt) + 1);
+      const ratio = run.v / run.p;
+      const c = out[out.length - 1];
+      if (c && c.t === b) {
+        c.h = Math.max(c.h, run.p);
+        c.l = Math.min(c.l, run.p);
+        c.c = run.p;
+        c.n += n;
+        c.r = ratio;
+      } else out.push({ t: b, o: run.p, h: run.p, l: run.p, c: run.p, n, r: ratio });
+    }
   }
   return out;
 }
@@ -180,7 +244,8 @@ export function buildCandles(pts: Point[], intervalMs: number): Candle[] {
 /** Smallest visible price range: 1% of the price, so float-level wiggles draw flat and a flat series sits centred. */
 export const MIN_RANGE = 0.01;
 
-export interface CandleGeom {
+export interface CandleBar {
+  i: number;
   x: number;
   w: number;
   bodyTop: number;
@@ -192,32 +257,49 @@ export interface CandleGeom {
 }
 
 /**
- * Candle shapes for a w×h box. Candles are placed by time (gaps stay gaps), newest at the right edge; the box holds
- * `slots` intervals. A one-sample candle is a thin bar. Prices are scaled with at least a 1% range, centred.
+ * Fixed-width candles drawn from the right edge, filling leftwards: slot = width + gap pixels, newest interval in
+ * the rightmost slot, `offset` slots scrolled back. Prices are scaled to the visible candles, at least a 1% range.
  */
-export function candleGeometry(candles: Candle[], intervalMs: number, w: number, h: number, slots: number, pad = 6): { bars: CandleGeom[]; lastY: number; lo: number; hi: number } | null {
+export function layoutCandles(
+  candles: Candle[],
+  intervalMs: number,
+  widthPx: number,
+  heightPx: number,
+  candleW: number,
+  gap: number,
+  offset = 0,
+  pad = 8,
+): { bars: CandleBar[]; lo: number; hi: number; y: (v: number) => number; xOf: (t: number) => number; slots: number; firstVisible: number | null; tEnd: number } | null {
   if (candles.length < MIN_CANDLES) return null;
-  let lo = Math.min(...candles.map((c) => c.l));
-  let hi = Math.max(...candles.map((c) => c.h));
-  const mid = (lo + hi) / 2;
-  const minSpan = mid * MIN_RANGE;
-  if (hi - lo < minSpan) {
-    lo = mid - minSpan / 2;
-    hi = mid + minSpan / 2;
-  }
-  const y = (v: number) => pad + (1 - (v - lo) / (hi - lo)) * (h - 2 * pad);
-  const slotW = w / slots;
+  const slot = candleW + gap;
+  const slots = Math.max(1, Math.floor(widthPx / slot));
   const tEnd = candles[candles.length - 1].t;
-  const bars: CandleGeom[] = [];
-  for (const c of candles) {
-    const i = slots - 1 - Math.round((tEnd - c.t) / intervalMs);
-    if (i < 0) continue;
-    const bw = Math.max(1, slotW * 0.64);
+  // Slot index from the right: 0 = newest interval.
+  const fromRight = (t: number) => Math.round((tEnd - t) / intervalMs) - offset;
+  const xOf = (t: number) => widthPx - (fromRight(t) + 1) * slot + gap / 2;
+  const vis = candles.map((c, i) => ({ c, i, k: fromRight(c.t) })).filter((x) => x.k >= 0 && x.k < slots);
+  if (!vis.length) return { bars: [], lo: 0, hi: 1, y: () => heightPx / 2, xOf, slots, firstVisible: null, tEnd };
+  let lo = Math.min(...vis.map((x) => x.c.l));
+  let hi = Math.max(...vis.map((x) => x.c.h));
+  const mid = (lo + hi) / 2;
+  if (hi - lo < mid * MIN_RANGE) {
+    lo = mid - (mid * MIN_RANGE) / 2;
+    hi = mid + (mid * MIN_RANGE) / 2;
+  }
+  const y = (v: number) => pad + (1 - (v - lo) / (hi - lo)) * (heightPx - 2 * pad);
+  const bars = vis.map(({ c, i }) => {
     const top = y(Math.max(c.o, c.c));
     const bot = y(Math.min(c.o, c.c));
-    bars.push({ x: i * slotW + (slotW - bw) / 2, w: bw, bodyTop: top, bodyH: Math.max(2.5, bot - top), wickTop: y(c.h), wickBottom: y(c.l), up: c.c >= c.o, single: c.n < 2 });
-  }
-  return { bars, lastY: y(candles[candles.length - 1].c), lo, hi };
+    return { i, x: xOf(c.t), w: candleW, bodyTop: top, bodyH: Math.max(2, bot - top), wickTop: y(c.h), wickBottom: y(c.l), up: c.c >= c.o, single: c.n < 2 };
+  });
+  return { bars, lo, hi, y, xOf, slots, firstVisible: vis[0].i, tEnd };
+}
+
+/** "last 45 s", "last 4 min", "last 1 h" for the span the chart shows. */
+export function spanText(ms: number): string {
+  if (ms < 60_000) return `last ${Math.max(1, Math.round(ms / 1000))} s`;
+  if (ms < 3_600_000) return `last ${Math.round(ms / 60_000)} min`;
+  return `last ${(ms / 3_600_000).toFixed(ms % 3_600_000 ? 1 : 0)} h`;
 }
 
 /** Events with real timestamps for the pop-up chart: tier reached (peak time) and Telegram calls. */

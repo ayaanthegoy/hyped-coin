@@ -27,7 +27,6 @@ the board already has. Each gap is left out or replaced with a stated fallback, 
 |---|---|---|---|
 | Trade tape ("BUY SONIA 2.40 SOL") | Not built | No trade-by-trade data reaches the frontend (trade buffer off, see above) | The tape shows events we do have: signals reached, red flags, collapses, Telegram calls |
 | "1,204 trades/min" in the header | Not built | No trade rate is sent to the frontend | Header shows coins tracked in 24 h and coins on the board |
-| Mini candle charts (contact panel, tiles) | Not built | No price history reaches the frontend (current values only) | Space left out; no drawn candles |
 | 5-minute change | Partial | `change5m` exists only when a snapshot from 5 min ago exists (about 40% of rows) | Shown when present, hidden when not |
 | Buy/sell pressure bar | Partial | Only 5-minute buy and sell counts for about 10% of rows (buffer off); no buy/sell volume | Bar of counts, labelled "Last 5 min: N buys · M sells", only when both counts exist |
 | Exact time a coin was red-flagged or collapsed | Not available | The board has no timestamp for either | Feed shows when this page noticed the change, marked with * |
@@ -43,7 +42,7 @@ The reference images (`docs/design/coin-tiles-reference.*`, `coin-popup-referenc
 
 | Element | Status | Why | What the screen does instead |
 |---|---|---|---|
-| Market-cap chart before the page opened | Not available | No history endpoint; the board sends current values only | Chart starts when the page opens (up to 10 min per coin, coins in view, watched and open only); "Collecting live data… n/3" until 3 points. Read-only history endpoint planned in `docs/LIVE_DATA_PLAN.md` |
+| Market-cap chart before the page opened | Not available | No history endpoint; the board sends current values only | Every coin on the board records from when the page opens (up to 60 min each, on screen or not); first candle marked "You opened the page here"; collecting state until 2 candles. History back to launch: B1 in `docs/LIVE_DATA_PLAN.md` |
 | Candles; 1s / 1m / 5m / 1h ranges | Part B | Needs trade data or stored snapshots | Area line; range buttons only for spans we hold (1m, 5m, 10m, All) |
 | Per-second prices / 1s candles | Part B (B3) | Board refreshes every 3 s and is about 730 KB; only a few on-curve coins trade faster than that (2 of the 10 busiest measured 20 Dec). Graduated coins change about once a minute (DexScreener) | Candles of 15 s / 30 s / 1 m in the pop-up, 30 s on tiles; DexScreener coins labelled "updates ~1 min" |
 | Live trades table | Not built | No trade-by-trade data reaches the frontend | "Live trades coming soon" in the pop-up |
@@ -60,3 +59,4 @@ The reference images (`docs/design/coin-tiles-reference.*`, `coin-popup-referenc
 | Odds for coins with red flags or warnings | Not measured | Study I odds are per tier, not per tier with flags | Pop-up says the odds were not measured on coins like this |
 | Coin logos for most new coins | Partial | The board sends `image` only after the recorder fetched metadata (coin holds 0.5+ SOL or 40+ SOL market cap). 20 Dec: 3 of 24 active New coins, 72 of 95 active graduated coins had one; 38 of 40 image URLs loaded | Real image when present, coloured initials otherwise. Fix B6 (earlier metadata fetch, or an image proxy that also stops browsers contacting creator-chosen image hosts) |
 | Price history for coins that left the board | Not available | The recorder drops a coin from the board when its curve account read comes back empty (4 of the 24 newest New coins within seconds, 20 Dec) | Tile keeps its last values; chart stops growing |
+| Trades in the last 5 minutes for curve coins ("Active only") | Partial | The board's 5-minute buy/sell counts are null for recorder rows (trade buffer off) | Active = buys or sells in 5 min, 5-minute volume above 0, a non-zero 5-minute price change, or a price change this page saw in the last 5 minutes. A coin with a trade that left the price unchanged to 4 decimals of SOL can show as quiet. Exact counts: B3/B4 |
