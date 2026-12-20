@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="HypedCoin">
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="#0A1311" stroke="#1B3027"/>
+  <path d="M10.5 7v18" stroke="#86A898" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="7.75" y="10" width="5.5" height="12" rx="1.25" fill="#86A898"/>
+  <path d="M21.5 4.5v17" stroke="#4DFFA6" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="18.75" y="7" width="5.5" height="11" rx="1.25" fill="#4DFFA6"/>
+  <path d="M13.25 16.6 18.75 13.4" stroke="#4DFFA6" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
