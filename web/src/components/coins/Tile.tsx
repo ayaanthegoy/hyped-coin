@@ -115,7 +115,7 @@ function TileView({
           {mv === 'hidden' ? 'Chart paused while the market cap is unreliable' : "Chart starts once the board sends this coin's market cap"}
         </div>
       ) : (
-        <TileChart history={history} ver={ver} intervalMs={TILE_CANDLE_MS} height={140} flatText={flatText(row, history, now)} openedAt={openedAt} />
+        <TileChart history={history} ver={ver} intervalMs={TILE_CANDLE_MS} height={140} flatText={flatText(row, history, now)} openedAt={openedAt} unit={unit} solUsd={solUsd} />
       )}
 
       <div aria-hidden>

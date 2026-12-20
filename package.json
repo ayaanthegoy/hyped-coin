@@ -32,6 +32,7 @@
     "apify-client": "^2.25.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "lightweight-charts": "5.4.0",
     "telegram": "^2.26.22",
     "ws": "^8.18.0"
   },

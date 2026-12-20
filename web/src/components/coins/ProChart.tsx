@@ -1,0 +1,387 @@
+/**
+ * Pop-up price chart on TradingView Lightweight Charts™ (Apache-2.0). Candles (with wicks) are built from the same
+ * in-browser history as the tiles; nothing is invented: intervals with no data stay empty slots.
+ *
+ * - Crosshair with an OHLC legend top-left; time and price axes; drag to pan, wheel / pinch to zoom, double-click to
+ *   reset; "Jump to latest" when scrolled back; "Auto scale" after dragging the price axis; Log scale (remembered).
+ * - Our scaling: the visible price range is the robust body-based range, so a single reversing spike is drawn
+ *   clipped (noted above the chart, true values in the legend) and can't flatten the rest. Level shifts show fully.
+ * - Live: only the changed last candles are updated (series.update), the chart is not rebuilt each refresh.
+ * - Accessible: the canvas is hidden from assistive tech; the chart region has a text summary and the keyboard
+ *   readout (arrow keys move a cursor candle by candle, Home / End, + / − zoom), announced politely.
+ * - Attribution: TradingView's logo stays on the chart (attributionLogo), and the notice with a link is shown below.
+ */
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  CandlestickSeries,
+  ColorType,
+  CrosshairMode,
+  PriceScaleMode,
+  createChart,
+  createSeriesMarkers,
+  type IChartApi,
+  type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type SeriesMarker,
+  type Time,
+  type UTCTimestamp,
+} from 'lightweight-charts';
+import { axisMoney, toChartBars, visibleRange, type ChartBar } from '../../lib/chartData';
+import { buildCandles, isFlat, MIN_CANDLES, StableRange, type History } from '../../lib/coinView';
+import { cn } from '../../ui/cn';
+import { type Unit } from '../board/format';
+import { candleText, COLLECTING_TEXT } from './Candles';
+
+const LOG_KEY = 'hc-chart-log';
+
+/** A CSS colour token ("r g b") as a canvas colour. */
+function token(name: string, alpha = 1): string {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const rgb = v ? v.split(/[\s,]+/).join(', ') : '128, 128, 128';
+  return alpha === 1 ? `rgb(${rgb})` : `rgba(${rgb}, ${alpha})`;
+}
+const clockOf = (sec: number, seconds: boolean) => new Date(sec * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}) });
+
+export interface ProChartProps {
+  history: History | undefined;
+  ver: number;
+  intervalMs: number;
+  height: number;
+  flatText: string | null;
+  openedAt: number;
+  markers: { t: number; label: string; kind: 'signal' | 'telegram' }[];
+  unit: Unit;
+  solUsd: number | null;
+  label: string;
+}
+
+export default function ProChart({ history, ver, intervalMs, height, flatText, openedAt, markers, unit, solUsd, label }: ProChartProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  const helpId = useId();
+  const [log, setLog] = useState(() => {
+    try {
+      return localStorage.getItem(LOG_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [legend, setLegend] = useState<number | null>(null);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [announce, setAnnounce] = useState('');
+  const [scrolledBack, setScrolledBack] = useState(false);
+  const [manualScale, setManualScale] = useState(false);
+  const [clipped, setClipped] = useState(0);
+
+  const candles = useMemo(() => (history ? buildCandles(history.runs, intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const data = useMemo(() => toChartBars(candles, intervalMs), [candles, intervalMs]);
+  const flat = isFlat(history);
+
+  // Live values for callbacks the chart holds on to.
+  const live = useRef({ candles, data, log, unit, solUsd, ver, intervalMs });
+  live.current = { candles, data, log, unit, solUsd, ver, intervalMs };
+  const stable = useRef(new StableRange());
+  const lastSet = useRef<{ interval: number; first: number; len: number } | null>(null);
+
+  const ratio = () => {
+    const cs = live.current.candles;
+    return cs.length ? cs[cs.length - 1].r : 1;
+  };
+  const fmt = (p: number) => axisMoney(p * ratio(), live.current.unit, live.current.solUsd);
+
+  // Create the chart once.
+  const ready = candles.length >= MIN_CANDLES;
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !ready) return;
+    const up = token('--c-blip-signal');
+    const down = token('--c-blip-danger');
+    const chart = createChart(el, {
+      autoSize: true,
+      layout: {
+        background: { type: ColorType.Solid, color: 'transparent' },
+        textColor: token('--c-subtle'),
+        fontFamily: getComputedStyle(document.body).fontFamily,
+        fontSize: 11,
+        attributionLogo: true,
+      },
+      grid: { vertLines: { color: token('--c-line', 0.55) }, horzLines: { color: token('--c-line', 0.8) } },
+      crosshair: { mode: CrosshairMode.Normal, vertLine: { color: token('--c-line-strong'), labelBackgroundColor: token('--c-surface-3') }, horzLine: { color: token('--c-line-strong'), labelBackgroundColor: token('--c-surface-3') } },
+      rightPriceScale: { borderColor: token('--c-line'), scaleMargins: { top: 0.06, bottom: 0.06 }, mode: live.current.log ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
+      timeScale: {
+        borderColor: token('--c-line'),
+        timeVisible: true,
+        secondsVisible: live.current.intervalMs < 60_000,
+        rightOffset: 2,
+        barSpacing: 8,
+        minBarSpacing: 2,
+        tickMarkFormatter: (time: Time) => clockOf(Number(time), live.current.intervalMs < 60_000),
+      },
+      localization: { timeFormatter: (time: Time) => clockOf(Number(time), true), priceFormatter: fmt },
+    });
+    const series = chart.addSeries(CandlestickSeries, {
+      upColor: up,
+      downColor: down,
+      borderUpColor: up,
+      borderDownColor: down,
+      wickUpColor: up,
+      wickDownColor: down,
+      priceLineColor: token('--c-line-strong'),
+      priceFormat: { type: 'custom', formatter: fmt, minMove: 1e-6 },
+      // Our robust range for what is in view (held steady between refreshes); clipped big moves counted for the note.
+      autoscaleInfoProvider: () => {
+        const r = chart.timeScale().getVisibleLogicalRange();
+        const L = live.current;
+        if (!r) return null;
+        const v = visibleRange(L.candles, L.data.index, r.from, r.to, L.log);
+        if (!v) return null;
+        const f = L.log ? Math.log : (x: number) => x;
+        const inv = L.log ? Math.exp : (x: number) => x;
+        const held = stable.current.update({ lo: f(v.min), hi: f(v.max) }, L.ver, `${L.intervalMs}|${L.log}|${Math.round(r.from)}|${Math.round(r.to)}`);
+        queueMicrotask(() => setClipped(v.big.size));
+        return { priceRange: { minValue: inv(held.lo), maxValue: inv(held.hi) } };
+      },
+    });
+    chartRef.current = chart;
+    seriesRef.current = series;
+    markersRef.current = createSeriesMarkers(series, []);
+    lastSet.current = null;
+
+    chart.subscribeCrosshairMove((p) => {
+      if (p.logical === undefined || p.logical === null) return setLegend(null);
+      const i = live.current.data.index[Math.round(p.logical)];
+      setLegend(i !== undefined && i >= 0 ? i : null);
+    });
+    chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+      if (!r) return;
+      setScrolledBack(r.to < live.current.data.bars.length - 1.5);
+    });
+    // Hide the canvases from assistive tech: the region's summary and readout describe the chart.
+    el.querySelectorAll('canvas, table').forEach((n) => n.setAttribute('aria-hidden', 'true'));
+    return () => {
+      chart.remove();
+      chartRef.current = null;
+      seriesRef.current = null;
+      markersRef.current = null;
+    };
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Data: full set when the interval or the start changes; otherwise only the changed tail (live update).
+  useEffect(() => {
+    const s = seriesRef.current;
+    const chart = chartRef.current;
+    if (!s || !chart) return;
+    const bars = data.bars;
+    const first = bars.length ? bars[0].time : 0;
+    const prev = lastSet.current;
+    const toTime = (b: ChartBar) => ({ ...b, time: b.time as UTCTimestamp });
+    if (!prev || prev.interval !== intervalMs || prev.first !== first || bars.length < prev.len) {
+      s.setData(bars.map(toTime));
+      chart.timeScale().applyOptions({ secondsVisible: intervalMs < 60_000 });
+      if (!prev || prev.interval !== intervalMs) chart.timeScale().scrollToRealTime();
+    } else {
+      for (let i = Math.max(0, prev.len - 1); i < bars.length; i++) s.update(toTime(bars[i]));
+    }
+    lastSet.current = { interval: intervalMs, first, len: bars.length };
+  }, [data, intervalMs]);
+
+  // A series that never moved is drawn grey (as on the tiles), not as green "up" candles.
+  useEffect(() => {
+    const s = seriesRef.current;
+    if (!s) return;
+    const up = flat ? token('--c-muted') : token('--c-blip-signal');
+    const down = flat ? token('--c-muted') : token('--c-blip-danger');
+    s.applyOptions({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down });
+  }, [flat, ready]);
+
+  // Markers: our signal and Telegram events, and where this page started recording.
+  useEffect(() => {
+    const m = markersRef.current;
+    if (!m || !candles.length) return;
+    const buckets = candles.map((c) => c.t);
+    const at = (t: number) => {
+      const b = Math.floor(t / intervalMs) * intervalMs;
+      return buckets.find((x) => x >= b) ?? null;
+    };
+    const out: SeriesMarker<Time>[] = [];
+    for (const e of markers) {
+      if (e.t < candles[0].t || e.t > candles[candles.length - 1].t + intervalMs) continue;
+      const t = at(e.t);
+      if (t === null) continue;
+      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-blip-signal') : token('--c-muted'), text: e.label.replace(/ reached.*| called.*/, '') });
+    }
+    const opened = history && Math.abs(history.start - openedAt) <= 10_000 ? at(openedAt) : null;
+    if (opened !== null) out.push({ time: (opened / 1000) as UTCTimestamp, position: 'belowBar', shape: 'circle', color: token('--c-subtle'), text: 'You opened the page here', size: 0.5 });
+    out.sort((a, b) => Number(a.time) - Number(b.time));
+    m.setMarkers(out);
+  }, [candles, markers, intervalMs, history, openedAt]);
+
+  // Log scale (remembered).
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOG_KEY, log ? '1' : '0');
+    } catch {
+      /* private mode: not remembered */
+    }
+    seriesRef.current?.priceScale().applyOptions({ mode: log ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal, autoScale: true });
+    setManualScale(false);
+  }, [log, ready]);
+
+  // Interval change: cursor and readout reset.
+  useEffect(() => {
+    setCursor(null);
+    setLegend(null);
+  }, [intervalMs]);
+
+  const checkManual = () => {
+    const s = seriesRef.current;
+    if (s) setManualScale(!s.priceScale().options().autoScale);
+  };
+  const autoScale = () => {
+    seriesRef.current?.priceScale().applyOptions({ autoScale: true });
+    setManualScale(false);
+  };
+  const toLatest = () => {
+    chartRef.current?.timeScale().scrollToRealTime();
+    autoScale();
+    setCursor(null);
+  };
+  const reset = () => {
+    chartRef.current?.timeScale().resetTimeScale();
+    chartRef.current?.timeScale().scrollToRealTime();
+    autoScale();
+  };
+
+  // Keyboard readout: a cursor candle the crosshair follows.
+  const moveCursor = (ci: number) => {
+    const chart = chartRef.current;
+    const s = seriesRef.current;
+    if (!chart || !s || !candles.length) return;
+    const i = Math.max(0, Math.min(candles.length - 1, ci));
+    const c = candles[i];
+    setCursor(i);
+    setLegend(i);
+    setAnnounce(candleText(c, intervalMs, unit, solUsd));
+    const bar = data.index.indexOf(i);
+    const r = chart.timeScale().getVisibleLogicalRange();
+    if (r && (bar < r.from || bar > r.to)) {
+      const w = r.to - r.from;
+      chart.timeScale().setVisibleLogicalRange({ from: bar - w / 2, to: bar + w / 2 });
+    }
+    chart.setCrosshairPosition(c.c, (c.t / 1000) as UTCTimestamp, s);
+  };
+  const zoom = (dir: 1 | -1) => {
+    const ts = chartRef.current?.timeScale();
+    if (!ts) return;
+    const bs = ts.options().barSpacing;
+    ts.applyOptions({ barSpacing: Math.max(2, Math.min(40, dir > 0 ? bs * 1.25 : bs / 1.25)) });
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (!candles.length) return;
+    const cur = cursor ?? candles.length - 1;
+    const keys: Record<string, () => void> = {
+      ArrowLeft: () => moveCursor(cursor === null ? cur : cur - 1),
+      ArrowRight: () => moveCursor(cur + 1),
+      Home: () => moveCursor(0),
+      End: () => {
+        toLatest();
+        moveCursor(candles.length - 1);
+      },
+      '+': () => zoom(1),
+      '=': () => zoom(1),
+      '-': () => zoom(-1),
+    };
+    const f = keys[e.key];
+    if (!f) return;
+    e.preventDefault();
+    f();
+  };
+
+  if (!ready) {
+    return (
+      <div className="grid place-items-center rounded border border-dashed border-line px-4 text-center text-xs leading-relaxed text-subtle" style={{ height }}>
+        <span>
+          {COLLECTING_TEXT}
+          <span className="num mt-1 block font-mono">
+            {Math.min(candles.length, MIN_CANDLES)}/{MIN_CANDLES} candles
+          </span>
+        </span>
+      </div>
+    );
+  }
+
+  const shown = legend ?? candles.length - 1;
+  const lc = candles[shown];
+  const first = candles[0];
+  const lastC = candles[candles.length - 1];
+  const lo = Math.min(...candles.map((c) => c.l));
+  const hi = Math.max(...candles.map((c) => c.h));
+  const summary = `${label}. ${candles.length} candles of ${intervalMs / 1000} seconds from ${clockOf(first.t / 1000, false)} to ${clockOf(lastC.t / 1000, false)}. Latest close ${fmt(lastC.c)}; lowest ${fmt(lo)}, highest ${fmt(hi)}.`;
+
+  return (
+    <div>
+      <div
+        role="group"
+        aria-roledescription="chart"
+        aria-label={summary}
+        aria-describedby={helpId}
+        tabIndex={0}
+        onKeyDown={onKey}
+        onBlur={() => setCursor(null)}
+        onPointerUp={checkManual}
+        onWheel={checkManual}
+        onDoubleClick={reset}
+        className="relative rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        style={{ height }}
+      >
+        <p id={helpId} className="sr-only">
+          Left and right arrows read one candle at a time, Home and End jump to the first and latest, plus and minus zoom. Drag to move back in time, scroll or pinch to zoom, double-click to reset.
+        </p>
+        <span className="sr-only" aria-live="polite">
+          {announce}
+        </span>
+        <div ref={box} className="absolute inset-0" aria-hidden />
+        {/* OHLC legend, top-left (crosshair or keyboard cursor; latest candle otherwise) */}
+        <div className="pointer-events-none absolute left-2 top-1 z-10 max-w-[calc(100%-5rem)] rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] leading-snug text-fg" aria-hidden>
+          {lc ? candleText(lc, intervalMs, unit, solUsd) : ''}
+          {clipped > 0 && <span className="block text-subtle">↕ {clipped} big move{clipped === 1 ? '' : 's'} drawn clipped · values above are true</span>}
+          {flat && flatText && <span className="block text-subtle">{flatText}</span>}
+        </div>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
+        <span>
+          {candles.length} candles collected · drag to pan, scroll to zoom, double-click to reset
+        </span>
+        <span className="flex gap-1">
+          {scrolledBack && (
+            <button type="button" onClick={toLatest} className="tap h-7 rounded border border-accent px-2 text-xs font-medium text-accent-fg">
+              Jump to latest →
+            </button>
+          )}
+          {manualScale && (
+            <button type="button" onClick={autoScale} className="tap h-7 rounded border border-line-strong px-2 text-xs" title="Fit the price scale to the candles in view again">
+              Auto scale
+            </button>
+          )}
+          <button type="button" aria-pressed={log} onClick={() => setLog((v) => !v)} className={cn('tap h-7 rounded border px-2 text-xs', log ? 'border-accent text-accent-fg' : 'border-line-strong')} title="Logarithmic price scale: equal heights for equal % moves">
+            Log
+          </button>
+          <button type="button" className="tap h-7 rounded border border-line-strong px-2 font-mono" onClick={() => zoom(-1)} aria-label="Zoom out">
+            −
+          </button>
+          <button type="button" className="tap h-7 rounded border border-line-strong px-2 font-mono" onClick={() => zoom(1)} aria-label="Zoom in">
+            +
+          </button>
+        </span>
+      </div>
+      <p className="mt-1 text-[11px] text-subtle">
+        Chart: TradingView Lightweight Charts™ · Copyright © 2025 TradingView, Inc.{' '}
+        <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">
+          tradingview.com
+        </a>
+      </p>
+    </div>
+  );
+}

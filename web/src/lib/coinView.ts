@@ -84,12 +84,19 @@ export const isDead = (r: BoardRow) => r.vol5mUsd === 0 && (r.buys5m ?? 0) === 0
  * in USD). `v` is the latest market cap in USD for that run. `n` is how many refreshes saw it. A quiet coin is one
  * run however long the page is open, so every coin on the board can be recorded.
  */
-export type Run = { t0: number; t1: number; p: number; v: number; n: number };
+export type Run = {
+  t0: number;
+  t1: number;
+  p: number;
+  v: number;
+  n: number;
+  /** Trades and SOL volume in this run, when it came from the server's trade-level history (not the 3 s board). */
+  k?: number;
+  vol?: number;
+};
 /** One coin's history. `start` is when this page first saw the coin; `ver` changes whenever runs change. */
 export type History = { runs: Run[]; start: number; ver: number };
 export const HISTORY_MS = 60 * MIN;
-/** The board refreshes every 3 s; used to estimate samples per candle inside a run. */
-const SAMPLE_MS = 3_000;
 /** A longer pause between refreshes (tab hidden, frozen, offline) ends a run, so the gap stays empty. */
 const GAP_MS = 10_000;
 
@@ -229,21 +236,45 @@ export function isActive(r: BoardRow, h: History | undefined, now: number): bool
 
 // ── Candles ────────────────────────────────────────────────────────────────
 /** OHLC per interval from the observed prices; `n` ≈ samples; `r` = USD per price unit at close (for labels). */
-export type Candle = { t: number; o: number; h: number; l: number; c: number; n: number; r: number };
+export type Candle = {
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  n: number;
+  r: number;
+  /** Trades and SOL volume, only when every run in the candle carried them (else undefined: not known). */
+  k?: number;
+  vol?: number;
+};
 export const MIN_CANDLES = 2;
 
-/** Candles from runs. Intervals with no refresh (page hidden, frozen) stay empty: no carried candles. */
+/**
+ * Candles from runs. A run's samples are spread evenly from t0 to t1 (n of them); a candle is made only for an
+ * interval that contains at least one sample time, so a sparse run (1-minute snapshots) never fills 30-second
+ * intervals with copies, and intervals with no refresh (page hidden, frozen) stay empty. Trades and volume, when a
+ * run carries them, belong to the interval where the run starts (the trade that set its price); a candle shows them
+ * only if every run in it carried them.
+ */
 export function buildCandles(runs: Run[], intervalMs: number): Candle[] {
   const out: Candle[] = [];
   for (const run of runs) {
-    const dt = run.n > 1 ? (run.t1 - run.t0) / (run.n - 1) : SAMPLE_MS;
+    const dt = run.n > 1 ? (run.t1 - run.t0) / (run.n - 1) : 0;
     const b0 = Math.floor(run.t0 / intervalMs) * intervalMs;
-    const b1 = Math.floor(run.t1 / intervalMs) * intervalMs;
+    const b1 = run.n > 1 ? Math.floor(run.t1 / intervalMs) * intervalMs : b0;
+    const ratio = run.v / run.p;
     for (let b = b0; b <= b1; b += intervalMs) {
-      const from = Math.max(run.t0, b);
-      const to = Math.min(run.t1, b + intervalMs - 1);
-      const n = run.n === 1 ? 1 : Math.max(1, Math.round((to - from) / dt) + 1);
-      const ratio = run.v / run.p;
+      let n: number;
+      if (run.n <= 1) n = 1;
+      else {
+        // Sample k is at t0 + k·dt; count the k that fall in [b, b + interval).
+        const kMin = Math.max(0, Math.ceil((b - run.t0) / dt - 1e-9));
+        const kMax = Math.min(run.n - 1, Math.floor((b + intervalMs - run.t0) / dt - 1e-9));
+        n = kMax - kMin + 1;
+        if (n <= 0) continue;
+      }
+      const first = b === b0;
       const c = out[out.length - 1];
       if (c && c.t === b) {
         c.h = Math.max(c.h, run.p);
@@ -251,7 +282,11 @@ export function buildCandles(runs: Run[], intervalMs: number): Candle[] {
         c.c = run.p;
         c.n += n;
         c.r = ratio;
-      } else out.push({ t: b, o: run.p, h: run.p, l: run.p, c: run.p, n, r: ratio });
+        if (first) {
+          c.k = c.k !== undefined && run.k !== undefined ? c.k + run.k : undefined;
+          c.vol = c.vol !== undefined && run.vol !== undefined ? c.vol + run.vol : undefined;
+        }
+      } else out.push({ t: b, o: run.p, h: run.p, l: run.p, c: run.p, n, r: ratio, k: first ? run.k : run.k !== undefined ? 0 : undefined, vol: first ? run.vol : run.vol !== undefined ? 0 : undefined });
     }
   }
   return out;

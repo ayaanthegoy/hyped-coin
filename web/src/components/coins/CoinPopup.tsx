@@ -3,7 +3,7 @@
  * to the tile), full screen on phones. It is keyed by the coin in the URL, so a refresh never closes it or changes
  * the coin; a coin that leaves the board keeps its last values. Fields without data are hidden, never "–".
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { BoardRow, PumpSignal, TelegramActivity } from '../../../../shared/types';
 import { usePlan } from '../../lib/plan';
@@ -18,7 +18,8 @@ import { useToast } from '../../ui/Toast';
 import { AlertsModal } from '../AlertsModal';
 import { TIER_RESULTS } from '../Signals';
 import { age, changeTone, money, pct as rawPct, sol, type Unit } from '../board/format';
-import { PanChart } from './Candles';
+// The charting library loads only when a pop-up opens (keeps the board's bundle small).
+const ProChart = lazy(() => import('./ProChart'));
 import { CoinLogo } from './CoinLogo';
 
 /** Percent change; a change that rounds to zero reads 0.0%, never −0.0%. */
@@ -184,11 +185,12 @@ export function CoinPopup({
             : 'Mayhem coin: its market cap is right but the board does not send it yet, so the chart can\'t start. Fix planned (docs/LIVE_DATA_PLAN.md).'}
         </p>
       ) : (
-        <PanChart
+        <Suspense fallback={<div className="grid place-items-center rounded border border-dashed border-line text-xs text-subtle" style={{ height: wide ? 340 : 260 }}>Loading chart…</div>}>
+        <ProChart
           history={history}
           ver={ver}
           intervalMs={interval}
-          height={wide ? 320 : 240}
+          height={wide ? 340 : 260}
           markers={events}
           flatText={flatText(row, history, now)}
           openedAt={openedAt}
@@ -196,6 +198,7 @@ export function CoinPopup({
           solUsd={solUsd}
           label={`${name} market cap candles`}
         />
+        </Suspense>
       )}
       <p className="sr-only">
         {history && history.runs.length ? `Market cap from ${m(Math.min(...history.runs.map((r) => r.v)))} to ${m(Math.max(...history.runs.map((r) => r.v)))} since this page started tracking it.` : 'The chart builds from when you opened the page.'}
