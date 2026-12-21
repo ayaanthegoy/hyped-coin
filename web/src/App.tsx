@@ -16,6 +16,7 @@ import { usePlan } from './lib/plan';
 import { LockedPanel } from './components/Locked';
 import { ChannelTrustPage, MethodologyPage } from './components/Signals';
 import { CoinsScreen } from './components/coins/CoinsScreen';
+import { BootSkeleton } from './components/terminal/BootSkeleton';
 import { visibleModes } from './lib/flags';
 import { SkipLink } from './ui/States';
 
@@ -105,6 +106,9 @@ export default function App() {
       {page === 'method' && <MethodologyPage onClose={closePage} />}
     </>
   );
+
+  // Until the plan is known, the screen isn't: show the terminal's frame (never the older dashboard) first.
+  if (mode === null) return <BootSkeleton />;
 
   // Pump.fun: the coin tiles screen has its own header, main and footer.
   if (mode === 'pumpfun' && !(locked && locked.requiredPlan !== 'free')) {

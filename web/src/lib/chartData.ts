@@ -33,24 +33,36 @@ export function toChartBars(candles: Candle[], intervalMs: number, maxFill = 2_0
   return { bars, index };
 }
 
-/** Axis money: 3 significant figures, so neighbouring ticks don't print the same label. */
-export function axisMoney(usd: number, unit: 'usd' | 'sol', solUsd: number | null): string {
+/**
+ * Axis money: 3 significant figures, so neighbouring ticks don't print the same label; with `spanUsd` (the visible
+ * range) more decimals when the range is narrow, so ticks about a tenth of it apart still differ.
+ */
+export function axisMoney(usd: number, unit: 'usd' | 'sol', solUsd: number | null, spanUsd?: number): string {
   if (!Number.isFinite(usd)) return '';
-  const sig = (v: number) => {
+  const fmt = (v: number, div: number) => {
     const a = Math.abs(v);
-    return a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toPrecision(3);
+    let d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : -1;
+    if (spanUsd && spanUsd > 0) {
+      const step = spanUsd / div / 10;
+      const need = Math.min(6, Math.max(0, Math.ceil(-Math.log10(step))));
+      d = Math.max(d, need);
+    }
+    return d < 0 ? v.toPrecision(3) : v.toFixed(d);
   };
-  if (unit === 'sol' && solUsd) return `${sig(usd / solUsd)} SOL`;
+  if (unit === 'sol' && solUsd) return `${fmt(usd / solUsd, solUsd)} SOL`;
   const a = Math.abs(usd);
-  if (a >= 1e9) return `$${sig(usd / 1e9)}B`;
-  if (a >= 1e6) return `$${sig(usd / 1e6)}M`;
-  if (a >= 1e3) return `$${sig(usd / 1e3)}K`;
-  return `$${sig(usd)}`;
+  if (a >= 1e9) return `$${fmt(usd / 1e9, 1e9)}B`;
+  if (a >= 1e6) return `$${fmt(usd / 1e6, 1e6)}M`;
+  if (a >= 1e3) return `$${fmt(usd / 1e3, 1e3)}K`;
+  return `$${fmt(usd, 1)}`;
 }
 
 /**
  * The price range to show for the bars in [from, to] (logical indices): the robust body-based range (one reversing
- * spike can't flatten the rest; it is drawn clipped). Returns prices (not logs) and which candles are clipped big moves.
+ * spike can't flatten the rest; it is drawn clipped), then fitted to where most candles in view are: with 8 or more
+ * candles in view, a few far-off levels (under 10% of them, e.g. sparse snapshots from before a jump) may widen the
+ * range only by 3× the span of the middle 80%, so a coin that barely moved isn't drawn as a flat line. Those candles
+ * are drawn clipped and counted for the note; values are never changed. Returns prices (not logs).
  */
 export function visibleRange(candles: Candle[], index: number[], from: number, to: number, log: boolean): { min: number; max: number; big: Set<number> } | null {
   const ids: number[] = [];
@@ -58,12 +70,24 @@ export function visibleRange(candles: Candle[], index: number[], from: number, t
   if (!ids.length) return null;
   const cs = ids.map((i) => candles[i]);
   const { range, big } = robustRange(cs, log);
-  const min = log ? Math.exp(range.lo) : range.lo;
-  const max = log ? Math.exp(range.hi) : range.hi;
-  const clipped = new Set<number>();
-  for (const j of big) {
-    const c = cs[j];
-    if (c.h > max || c.l < min) clipped.add(ids[j]);
+  let { lo, hi } = range;
+  const f = log ? Math.log : (v: number) => v;
+  if (cs.length >= 8) {
+    const closes = cs.map((c) => f(c.c)).sort((a, b) => a - b);
+    const k = Math.max(1, Math.floor(cs.length * 0.1));
+    const qlo = closes[k];
+    const qhi = closes[closes.length - 1 - k];
+    const mid = (qlo + qhi) / 2;
+    const span = Math.max(qhi - qlo, log ? Math.log(1.02) : Math.abs(mid) * 0.02);
+    lo = Math.max(lo, qlo - 3 * span);
+    hi = Math.min(hi, qhi + 3 * span);
   }
+  const min = log ? Math.exp(lo) : lo;
+  const max = log ? Math.exp(hi) : hi;
+  const clipped = new Set<number>();
+  cs.forEach((c, j) => {
+    const body = [Math.min(c.o, c.c), Math.max(c.o, c.c)];
+    if ((big.has(j) && (c.h > max || c.l < min)) || body[1] > max || body[0] < min) clipped.add(ids[j]);
+  });
   return { min, max, big: clipped };
 }

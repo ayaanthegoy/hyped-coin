@@ -11,7 +11,12 @@ function Updated({ at }: { at: number | null }) {
   const now = useSecond();
   if (at === null) return <>waiting for the board</>;
   const s = Math.max(0, (now - at) / 1000);
-  return <>board updated {Math.floor(s)}s ago</>;
+  return (
+    <>
+      <span className="hidden md:inline">board updated </span>
+      {Math.floor(s)}s ago
+    </>
+  );
 }
 
 const toggle = (on: boolean) => cn('tap h-[20px] rounded-chip px-1.5', on ? 'bg-raised text-fg' : 'text-muted hover:text-fg');
@@ -42,24 +47,26 @@ export function StatusBar({
   onLayout: (l: 'tiles' | 'table') => void;
 }) {
   return (
-    <footer className="flex min-h-[26px] shrink-0 flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-line bg-bg-2 px-3 font-mono text-2xs text-muted">
+    // One line at every width: lower-priority items drop out as it narrows (counts below 1400 px, the odds source
+    // below 1024, Cards / Table below 768); "not financial advice" always stays.
+    <footer className="flex h-[26px] shrink-0 flex-nowrap items-center gap-x-2.5 overflow-hidden whitespace-nowrap border-t border-line bg-bg-2 px-2 font-mono text-2xs text-muted sm:gap-x-4 sm:px-3">
       <span role="status" className="whitespace-nowrap">
         <span aria-hidden className={state === 'connected' ? 'text-up' : state === 'error' ? 'text-down' : 'text-warning'}>
           ●
         </span>{' '}
-        {state === 'connected' ? 'connected' : state === 'frozen' ? 'frozen: no updates' : state === 'error' ? 'disconnected' : 'connecting'}
+        <span className="sr-only sm:not-sr-only">{state === 'connected' ? 'connected' : state === 'frozen' ? 'frozen: no updates' : state === 'error' ? 'disconnected' : 'connecting'}</span>
       </span>
-      <span className="num whitespace-nowrap">
+      <span className="num hidden whitespace-nowrap min-[360px]:inline">
         <Updated at={updatedAt} />
       </span>
-      <span className="num hidden whitespace-nowrap sm:inline">
+      <span className="num hidden whitespace-nowrap min-[1400px]:inline">
         {onBoard.toLocaleString('en-US')} on the board{tracked != null ? ` · ${tracked.toLocaleString('en-US')} tracked (24 h)` : ''} · {trapsHidden.toLocaleString('en-US')} traps hidden
       </span>
       <span className="flex items-center gap-1">
         <button type="button" aria-pressed={frozen} onClick={onFreeze} className={toggle(frozen)} title={frozen ? 'Resume live updates' : 'Stop all updates and requests'}>
           {frozen ? 'Resume' : 'Freeze'}
         </button>
-        <span aria-hidden className="text-line-strong">
+        <span aria-hidden className="hidden text-line-strong sm:inline">
           |
         </span>
         <span role="group" aria-label="Values in" className="flex">
@@ -70,10 +77,10 @@ export function StatusBar({
             SOL
           </button>
         </span>
-        <span aria-hidden className="text-line-strong">
+        <span aria-hidden className="hidden text-line-strong md:inline">
           |
         </span>
-        <span role="group" aria-label="View as" className="flex">
+        <span role="group" aria-label="View as" className="hidden md:flex">
           <button type="button" aria-pressed={layout === 'tiles'} onClick={() => onLayout('tiles')} className={toggle(layout === 'tiles')}>
             Cards
           </button>
@@ -82,7 +89,9 @@ export function StatusBar({
           </button>
         </span>
       </span>
-      <span className="w-full text-subtle sm:ml-auto sm:w-auto sm:whitespace-nowrap">odds: first estimate, Study I days 5–8 · not financial advice</span>
+      <span className="ml-auto shrink-0 text-subtle">
+        <span className="hidden lg:inline">odds: first estimate, Study I days 5–8 · </span>not financial advice
+      </span>
     </footer>
   );
 }

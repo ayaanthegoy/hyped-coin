@@ -472,17 +472,29 @@ export function layoutCandles(
   gap: number,
   offset = 0,
   pad = 3,
-  opts: { range?: Range | null; log?: boolean } = {},
+  opts: { range?: Range | null; log?: boolean; fit?: number } = {},
 ): CandleLayout | null {
   if (candles.length < MIN_CANDLES) return null;
   const log = Boolean(opts.log);
   const f = log ? Math.log : (v: number) => v;
-  const slot = candleW + gap;
-  const slots = Math.max(1, Math.floor(widthPx / slot));
+  let slot = candleW + gap;
+  let cw = candleW;
+  let g = gap;
   const tEnd = candles[candles.length - 1].t;
+  // fit (cards): when the candles we have span fewer slots than the width holds, widen the slots so they spread
+  // over the whole width (time spacing kept), candles up to `fit` px wide.
+  if (opts.fit && offset === 0) {
+    const span = Math.round((tEnd - candles[0].t) / intervalMs) + 1;
+    if (span < Math.floor(widthPx / slot)) {
+      slot = widthPx / span;
+      cw = Math.min(opts.fit, Math.max(candleW, slot * 0.6));
+      g = slot - cw;
+    }
+  }
+  const slots = Math.max(1, Math.floor(widthPx / slot + 1e-6));
   // Slot index from the right: 0 = newest interval.
   const fromRight = (t: number) => Math.round((tEnd - t) / intervalMs) - offset;
-  const xOf = (t: number) => widthPx - (fromRight(t) + 1) * slot + gap / 2;
+  const xOf = (t: number) => widthPx - (fromRight(t) + 1) * slot + g / 2;
   const vis = candles.map((c, i) => ({ c, i, k: fromRight(c.t) })).filter((x) => x.k >= 0 && x.k < slots);
   if (!vis.length) {
     const r = opts.range ?? { lo: 0, hi: 1 };
@@ -504,7 +516,7 @@ export function layoutCandles(
     return {
       i,
       x: xOf(c.t),
-      w: candleW,
+      w: cw,
       bodyTop: Math.min(bt, heightPx - 2),
       bodyH: Math.max(2, bb - bt),
       wickTop: clamp(wt),

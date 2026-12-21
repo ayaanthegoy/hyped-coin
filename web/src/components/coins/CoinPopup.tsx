@@ -16,7 +16,7 @@ import { useFlash } from '../../hooks/useLive';
 import { usePlan } from '../../lib/plan';
 import { conditionText, drawdownWarn, safetyChip, signalView } from '../../lib/display';
 import { activeTier, chartEvents, flatText, mcView, displayName, realWarnings, redFlag, fromWire, changeOver, type Candle, type History, type Run, type WireRun } from '../../lib/coinView';
-import { signedPct } from '../../lib/terminal';
+import { signalLineFor, signedPct } from '../../lib/terminal';
 import { useWatchlist } from '../../lib/watchlist';
 import { cn } from '../../ui/cn';
 import { useFocusTrap } from '../../ui/Dialog';
@@ -202,24 +202,22 @@ export function CoinPopup({
       .then(() => show('Address copied'))
       .catch(() => show('Could not copy: your browser blocked clipboard access'));
 
-  // "SIG" line: the market cap in the chart's own units where the signal fired, only if the chart has that moment.
-  const signalLine = useMemo(() => {
-    if (!row.signalPeak || row.signalPeak < 60 || !row.signalPeakAt || !chartHistory?.runs.length) return null;
-    const t = Date.parse(row.signalPeakAt);
-    const runs = chartHistory.runs;
-    const at = runs.find((r) => r.t0 <= t && t <= r.t1) ?? [...runs].reverse().find((r) => r.t1 <= t && t - r.t1 <= 120_000);
-    return at ? { p: at.p, label: `SIG ${row.signalPeak}` } : null;
-  }, [row.signalPeak, row.signalPeakAt, chartHistory]);
+  // "SIG" line: the current signal where it fired (see signalLineFor), only if the chart has that moment.
+  const signalLine = useMemo(() => signalLineFor(row, chartHistory?.runs), [row.signal, row.signalPeak, row.signalPeakAt, chartHistory]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const created = row.createdAt ? `${row.createdIsPool ? 'listed' : 'created'} ${ago(row.createdAt, now)}` : null;
   const stageText = row.stage === 'graduated' ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${row.curvePct.toFixed(1)}%` : STAGE_LABEL[row.stage].toLowerCase();
+  // Top 3 buyers: share of all SOL bought on the curve that came from the 3 biggest buying wallets (trade feed).
+  // The curve and pools are not wallets in this count. `partial`: the feed started after the coin launched.
   const top3 = w?.top3Share ?? row.top3Share;
+  const top3Partial = Boolean(w?.partial) && w?.top3Share != null;
+  const top3Warn = top3 !== null && top3 >= 0.5;
   const creatorSold = w?.creatorSoldSol ?? row.creatorSoldSol;
 
   // ── Header ────────────────────────────────────────────────────────────────
   const btn = 'tap inline-flex h-[30px] items-center gap-1.5 whitespace-nowrap rounded border border-line-strong px-2.5 text-sm text-fg hover:bg-surface-2';
   const header = (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-bg-2 px-3 py-2 lg:h-14 lg:flex-nowrap lg:py-0">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-bg-2 px-3 py-2 xl:h-14 xl:flex-nowrap xl:py-0">
       <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" title="Close (Esc)" className="tap grid h-[30px] w-[30px] shrink-0 place-items-center rounded border border-line-strong text-muted hover:text-fg">
         <IconClose className="h-3.5 w-3.5" />
       </button>
@@ -231,7 +229,7 @@ export function CoinPopup({
               {name}
             </h2>
             {row.name && row.name !== name && <span className="hidden truncate text-sm text-muted sm:inline">{row.name}</span>}
-            <span className="num hidden font-mono text-2xs text-subtle sm:inline">
+            <span className="num hidden shrink-0 whitespace-nowrap font-mono text-2xs text-subtle sm:inline">
               {row.mint.slice(0, 8)}…{row.mint.slice(-6)}
             </span>
             <button type="button" onClick={copy} aria-label="Copy address" title="Copy address" className="tap grid h-6 w-6 shrink-0 place-items-center rounded-chip text-subtle hover:text-fg">
@@ -241,7 +239,7 @@ export function CoinPopup({
           <p className="num truncate font-mono text-2xs text-subtle">{[stageText, created].filter(Boolean).join(' · ')}</p>
         </div>
       </div>
-      <dl className="order-last flex w-full flex-wrap gap-x-5 gap-y-1 pb-1 lg:order-none lg:w-auto lg:flex-nowrap lg:pb-0">
+      <dl className="order-last flex w-full flex-wrap gap-x-5 gap-y-1 pb-1 xl:order-none xl:w-auto xl:flex-nowrap xl:pb-0">
         <Stat label="Mcap">
           {mv === 'hidden' ? (
             <span className="text-subtle">hidden</span>
@@ -267,8 +265,9 @@ export function CoinPopup({
         {row.vol5mUsd !== null && <Stat label="Vol 5m">{m(row.vol5mUsd)}</Stat>}
         {(w?.buyers ?? row.buyers) !== null && <Stat label="Buyers">{w?.buyers ?? row.buyers}</Stat>}
         {top3 !== null && (
-          <Stat label="Top 3" className={top3 >= 0.5 ? 'text-warning' : 'text-fg'}>
-            {Math.round(top3 * 100)}%
+          <Stat label="Top 3 buyers" className={top3Warn ? 'text-warning' : 'text-fg'}>
+            {top3Warn && <span aria-hidden>! </span>}
+            {Math.round(top3 * 100)}%{top3Partial && <span className="text-2xs text-subtle"> partial</span>}
           </Stat>
         )}
       </dl>
@@ -416,7 +415,7 @@ export function CoinPopup({
   if (w) holderRows.push(['Buyers / sellers', `${w.buyers} / ${w.sellers}`]);
   else if (row.buyers !== null) holderRows.push(['Buyers', String(row.buyers)]);
   if (w) holderRows.push(['Bought / sold', `${sol(w.boughtSol)} / ${sol(w.soldSol)}`]);
-  if (top3 !== null) holderRows.push(['Top 3 buyers share', `${Math.round(top3 * 100)}%`, top3 >= 0.5 ? 'text-warning' : undefined]);
+  if (top3 !== null) holderRows.push(['Top 3 buyers’ share of SOL bought', `${Math.round(top3 * 100)}%${top3Partial ? ' (partial)' : ''}`, top3Warn ? 'text-warning' : undefined]);
   if (w) holderRows.push(['Snipers', `${w.snipers} · ${sol(w.sniperSol)}`]);
   else if (row.sniperSol !== null) holderRows.push(['Sniper buys', sol(row.sniperSol)]);
   if (w) holderRows.push(['Bot buyers', String(w.botBuyers)]);
@@ -434,7 +433,7 @@ export function CoinPopup({
         ))}
         {tab === 'trades' && <span className="ml-auto font-mono text-2xs text-subtle">live · newest first</span>}
       </div>
-      <div id="ptab-panel" role="tabpanel" aria-labelledby={`ptab-${tab}`} className="min-h-0 overflow-y-auto">
+      <div id="ptab-panel" role="tabpanel" tabIndex={0} aria-labelledby={`ptab-${tab}`} className="min-h-0 overflow-y-auto">
         {tab === 'trades' && (
           <>
             <table className="w-full table-fixed font-mono text-2xs">
@@ -552,10 +551,12 @@ export function CoinPopup({
         {warns.map((x) => (
           <Check key={x.key} mark={x.neutral ? '?' : '!'} label={x.text} value={x.neutral ? undefined : 'untested'} valueTone="text-warning" />
         ))}
+        {top3Warn && <Check mark="!" label={`Top 3 buyers bought ${Math.round(top3! * 100)}% of the SOL${top3Partial ? ' (early trades missing)' : ''}`} value="untested" valueTone="text-warning" />}
         {creatorSold !== null && <Check mark={creatorSold > 0 ? '!' : '✓'} label="Creator sold" value={creatorSold > 0 ? sol(creatorSold) : 'no'} valueTone={creatorSold > 0 ? 'text-warning' : undefined} />}
       </ul>
       {flagged && <p className="mt-2 text-xs text-down">✕ Red flags: safety {row.safety!.score} of 100. Only a red result is a tested warning, and this is one.</p>}
       {row.safety && !safetyLocked && <p className="mt-2 text-2xs text-subtle">Score of 100 from on-chain checks (holders, mint and freeze authority, liquidity). The check-by-check breakdown isn't on the board yet.</p>}
+      {top3Warn && <p className="mt-1 text-2xs text-subtle">Top 3 buyers: the 3 biggest buying wallets’ share of all SOL bought on the bonding curve, from the trade feed. The curve and pools aren’t counted as buyers. It is not a holdings share and not part of the safety score; flagged at 50% or more.</p>}
       {warns.length > 0 && <p className="mt-1 text-2xs text-subtle">Untested warnings are new checks, not yet tested against outcomes, and not part of the safety score.</p>}
     </RailSection>
   );
@@ -638,7 +639,7 @@ export function CoinPopup({
   );
 
   return createPortal(
-    <div className="fixed inset-0 z-dialog bg-black/60 lg:p-3">
+    <div className="fixed inset-0 z-dialog bg-bg lg:p-3">
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="pop-title" tabIndex={-1} className="flex h-full w-full flex-col overflow-hidden border-line bg-bg text-fg lg:rounded lg:border">
         {header}
         {wide ? (

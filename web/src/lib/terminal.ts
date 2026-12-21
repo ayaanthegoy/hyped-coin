@@ -193,3 +193,21 @@ export function nextAnnouncement(lastAt: number, now: number, queued: string | n
   if (!queued || now - lastAt < gapMs) return { say: null, lastAt };
   return { say: queued, lastAt: now };
 }
+
+/**
+ * The chart's "SIG n" line: the coin's current signal, at the market cap (chart units) where that signal fired.
+ * The board only records when the highest tier was reached (signalPeakAt; signalAt is when the signal was last
+ * checked), so the firing moment is known only while the current signal equals the peak. Otherwise, or when the
+ * chart has no sample within 2 minutes before that moment, there is no line (never a guessed one).
+ */
+export function signalLineFor(
+  row: Pick<BoardRow, 'signal' | 'signalPeak' | 'signalPeakAt'>,
+  runs: readonly { t0: number; t1: number; p: number }[] | undefined,
+): { p: number; label: string } | null {
+  const sig = row.signal;
+  if (!sig || sig < 60 || sig !== row.signalPeak || !row.signalPeakAt || !runs?.length) return null;
+  const t = Date.parse(row.signalPeakAt);
+  if (!Number.isFinite(t)) return null;
+  const at = runs.find((r) => r.t0 <= t && t <= r.t1) ?? [...runs].reverse().find((r) => r.t1 <= t && t - r.t1 <= 120_000);
+  return at ? { p: at.p, label: `SIG ${sig}` } : null;
+}

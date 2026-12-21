@@ -77,3 +77,22 @@ test('seeding: server runs go before the page’s own record and are marked; the
   assert.equal(c[0].src, 'trades');
   assert.equal(c[0].k, 3);
 });
+
+test('visibleRange fits most candles in view: a few far-off old levels are clipped, not allowed to flatten the rest', () => {
+  const mk = (t: number, p: number, q = p) => ({ t, o: p, h: Math.max(p, q), l: Math.min(p, q), c: q, n: 1, r: 1 });
+  // catmas-like: two sparse snapshots at 32 before a jump, then 20 candles between 349 and 353.
+  const cs = [mk(0, 32.5), mk(1, 32.5), ...Array.from({ length: 20 }, (_, i) => mk(i + 2, 349 + (i % 5), 349 + ((i + 1) % 5)))];
+  const index = cs.map((_, i) => i);
+  const v = visibleRange(cs, index, 0, index.length - 1, false)!;
+  assert.ok(v.min > 300 && v.max < 380, `fitted to the 349–353 band, got ${v.min.toFixed(1)}–${v.max.toFixed(1)}`);
+  assert.deepEqual([...v.big].sort((a, b) => a - b), [0, 1], 'the two old levels are drawn clipped');
+  // A steady climb is shown whole: nothing clipped.
+  const climb = Array.from({ length: 20 }, (_, i) => mk(i, 10 + i * 5, 10 + (i + 1) * 5));
+  const w = visibleRange(climb, climb.map((_, i) => i), 0, 19, false)!;
+  assert.ok(w.min <= 10 && w.max >= 105);
+  assert.equal(w.big.size, 0);
+  // Under 8 candles: unchanged (both levels shown).
+  const few = [mk(0, 32), mk(1, 350), mk(2, 351)];
+  const x = visibleRange(few, [0, 1, 2], 0, 2, false)!;
+  assert.ok(x.min <= 32 && x.max >= 351);
+});

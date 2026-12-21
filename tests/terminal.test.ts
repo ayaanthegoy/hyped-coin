@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BoardRow } from '../shared/types';
 import { defaultSetup } from '../web/src/lib/boardFilters';
-import { displayName } from '../web/src/lib/coinView';
-import { columnLists, feedEvents, flashDir, holdOrder, mergeFeed, nextAnnouncement, signedPct, since, type FeedMemory } from '../web/src/lib/terminal';
+import { displayName, layoutCandles } from '../web/src/lib/coinView';
+import { columnLists, feedEvents, flashDir, holdOrder, mergeFeed, nextAnnouncement, signalLineFor, signedPct, since, type FeedMemory } from '../web/src/lib/terminal';
 
 const NOW = Date.parse('2026-12-21T12:00:00Z');
 const MIN = 60_000;
@@ -103,4 +103,42 @@ test('formats: sign always shows; relative time counts up; announcements throttl
   assert.deepEqual(nextAnnouncement(NOW - 2_000, NOW, 'Signal 90: SONIA'), { say: null, lastAt: NOW - 2_000 });
   assert.deepEqual(nextAnnouncement(NOW - 6_000, NOW, 'Signal 90: SONIA'), { say: 'Signal 90: SONIA', lastAt: NOW });
   assert.deepEqual(nextAnnouncement(0, NOW, null), { say: null, lastAt: 0 });
+});
+
+test('SIG line: current signal at the market cap where it fired; no line when that moment is unknown', () => {
+  const fired = Date.parse('2026-12-21T00:48:28Z');
+  const runs = [
+    { t0: fired - 600_000, t1: fired - 300_000, p: 30 },
+    { t0: fired - 60_000, t1: fired + 60_000, p: 350 },
+    { t0: fired + 120_000, t1: fired + 300_000, p: 420 },
+  ];
+  // Current = peak: the line uses that tier and the market cap at the moment it fired.
+  assert.deepEqual(signalLineFor({ signal: 90, signalPeak: 90, signalPeakAt: new Date(fired).toISOString() }, runs), { p: 350, label: 'SIG 90' });
+  // catmas: now 60, peak 95. When the 60 tier fired isn't recorded, so no line (not "SIG 95", not a guess).
+  assert.equal(signalLineFor({ signal: 60, signalPeak: 95, signalPeakAt: new Date(fired).toISOString() }, runs), null);
+  // Fired in a gap: the sample up to 2 min before counts; further back it doesn't.
+  assert.deepEqual(signalLineFor({ signal: 80, signalPeak: 80, signalPeakAt: new Date(fired + 100_000).toISOString() }, runs), { p: 350, label: 'SIG 80' });
+  assert.equal(signalLineFor({ signal: 80, signalPeak: 80, signalPeakAt: new Date(fired - 100_000).toISOString() }, runs.slice(0, 1).map((r) => ({ ...r, t1: fired - 280_000 }))), null);
+  // No signal, below 60, no time, no chart data: no line.
+  assert.equal(signalLineFor({ signal: null, signalPeak: null, signalPeakAt: null }, runs), null);
+  assert.equal(signalLineFor({ signal: 40, signalPeak: 40, signalPeakAt: new Date(fired).toISOString() }, runs), null);
+  assert.equal(signalLineFor({ signal: 90, signalPeak: 90, signalPeakAt: null }, runs), null);
+  assert.equal(signalLineFor({ signal: 90, signalPeak: 90, signalPeakAt: new Date(fired).toISOString() }, []), null);
+});
+
+test('card candles: a few candles spread over the whole width (time spacing kept), at most the fit width', () => {
+  const mk = (t: number, p: number) => ({ t, o: p, h: p, l: p, c: p + 1, n: 2, r: 1 });
+  const cs = [mk(0, 10), mk(30_000, 11), mk(120_000, 12)]; // span: 5 slots of 30 s
+  const fixed = layoutCandles(cs, 30_000, 250, 46, 7, 3)!;
+  assert.ok(fixed.bars[0].x > 190, 'fixed slots: the oldest candle sits near the right, most of the chart blank');
+  const fit = layoutCandles(cs, 30_000, 250, 46, 7, 3, 0, 3, { fit: 12 })!;
+  assert.ok(fit.bars[0].x < 30, `spread: the oldest candle starts at the left (x=${fit.bars[0].x.toFixed(1)})`);
+  assert.ok(fit.bars.every((b) => b.w <= 12 && b.w >= 7));
+  const gaps = fit.bars.slice(1).map((b, i) => b.x - fit.bars[i].x);
+  assert.ok(Math.abs(gaps[1] / gaps[0] - 3) < 0.01, 'a 90 s gap stays three times a 30 s gap');
+  // Enough candles to fill the width: unchanged.
+  const many = Array.from({ length: 40 }, (_, i) => mk(i * 30_000, 10 + i));
+  const a = layoutCandles(many, 30_000, 250, 46, 7, 3)!;
+  const b = layoutCandles(many, 30_000, 250, 46, 7, 3, 0, 3, { fit: 12 })!;
+  assert.deepEqual(b.bars.map((x) => x.x), a.bars.map((x) => x.x));
 });

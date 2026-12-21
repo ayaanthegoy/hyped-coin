@@ -4,7 +4,7 @@
  * - a flash ref: on a real change of a value (lib/terminal flashDir) the element's class restarts a 900 ms tint.
  *   Done on the element directly, so a flash never re-renders React. Reduced motion: the CSS removes it.
  */
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flashDir } from '../lib/terminal';
 
 let second = Date.now();
@@ -58,4 +58,21 @@ export function useFlash<T extends HTMLElement>(value: number | null | undefined
     el.animate([{ backgroundColor: tint(dir, soft) }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
   }, [value, soft]);
   return ref;
+}
+
+/**
+ * Minutes since `value` last changed, once that is over `limitMs` (else null). For a feed refreshed on a timer
+ * (the server's SOL price, every 5 min) a value that stops changing means refreshes are failing. Counted from
+ * when this page first saw the value, so it can only under-state the age.
+ */
+export function useUnchangedFor(value: number | null, limitMs: number): number | null {
+  const seen = useRef<{ v: number | null; at: number }>({ v: value, at: Date.now() });
+  const [, tick] = useState(0);
+  if (value !== seen.current.v) seen.current = { v: value, at: Date.now() };
+  useEffect(() => {
+    const id = window.setInterval(() => tick((n) => n + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const age = Date.now() - seen.current.at;
+  return value !== null && age > limitMs ? Math.floor(age / 60_000) : null;
 }

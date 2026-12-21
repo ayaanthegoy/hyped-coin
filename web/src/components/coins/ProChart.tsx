@@ -70,6 +70,22 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volRef = useRef<ISeriesApi<'Histogram'> | null>(null);
   const sigLineRef = useRef<IPriceLine | null>(null);
+  // The SIG label is drawn on the price axis; within 20 px of the current-price label it would overlap it, so it is
+  // hidden there and named in the caption instead. Checked after each redraw (data, scroll, zoom, rescale).
+  const [sigClash, setSigClash] = useState(false);
+  const placeSig = useRef(() => {});
+  placeSig.current = () => {
+    const s = seriesRef.current;
+    const pl = sigLineRef.current;
+    const last = live.current.candles[live.current.candles.length - 1];
+    if (!s || !pl || !last || !signalLine) return setSigClash(false);
+    const ys = s.priceToCoordinate(signalLine.p);
+    const yl = s.priceToCoordinate(last.c);
+    const clash = ys !== null && yl !== null && Math.abs(ys - yl) < 20;
+    pl.applyOptions({ axisLabelVisible: !clash, title: clash ? '' : signalLine.label });
+    setSigClash(clash);
+  };
+  const schedulePlace = () => requestAnimationFrame(() => placeSig.current());
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const helpId = useId();
   const [log, setLog] = useState(() => {
@@ -83,6 +99,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   const [cursor, setCursor] = useState<number | null>(null);
   const [announce, setAnnounce] = useState('');
   const [scrolledBack, setScrolledBack] = useState(false);
+  const scrolledRef = useRef(false);
   const [manualScale, setManualScale] = useState(false);
   const [clipped, setClipped] = useState(0);
 
@@ -100,7 +117,9 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
     const cs = live.current.candles;
     return cs.length ? cs[cs.length - 1].r : 1;
   };
-  const fmt = (p: number) => axisMoney(p * ratio(), live.current.unit, live.current.solUsd);
+  // Visible price span (chart units), from our autoscale: the axis gets enough decimals for narrow ranges.
+  const spanRef = useRef<number | undefined>(undefined);
+  const fmt = (p: number) => axisMoney(p * ratio(), live.current.unit, live.current.solUsd, spanRef.current !== undefined ? spanRef.current * ratio() : undefined);
 
   // Create the chart once.
   const ready = candles.length >= MIN_CANDLES;
@@ -128,6 +147,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         rightOffset: 2,
         barSpacing: 8,
         minBarSpacing: 2,
+        maxBarSpacing: 24,
         tickMarkFormatter: (time: Time) => clockOf(Number(time), live.current.intervalMs < 60_000),
       },
       localization: { timeFormatter: (time: Time) => clockOf(Number(time), true), priceFormatter: fmt },
@@ -154,6 +174,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         const inv = L.log ? Math.exp : (x: number) => x;
         const held = stable.current.update({ lo: f(v.min), hi: f(v.max) }, L.ver, `${L.intervalMs}|${L.log}|${Math.round(r.from)}|${Math.round(r.to)}`);
         queueMicrotask(() => setClipped(v.big.size));
+        spanRef.current = L.log ? undefined : inv(held.hi) - inv(held.lo);
         return { priceRange: { minValue: inv(held.lo), maxValue: inv(held.hi) } };
       },
     });
@@ -173,7 +194,9 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
     });
     chart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
       if (!r) return;
-      setScrolledBack(r.to < live.current.data.bars.length - 1.5);
+      scrolledRef.current = r.to < live.current.data.bars.length - 1.5;
+      setScrolledBack(scrolledRef.current);
+      schedulePlace();
     });
     // Hide the canvases from assistive tech: the region's summary and readout describe the chart.
     el.querySelectorAll('canvas, table').forEach((n) => n.setAttribute('aria-hidden', 'true'));
@@ -199,7 +222,12 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
     if (!prev || prev.interval !== intervalMs || prev.first !== first || bars.length < prev.len) {
       s.setData(bars.map(toTime));
       chart.timeScale().applyOptions({ secondsVisible: intervalMs < 60_000 });
-      if (!prev || prev.interval !== intervalMs) chart.timeScale().scrollToRealTime();
+      // First view: few candles are fitted to the width (capped at 24 px a bar); otherwise the latest bars.
+      if (!prev || prev.interval !== intervalMs || (prev.first !== first && !scrolledRef.current)) {
+        const ts = chart.timeScale();
+        if (bars.length * 8 + 24 < ts.width()) ts.fitContent();
+        else ts.scrollToRealTime();
+      }
     } else {
       for (let i = Math.max(0, prev.len - 1); i < bars.length; i++) s.update(toTime(bars[i]));
     }
@@ -226,7 +254,13 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
     }
     if (signalLine)
       sigLineRef.current = s.createPriceLine({ price: signalLine.p, color: token('--c-accent', 0.55), lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: signalLine.label, axisLabelColor: token('--c-surface-3'), axisLabelTextColor: token('--c-accent') });
+    schedulePlace();
   }, [signalLine?.p, signalLine?.label, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After every data change the scale may move: re-check the SIG label.
+  useEffect(() => {
+    schedulePlace();
+  }, [data, ver]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // OHLC readout for a toolbar outside the chart.
   useEffect(() => {
@@ -256,11 +290,11 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       if (e.t < candles[0].t || e.t > candles[candles.length - 1].t + intervalMs) continue;
       const t = at(e.t);
       if (t === null) continue;
-      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-accent') : token('--c-muted'), text: e.kind === 'signal' ? '' : e.label.replace(/ reached.*| called.*/, '') });
+      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-accent') : token('--c-muted'), text: '' });
     }
     const seededTo = history?.seededUntil;
     const opened = seededTo ? at(seededTo) : history && Math.abs(history.start - openedAt) <= 10_000 ? at(openedAt) : null;
-    if (opened !== null) out.push({ time: (opened / 1000) as UTCTimestamp, position: 'belowBar', shape: 'circle', color: token('--c-subtle'), text: seededTo ? 'Page opened' : 'You opened the page here', size: 0.5 });
+    if (opened !== null) out.push({ time: (opened / 1000) as UTCTimestamp, position: 'belowBar', shape: 'circle', color: token('--c-subtle'), text: '', size: 0.5 });
     out.sort((a, b) => Number(a.time) - Number(b.time));
     m.setMarkers(out);
   }, [candles, markers, intervalMs, history, openedAt]);
@@ -393,13 +427,17 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         {/* OHLC legend, top-left (crosshair or keyboard cursor; latest candle otherwise) */}
         <div className="pointer-events-none absolute left-2 top-1 z-10 max-w-[calc(100%-5rem)] rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] leading-snug text-fg" aria-hidden>
           {lc && !legendOutside ? candleText(lc, intervalMs, unit, solUsd) : ''}
-          {clipped > 0 && <span className="block text-subtle">↕ {clipped} big move{clipped === 1 ? '' : 's'} drawn clipped · values above are true</span>}
+          {clipped > 0 && <span className="block text-subtle">↕ {clipped} candle{clipped === 1 ? '' : 's'} outside the fitted range, drawn clipped · scroll or Log to see all</span>}
           {flat && flatText && <span className="block text-subtle">{flatText}</span>}
         </div>
       </div>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-subtle">
-        <span>
-          {candles.length} candles collected · drag to pan, scroll to zoom, double-click to reset
+      <div className="mt-1 flex flex-nowrap items-center justify-between gap-2 text-xs text-subtle">
+        <span className="min-w-0 truncate" title="Drag to pan, scroll to zoom, double-click to reset">
+          <span aria-hidden>
+            {sigClash && signalLine && <span className="text-accent">{signalLine.label} line at {fmt(signalLine.p)} · </span>}
+            <span className="text-accent">▼</span> signal · <span className="text-muted">▼</span> Telegram call · <span className="text-subtle">●</span> page opened ·{' '}
+          </span>
+          {candles.length} candles · drag to pan, scroll to zoom, double-click to reset
         </span>
         <span className="flex gap-1">
           {scrolledBack && (

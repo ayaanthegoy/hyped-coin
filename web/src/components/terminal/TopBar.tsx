@@ -4,7 +4,7 @@
  * latency, and the one lime primary button on this screen: Alerts. Below 900 px it wraps to more rows.
  */
 import { type ReactNode, type RefObject } from 'react';
-import { useFlash } from '../../hooks/useLive';
+import { useFlash, useUnchangedFor } from '../../hooks/useLive';
 import { cn } from '../../ui/cn';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { TIER_RESULTS } from '../Signals';
@@ -51,6 +51,9 @@ export function TopBar({
   nav?: ReactNode;
 }) {
   const solRef = useFlash<HTMLSpanElement>(solUsd);
+  // The server refreshes the SOL price every 5 min and keeps the last one if a refresh fails; it doesn't send the
+  // price's age. No change for 11 min (two refreshes) = stale: the price is hidden and the age shown instead.
+  const solStale = useUnchangedFor(solUsd, 11 * 60_000);
   return (
     <header className="z-sticky shrink-0 border-b border-line bg-bg-2">
       <div className="flex min-h-[46px] flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-1.5 min-[900px]:flex-nowrap min-[900px]:py-0">
@@ -89,10 +92,13 @@ export function TopBar({
           </div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-3 font-mono text-xs">
-          <span className="hidden whitespace-nowrap text-muted min-[1100px]:inline">
+          <span
+            className="hidden whitespace-nowrap text-muted min-[1100px]:inline"
+            title={solStale !== null ? `No new SOL price for ${solStale} min (it normally refreshes every 5 min), so it is hidden. SOL values may be out of date.` : 'SOL/USDC from DexScreener, refreshed by the server every 5 min'}
+          >
             SOL{' '}
-            <span ref={solRef} className="num rounded-chip px-0.5 text-fg-2">
-              {solUsd ? `$${solUsd.toFixed(2)}` : '–'}
+            <span ref={solRef} className={cn('num rounded-chip px-0.5', solStale !== null ? 'text-warning' : 'text-fg-2')}>
+              {solStale !== null ? `stale ${solStale}m` : solUsd ? `$${solUsd.toFixed(2)}` : '–'}
             </span>
           </span>
           <span className="hidden whitespace-nowrap text-muted xl:inline" title={`In testing, ${TIER_RESULTS[95].doubled} of coins at signal 95 doubled within 24 h. Most did not.`}>

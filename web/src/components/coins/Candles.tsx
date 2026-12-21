@@ -161,14 +161,14 @@ function useSteadyLayout(
   candleW: number,
   gap: number,
   offset: number,
-  o: { tick: number; reset: string; log?: boolean; held?: Range | null },
+  o: { tick: number; reset: string; log?: boolean; held?: Range | null; fit?: number },
 ) {
   const stable = useRef(new StableRange());
   if (!width) return null;
-  const first = layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log });
+  const first = layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, fit: o.fit });
   if (!first || !first.bars.length) return first;
   const range = o.held ?? stable.current.update(first.target, o.tick, o.reset);
-  return range === first.target ? first : layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, range });
+  return range === first.target ? first : layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, range, fit: o.fit });
 }
 
 // ── Tile ────────────────────────────────────────────────────────────────────
@@ -197,7 +197,7 @@ export function TileChart({
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const candles = useMemo(() => (history ? buildCandles(history.runs, intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const L = useSteadyLayout(candles, intervalMs, width, height, 7, 3, 0, { tick: ver, reset: String(intervalMs) });
+  const L = useSteadyLayout(candles, intervalMs, width, height, 7, 3, 0, { tick: ver, reset: String(intervalMs), fit: compact ? 12 : undefined });
   const flat = isFlat(history);
   const shownFrom = L?.firstVisible != null ? candles[L.firstVisible].t : null;
   const atStart = L && L.firstVisible === 0 && history;
