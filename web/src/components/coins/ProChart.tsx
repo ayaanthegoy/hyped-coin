@@ -14,6 +14,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   CandlestickSeries,
+  HistogramSeries,
+  LineStyle,
   ColorType,
   CrosshairMode,
   PriceScaleMode,
@@ -21,13 +23,14 @@ import {
   createSeriesMarkers,
   type IChartApi,
   type ISeriesApi,
+  type IPriceLine,
   type ISeriesMarkersPluginApi,
   type SeriesMarker,
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { axisMoney, toChartBars, visibleRange, type ChartBar } from '../../lib/chartData';
-import { buildCandles, isFlat, MIN_CANDLES, StableRange, type History } from '../../lib/coinView';
+import { buildCandles, isFlat, MIN_CANDLES, StableRange, type Candle, type History } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { type Unit } from '../board/format';
 import { candleText, COLLECTING_TEXT } from './Candles';
@@ -53,12 +56,20 @@ export interface ProChartProps {
   unit: Unit;
   solUsd: number | null;
   label: string;
+  /** A faint lime price line where the signal fired (chart price units), labelled e.g. "SIG 90". */
+  signalLine?: { p: number; label: string } | null;
+  /** The candle under the crosshair or keyboard cursor (the latest otherwise), for an OHLC readout outside the chart. */
+  onReadout?: (c: Candle | null) => void;
+  /** Hide the in-chart OHLC legend (when the readout is shown in a toolbar). */
+  legendOutside?: boolean;
 }
 
-export default function ProChart({ history, ver, intervalMs, height, flatText, openedAt, markers, unit, solUsd, label }: ProChartProps) {
+export default function ProChart({ history, ver, intervalMs, height, flatText, openedAt, markers, unit, solUsd, label, signalLine = null, onReadout, legendOutside = false }: ProChartProps) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const volRef = useRef<ISeriesApi<'Histogram'> | null>(null);
+  const sigLineRef = useRef<IPriceLine | null>(null);
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const helpId = useId();
   const [log, setLog] = useState(() => {
@@ -96,18 +107,18 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   useEffect(() => {
     const el = box.current;
     if (!el || !ready) return;
-    const up = token('--c-blip-signal');
-    const down = token('--c-blip-danger');
+    const up = token('--c-up');
+    const down = token('--c-down');
     const chart = createChart(el, {
       autoSize: true,
       layout: {
-        background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: token('--c-subtle'),
-        fontFamily: getComputedStyle(document.body).fontFamily,
+        background: { type: ColorType.Solid, color: token('--c-bg') },
+        textColor: token('--c-muted'),
+        fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() || 'monospace',
         fontSize: 11,
         attributionLogo: true,
       },
-      grid: { vertLines: { color: token('--c-line', 0.55) }, horzLines: { color: token('--c-line', 0.8) } },
+      grid: { vertLines: { color: token('--c-grid') }, horzLines: { color: token('--c-grid') } },
       crosshair: { mode: CrosshairMode.Normal, vertLine: { color: token('--c-line-strong'), labelBackgroundColor: token('--c-surface-3') }, horzLine: { color: token('--c-line-strong'), labelBackgroundColor: token('--c-surface-3') } },
       rightPriceScale: { borderColor: token('--c-line'), scaleMargins: { top: 0.16, bottom: 0.06 }, mode: live.current.log ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
       timeScale: {
@@ -128,7 +139,9 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       borderDownColor: down,
       wickUpColor: up,
       wickDownColor: down,
-      priceLineColor: token('--c-line-strong'),
+      // Current price: dashed line, label in the last candle's colour (the library's default colour).
+      priceLineStyle: LineStyle.Dashed,
+      priceLineWidth: 1,
       priceFormat: { type: 'custom', formatter: fmt, minMove: 1e-6 },
       // Our robust range for what is in view (held steady between refreshes); clipped big moves counted for the note.
       autoscaleInfoProvider: () => {
@@ -144,6 +157,10 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         return { priceRange: { minValue: inv(held.lo), maxValue: inv(held.hi) } };
       },
     });
+    // Volume, only where it is known (the server's trade-level history); a separate scale along the bottom.
+    const vol = chart.addSeries(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 }, visible: false });
+    volRef.current = vol;
     chartRef.current = chart;
     seriesRef.current = series;
     markersRef.current = createSeriesMarkers(series, []);
@@ -164,6 +181,8 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
+      volRef.current = null;
+      sigLineRef.current = null;
       markersRef.current = null;
     };
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -185,14 +204,41 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       for (let i = Math.max(0, prev.len - 1); i < bars.length; i++) s.update(toTime(bars[i]));
     }
     lastSet.current = { interval: intervalMs, first, len: bars.length };
-  }, [data, intervalMs]);
+    const v = volRef.current;
+    if (v) {
+      const up = token('--c-up', 0.45);
+      const down = token('--c-down', 0.45);
+      v.setData(
+        candles
+          .filter((c) => c.vol !== undefined && c.vol > 0)
+          .map((c) => ({ time: (c.t / 1000) as UTCTimestamp, value: c.vol!, color: c.c >= c.o ? up : down })),
+      );
+    }
+  }, [data, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Signal price line ("SIG 90"), at the market cap where the signal fired.
+  useEffect(() => {
+    const s = seriesRef.current;
+    if (!s) return;
+    if (sigLineRef.current) {
+      s.removePriceLine(sigLineRef.current);
+      sigLineRef.current = null;
+    }
+    if (signalLine)
+      sigLineRef.current = s.createPriceLine({ price: signalLine.p, color: token('--c-accent', 0.55), lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: signalLine.label, axisLabelColor: token('--c-surface-3'), axisLabelTextColor: token('--c-accent') });
+  }, [signalLine?.p, signalLine?.label, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // OHLC readout for a toolbar outside the chart.
+  useEffect(() => {
+    onReadout?.(candles.length ? candles[legend ?? candles.length - 1] ?? null : null);
+  }, [legend, candles, onReadout]);
 
   // A series that never moved is drawn grey (as on the tiles), not as green "up" candles.
   useEffect(() => {
     const s = seriesRef.current;
     if (!s) return;
-    const up = flat ? token('--c-muted') : token('--c-blip-signal');
-    const down = flat ? token('--c-muted') : token('--c-blip-danger');
+    const up = flat ? token('--c-muted') : token('--c-up');
+    const down = flat ? token('--c-muted') : token('--c-down');
     s.applyOptions({ upColor: up, downColor: down, borderUpColor: up, borderDownColor: down, wickUpColor: up, wickDownColor: down });
   }, [flat, ready]);
 
@@ -210,7 +256,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       if (e.t < candles[0].t || e.t > candles[candles.length - 1].t + intervalMs) continue;
       const t = at(e.t);
       if (t === null) continue;
-      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-blip-signal') : token('--c-muted'), text: e.label.replace(/ reached.*| called.*/, '') });
+      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-accent') : token('--c-muted'), text: e.kind === 'signal' ? '' : e.label.replace(/ reached.*| called.*/, '') });
     }
     const seededTo = history?.seededUntil;
     const opened = seededTo ? at(seededTo) : history && Math.abs(history.start - openedAt) <= 10_000 ? at(openedAt) : null;
@@ -346,7 +392,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         <div ref={box} className="absolute inset-0" aria-hidden />
         {/* OHLC legend, top-left (crosshair or keyboard cursor; latest candle otherwise) */}
         <div className="pointer-events-none absolute left-2 top-1 z-10 max-w-[calc(100%-5rem)] rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] leading-snug text-fg" aria-hidden>
-          {lc ? candleText(lc, intervalMs, unit, solUsd) : ''}
+          {lc && !legendOutside ? candleText(lc, intervalMs, unit, solUsd) : ''}
           {clipped > 0 && <span className="block text-subtle">↕ {clipped} big move{clipped === 1 ? '' : 's'} drawn clipped · values above are true</span>}
           {flat && flatText && <span className="block text-subtle">{flatText}</span>}
         </div>

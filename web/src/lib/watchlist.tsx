@@ -84,8 +84,8 @@ export function StarButton({ id, name }: { id: string; name: string }) {
         toggle(id);
       }}
       onKeyDown={(e) => e.stopPropagation()}
-      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-base transition-all duration-200 hover:scale-110 ${
-        on ? 'bg-amber-400/15 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.3)]' : 'text-slate-500 hover:bg-slate-800 hover:text-amber-200'
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-base transition-all duration-200  ${
+        on ? 'bg-amber-400/15 text-amber-300' : 'text-slate-500 hover:bg-slate-800 hover:text-amber-200'
       }`}
     >
       {on ? '★' : '☆'}

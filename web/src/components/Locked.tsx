@@ -53,7 +53,7 @@ export function LockedPanel({ mode, requiredPlan }: { mode: ScanMode; requiredPl
     <section className="hc-locked relative overflow-hidden rounded-3xl bg-slate-900/60 px-6 py-14 text-center ring-1 ring-lime-400/20 sm:px-12">
       <div className="hc-radar pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 opacity-40" aria-hidden />
       <div className="relative mx-auto flex max-w-xl flex-col items-center gap-5">
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-lime-400/10 text-lime-300 ring-1 ring-lime-400/40 shadow-[0_0_40px_rgba(198,255,61,0.25)]">
+        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-lime-400/10 text-lime-300 ring-1 ring-lime-400/40">
           <LockIcon className="h-8 w-8" />
         </span>
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">

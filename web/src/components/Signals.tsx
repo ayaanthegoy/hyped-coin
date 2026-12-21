@@ -32,7 +32,7 @@ export function SignalChip({ signal, size = 'sm' }: { signal: PumpSignal | null 
   return (
     <span
       title={s ? `Hype signal ${s}: ${TIER_RESULTS[s]?.detail ?? ''} in testing` : 'No hype signal right now'}
-      className={`num inline-flex items-center gap-1 rounded-full font-semibold ring-1 ${TIER_STYLE[s] ?? TIER_STYLE[0]} ${size === 'lg' ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-[11px]'}`}
+      className={`num inline-flex items-center gap-1 rounded-chip font-semibold ring-1 ${TIER_STYLE[s] ?? TIER_STYLE[0]} ${size === 'lg' ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-[11px]'}`}
     >
       <span className="uppercase tracking-wide opacity-70">Signal</span>
       {s || '–'}
@@ -229,7 +229,7 @@ export function TopSignals({ onOpenMint }: { onOpenMint?: (mint: string) => void
 
   if (!recording) return null;
   return (
-    <div className="rounded-2xl bg-slate-900/50 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
+    <div className="rounded-2xl bg-slate-900/50 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-sm font-semibold text-ink-100">Strongest signals now</h2>
         <div className="flex gap-1">
@@ -237,7 +237,7 @@ export function TopSignals({ onOpenMint }: { onOpenMint?: (mint: string) => void
             <button
               key={v}
               onClick={() => setMin(v)}
-              className={`num rounded-full px-2.5 py-0.5 text-xs ${min === v ? 'bg-lime-400/20 text-lime-200' : 'bg-slate-800/70 text-slate-400 hover:text-slate-200'}`}
+              className={`num rounded-chip px-2.5 py-0.5 text-xs ${min === v ? 'bg-lime-400/20 text-lime-200' : 'bg-slate-800/70 text-slate-400 hover:text-slate-200'}`}
             >
               {v}+
             </button>
@@ -274,8 +274,9 @@ export function TopSignals({ onOpenMint }: { onOpenMint?: (mint: string) => void
 }
 
 /** Overlay page used by the channel trust and methodology views. */
-function Page({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+function Page({ title, onClose, children, inline = false }: { title: string; onClose: () => void; children: ReactNode; inline?: boolean }) {
   useEffect(() => {
+    if (inline) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -283,9 +284,18 @@ function Page({ title, onClose, children }: { title: string; onClose: () => void
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [onClose]);
+  }, [onClose, inline]);
+  if (inline)
+    return (
+      <section aria-labelledby="page-title" className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
+        <h2 id="page-title" className="text-xl font-semibold text-fg">
+          {title}
+        </h2>
+        {children}
+      </section>
+    );
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:p-8" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:p-8" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-4xl animate-fade-in rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-4 border-b border-ink-700 p-5">
           <h2 className="text-lg font-semibold text-ink-100">{title}</h2>
@@ -299,7 +309,7 @@ function Page({ title, onClose, children }: { title: string; onClose: () => void
   );
 }
 
-export function ChannelTrustPage({ onClose }: { onClose: () => void }) {
+export function ChannelTrustPage({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
   const { info } = usePlan();
   const [cards, setCards] = useState<ChannelTrustCard[] | null>(null);
   const [locked, setLocked] = useState(false);
@@ -316,7 +326,7 @@ export function ChannelTrustPage({ onClose }: { onClose: () => void }) {
   }, [info?.plan]);
   const shown = (cards ?? []).filter((c) => group === 'all' || c.group === group);
   return (
-    <Page title="Telegram channel trust" onClose={onClose}>
+    <Page title="Telegram channel trust" onClose={onClose} inline={inline}>
       <p className="text-sm text-ink-300">
         How cleanly each tracked channel's past calls behaved: how often called coins collapsed, how late the calls came, and how often a spike was
         followed by a dump. Only habits that held up across separate time periods count. It does not measure how often a channel picks winners:
@@ -331,7 +341,7 @@ export function ChannelTrustPage({ onClose }: { onClose: () => void }) {
         <>
           <div className="flex gap-1">
             {(['all', 'curated', 'feed'] as const).map((g) => (
-              <button key={g} onClick={() => setGroup(g)} className={`rounded-full px-3 py-1 text-xs ${group === g ? 'bg-lime-400/20 text-lime-200' : 'bg-slate-800/70 text-slate-400 hover:text-slate-200'}`}>
+              <button key={g} onClick={() => setGroup(g)} className={`rounded-chip px-3 py-1 text-xs ${group === g ? 'bg-lime-400/20 text-lime-200' : 'bg-slate-800/70 text-slate-400 hover:text-slate-200'}`}>
                 {g === 'all' ? 'All' : g === 'curated' ? 'Call channels' : 'Automated feeds'}
               </button>
             ))}
@@ -366,8 +376,8 @@ export function ChannelTrustPage({ onClose }: { onClose: () => void }) {
                           <span className="text-ink-300">{p.name}</span>
                           <span className="num text-ink-400">{Math.round(p.value * 100)} / 100 · weight {p.weight}%</span>
                         </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-800">
-                          <div className="h-full rounded-full bg-lime-400/70" style={{ width: `${Math.max(2, Math.min(100, p.value * 100))}%` }} />
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-none bg-slate-800">
+                          <div className="h-full rounded-none bg-lime-400/70" style={{ width: `${Math.max(2, Math.min(100, p.value * 100))}%` }} />
                         </div>
                         <p className="mt-0.5 text-[11px] text-ink-400">{p.detail}</p>
                       </div>
@@ -392,7 +402,7 @@ export function ChannelTrustPage({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function MethodologyPage({ onClose }: { onClose: () => void }) {
+export function MethodologyPage({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
   const row = (a: string, b: string, c: string) => (
     <tr key={a} className="border-t border-white/5">
       <td className="py-1.5 pr-4 text-ink-100">{a}</td>
@@ -401,7 +411,7 @@ export function MethodologyPage({ onClose }: { onClose: () => void }) {
     </tr>
   );
   return (
-    <Page title="How the scores work" onClose={onClose}>
+    <Page title="How the scores work" onClose={onClose} inline={inline}>
       <Section title="Hype signal (pump.fun)">
         <div className="space-y-2 text-sm text-ink-300">
           <p>

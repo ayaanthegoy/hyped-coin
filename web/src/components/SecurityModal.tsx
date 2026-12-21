@@ -66,8 +66,8 @@ export function FactorList({ factors }: { factors: { key: string; label: string;
                   {f.points}/{f.maxPoints} pts
                 </span>
               </div>
-              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink-700">
-                <div className="h-full rounded-full" style={{ width: `${(f.points / f.maxPoints) * 100}%`, backgroundColor: st.color }} />
+              <div className="mt-1.5 h-1 overflow-hidden rounded-none bg-ink-700">
+                <div className="h-full rounded-none" style={{ width: `${(f.points / f.maxPoints) * 100}%`, backgroundColor: st.color }} />
               </div>
               <p className="mt-2 text-sm leading-relaxed text-ink-300">{f.reasoning}</p>
             </div>
@@ -161,7 +161,7 @@ export function SecurityModal({ token, onClose }: { token: Token; onClose: () =>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:p-8" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:p-8" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"

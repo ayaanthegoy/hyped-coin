@@ -1,106 +1,20 @@
+@import './tokens.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/*
- * Design tokens (docs/REDESIGN_PROPOSAL.md section 3). Colours are stored as "R G B" channels so Tailwind's
- * opacity modifiers work: bg-surface, text-fg, text-muted, border-line-strong, bg-danger-soft …
- * Dark is the default; light applies with data-theme="light" (set before React starts, see index.html).
- * Sonar palette (docs/design). Contrast of every pair: scripts/contrast-sonar.py.
- */
-/* Self-hosted fonts (SIL OFL 1.1; licences in /fonts). No requests to Google. */
-@font-face { font-family: 'Space Grotesk'; src: url('/fonts/SpaceGrotesk-Variable.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
-@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'JetBrains Mono'; src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-
-:root {
-  color-scheme: dark;
-  --c-bg: 4 8 10; /* #04080a */
-  --c-surface: 6 13 11; /* #060d0b */
-  --c-surface-2: 10 23 18; /* #0a1712 */
-  --c-surface-3: 16 36 26; /* #10241a */
-  --c-fg: 220 239 230; /* #dcefe6 */
-  --c-muted: 156 194 176; /* #9cc2b0 */
-  --c-subtle: 127 168 148; /* #7fa894 */
-  --c-accent: 77 255 166; /* #4dffa6 */
-  --c-on-accent: 3 20 11; /* #03140b */
-  --c-accent-fg: 77 255 166; /* #4dffa6 */
-  --c-accent-soft: 7 26 16; /* #071a10 */
-  --c-danger: 255 138 147; /* #ff8a93 */
-  --c-danger-soft: 46 12 18; /* #2e0c12 */
-  --c-warning: 255 210 122; /* #ffd27a */
-  --c-warning-soft: 46 36 10; /* #2e240a */
-  --c-success: 77 255 166; /* #4dffa6 */
-  --c-success-soft: 14 36 24; /* #0e2418 */
-  --c-line: 18 38 28; /* #12261c */
-  --c-line-strong: 63 122 94; /* #3f7a5e */
-  --c-focus: 77 255 166; /* #4dffa6 */
-  --c-radar: 6 17 11; /* #06110b */
-  --c-ring: 31 74 51; /* #1f4a33 */
-  --c-blip-signal: 77 255 166; /* #4dffa6 */
-  --c-blip-danger: 255 93 106; /* #ff5d6a */
-  --c-blip-warn: 255 194 77; /* #ffc24d */
-  --c-blip-neutral: 62 106 85; /* #3e6a55 */
-  --c-danger-line: 255 93 106; /* #ff5d6a */
-  --c-warn-line: 255 194 77; /* #ffc24d */
-  --c-danger-dim: 74 26 34; /* #4a1a22 */
-  --c-warn-dim: 74 58 18; /* #4a3a12 */
-  --radius: 8px;
-  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.5);
-  --z-sticky: 10; --z-drawer: 30; --z-menu: 40; --z-dialog: 50; --z-toast: 60; --z-skip: 70;
-  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
-  /* Legacy names still read by out-of-scope tabs. */
-  --accent: rgb(var(--c-accent));
-  --lime: rgb(var(--c-accent));
-  --cyan: rgb(var(--c-focus));
-  --status-good: rgb(var(--c-success));
-  --status-warning: rgb(var(--c-warning));
-  --status-critical: rgb(var(--c-danger));
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-  --c-bg: 243 247 245; /* #f3f7f5 */
-  --c-surface: 255 255 255; /* #ffffff */
-  --c-surface-2: 232 240 236; /* #e8f0ec */
-  --c-surface-3: 219 231 224; /* #dbe7e0 */
-  --c-fg: 11 26 19; /* #0b1a13 */
-  --c-muted: 52 80 63; /* #34503f */
-  --c-subtle: 74 102 88; /* #4a6658 */
-  --c-accent: 10 122 69; /* #0a7a45 */
-  --c-on-accent: 255 255 255; /* #ffffff */
-  --c-accent-fg: 7 102 59; /* #07663b */
-  --c-accent-soft: 227 245 236; /* #e3f5ec */
-  --c-danger: 180 35 24; /* #b42318 */
-  --c-danger-soft: 253 236 235; /* #fdeceb */
-  --c-warning: 138 83 0; /* #8a5300 */
-  --c-warning-soft: 253 243 225; /* #fdf3e1 */
-  --c-success: 10 122 69; /* #0a7a45 */
-  --c-success-soft: 227 245 236; /* #e3f5ec */
-  --c-line: 213 226 219; /* #d5e2db */
-  --c-line-strong: 111 140 126; /* #6f8c7e */
-  --c-focus: 10 107 61; /* #0a6b3d */
-  --c-radar: 230 241 235; /* #e6f1eb */
-  --c-ring: 169 199 183; /* #a9c7b7 */
-  --c-blip-signal: 10 122 69; /* #0a7a45 */
-  --c-blip-danger: 209 44 58; /* #d12c3a */
-  --c-blip-warn: 168 107 0; /* #a86b00 */
-  --c-blip-neutral: 95 127 112; /* #5f7f70 */
-  --c-danger-line: 209 44 58; /* #d12c3a */
-  --c-warn-line: 168 107 0; /* #a86b00 */
-  --c-danger-dim: 242 196 200; /* #f2c4c8 */
-  --c-warn-dim: 234 214 173; /* #ead6ad */
-  --shadow-float: 0 8px 24px rgb(16 24 40 / 0.12);
-}
 
 html { font-family: var(--font-sans); }
 body {
   background: rgb(var(--c-bg));
   color: rgb(var(--c-fg));
   font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
+/* Every number, time, address and table is mono with tabular figures, so digits don't jiggle when they update. */
+.font-mono, .num, code, kbd, table { font-variant-numeric: tabular-nums; }
+.font-mono { font-family: var(--font-mono); }
 ::selection { background: rgb(var(--c-accent) / 0.3); }
 
 /* Focus: 2 px ring, 2 px gap, focus token (>= 6.1:1 on every surface). Never removed. */
@@ -114,8 +28,10 @@ html { scroll-padding-top: 64px; }
 /* Numbers line up in columns. */
 .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgb(var(--c-surface-3)); border-radius: 9999px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--c-line-strong)); border-radius: 0; }
+::-webkit-scrollbar-track { background: transparent; }
+* { scrollbar-color: rgb(var(--c-line-strong)) transparent; scrollbar-width: thin; }
 ::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-line-strong)); }
 
 /* Two-handle time slider: two range inputs stacked; only their thumbs take clicks. */
@@ -196,3 +112,24 @@ html { scroll-padding-top: 64px; }
 }
 /* Visually hidden but read by screen readers. */
 .sr-only-focusable:not(:focus):not(:focus-within) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ── Live values: a 900 ms tint on a real change (never on a timer, never on first load). ── */
+@keyframes flash-up-strong { from { background-color: rgb(var(--c-up) / var(--flash-strong)); } to { background-color: transparent; } }
+@keyframes flash-down-strong { from { background-color: rgb(var(--c-down) / var(--flash-strong)); } to { background-color: transparent; } }
+@keyframes flash-up-soft { from { background-color: rgb(var(--c-up) / var(--flash-soft)); } to { background-color: transparent; } }
+@keyframes flash-down-soft { from { background-color: rgb(var(--c-down) / var(--flash-soft)); } to { background-color: transparent; } }
+@keyframes flash-signal-soft { from { background-color: rgb(var(--c-accent) / 0.08); } to { background-color: transparent; } }
+@keyframes slide-in { from { transform: translateY(-6px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.flash-up { animation: flash-up-strong var(--flash-ms) ease-out; }
+.flash-down { animation: flash-down-strong var(--flash-ms) ease-out; }
+.row-flash-up { animation: flash-up-soft var(--flash-ms) ease-out, slide-in 220ms ease-out; }
+.row-flash-down { animation: flash-down-soft var(--flash-ms) ease-out, slide-in 220ms ease-out; }
+.row-flash-signal { animation: flash-signal-soft var(--flash-ms) ease-out, slide-in 220ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .flash-up, .flash-down, .row-flash-up, .row-flash-down, .row-flash-signal { animation: none !important; }
+}
+/* Uppercase labels: 10.5 px, +0.06em. */
+.label-caps { font-size: 10.5px; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+@keyframes flash-warn-soft { from { background-color: rgb(var(--c-warning) / 0.10); } to { background-color: transparent; } }
+.row-flash-warn { animation: flash-warn-soft var(--flash-ms) ease-out, slide-in 220ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .row-flash-warn { animation: none !important; } }

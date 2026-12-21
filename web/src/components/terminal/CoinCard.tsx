@@ -1,0 +1,165 @@
+/**
+ * One coin card in a board column (terminal brief section 4). Flat: surface, 1 px line, a 2 px left edge in the
+ * status colour, 3 px radius. Row 1 logo, name and age, reason; market cap with its 1-minute change (sign always);
+ * the signal number. Row 2 the 30 s candle chart. Row 3 the stats. A 2 px curve bar on the bottom edge.
+ * The whole card is one button (the name, stretched) that opens the pop-up; arrow keys move between cards (Column).
+ * Memoised on what it shows, so a board refresh only re-renders cards whose values changed.
+ */
+import { memo } from 'react';
+import type { BoardRow } from '../../../../shared/types';
+import { useFlash, useSecond } from '../../hooks/useLive';
+import { changeOver, displayName, flatText, mcView, reasonLine, tileNameDetail, trapReason, type CoinState, type History } from '../../lib/coinView';
+import { since, signedPct } from '../../lib/terminal';
+import { cn } from '../../ui/cn';
+import { money, type Unit } from '../board/format';
+import { TileChart } from '../coins/Candles';
+import { CoinLogo } from '../coins/CoinLogo';
+
+export const CARD_CANDLE_MS = 30_000;
+export type CardStatus = 'signal' | 'warn' | 'trap' | 'none';
+
+const EDGE: Record<CardStatus, string> = { signal: 'before:bg-accent', warn: 'before:bg-warning', trap: 'before:bg-down', none: 'before:bg-line-strong' };
+const REASON: Record<CardStatus, string> = { signal: 'text-fg-2', warn: 'text-warning', trap: 'text-down', none: 'text-subtle' };
+const NUM: Record<CardStatus, string> = { signal: 'text-accent', warn: 'text-warning', trap: 'text-down', none: 'text-subtle' };
+
+export function cardStatus(r: BoardRow, state: CoinState): CardStatus {
+  if (trapReason(r) || state === 'danger') return 'trap';
+  if (state === 'warn') return 'warn';
+  if (state === 'signal') return 'signal';
+  return 'none';
+}
+
+function Age({ t }: { t: number | null }) {
+  const now = useSecond();
+  return <>{t === null ? '' : since(t, now)}</>;
+}
+
+export interface CardProps {
+  row: BoardRow;
+  history: History | undefined;
+  ver: number;
+  openedAt: number;
+  /** Computed by the column from the board time: the card itself never needs the clock to re-render. */
+  state: CoinState;
+  tier: number | null;
+  quiet: boolean;
+  gone: boolean;
+  unit: Unit;
+  /** Only passed in SOL mode (in USD it would re-render every card whenever SOL moves). */
+  solUsd: number | null;
+  safetyLocked: boolean;
+  onOpen: (mint: string) => void;
+  /** Board time, for the accessible name only (signal freshness); not compared by memo. */
+  now: number;
+}
+
+function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit, solUsd, safetyLocked, onOpen, now }: CardProps) {
+  const status = cardStatus(row, state);
+  const name = displayName(row);
+  const ch1m = changeOver(history, 60_000);
+  const mv = mcView(row);
+  const trap = trapReason(row);
+  const reason = trap === 'dead' && status === 'trap' && !row.safety?.grade ? { text: '✕ No trades and no volume in 5 min' } : reasonLine(row, safetyLocked);
+  const calls = row.telegram?.calls.length ?? 0;
+  const mcRef = useFlash<HTMLSpanElement>(mv === 'ok' || mv === 'curve-unknown' ? row.mcUsd : null);
+  const sigText = status === 'trap' ? '✕' : tier ? String(tier) : '–';
+  const sigLabel = status === 'trap' ? 'trap' : tier ? 'signal' : 'none';
+  const graduated = row.stage === 'graduated';
+  return (
+    <article
+      className={cn(
+        'group relative overflow-hidden rounded border border-line bg-surface py-[9px] pl-[12px] pr-[10px] transition-colors duration-100 hover:border-line-strong hover:bg-surface-2',
+        "before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:content-['']",
+        EDGE[status],
+      )}
+    >
+      <div className="flex items-start gap-2.5">
+        <CoinLogo image={row.image} size={34} />
+        <div className="min-w-0 flex-1">
+          <h3 className="flex min-w-0 items-baseline gap-1.5 leading-tight">
+            <button
+              type="button"
+              data-card={row.mint}
+              onClick={() => onOpen(row.mint)}
+              className="truncate text-left text-name font-semibold text-fg after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus"
+            >
+              {name}
+              <span className="sr-only">{tileNameDetail(row, now).replace(', open details', `${gone ? ', left the board, last values' : ''}${quiet ? ', quiet, no trades in 5 minutes' : ''}, open details`)}</span>
+            </button>
+            <span className="num shrink-0 font-mono text-2xs text-subtle" aria-hidden>
+              <Age t={row.createdAt} />
+            </span>
+          </h3>
+          <p className={cn('mt-0.5 truncate text-xs', REASON[status])} title={reason.text} aria-hidden>
+            {gone ? 'Left the board · last values' : quiet ? `Quiet · no trades in 5 min · ${reason.text}` : reason.text}
+          </p>
+        </div>
+        <div className="shrink-0 text-right" aria-hidden>
+          {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
+            <span className="block max-w-[6.5rem] text-2xs leading-tight text-subtle">{mv === 'hidden' ? 'Mcap hidden: data inconsistent' : 'Mcap not sent yet'}</span>
+          ) : (
+            <span ref={mcRef} className="num block rounded-chip px-0.5 font-mono text-name font-medium text-fg">
+              {money(row.mcUsd, unit, solUsd)}
+            </span>
+          )}
+          <span className={cn('num block font-mono text-2xs', ch1m === null ? 'text-subtle' : ch1m > 0 ? 'text-up' : ch1m < 0 ? 'text-down' : 'text-subtle')}>
+            {ch1m === null ? '1m –' : `${signedPct(ch1m)} 1m`}
+          </span>
+        </div>
+        <div className="flex w-[42px] shrink-0 flex-col items-end border-l border-line pl-2" aria-hidden>
+          <span className={cn('num font-mono text-sig font-semibold', NUM[status])}>{sigText}</span>
+          <span className="font-mono text-[9px] uppercase leading-3 tracking-[0.06em] text-subtle">{sigLabel}</span>
+        </div>
+      </div>
+
+      <div className="mt-2" aria-hidden>
+        {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
+          <div className="grid h-[46px] place-items-center border border-dashed border-line font-mono text-2xs text-subtle">{mv === 'hidden' ? 'Chart paused: market cap unreliable' : 'Chart starts when the board sends the market cap'}</div>
+        ) : (
+          <TileChart history={history} ver={ver} intervalMs={CARD_CANDLE_MS} height={46} flatText={flatText(row, history, now)} openedAt={openedAt} unit={unit} solUsd={solUsd} compact />
+        )}
+      </div>
+
+      <p className="num mt-1.5 flex items-center gap-x-2.5 whitespace-nowrap font-mono text-label text-subtle" aria-hidden>
+        {row.buyers !== null && (
+          <span title="Unique buyers seen by the trade feed (not holders)">
+            Byr <span className="text-fg-2">{row.buyers}</span>
+          </span>
+        )}
+        {row.buys5m !== null && row.sells5m !== null && (
+          <span title="Buys / sells in the last 5 minutes">
+            B/S <span className="text-up">{row.buys5m}</span>/<span className="text-down">{row.sells5m}</span>
+          </span>
+        )}
+        {row.vol5mUsd !== null && (
+          <span title="Volume in the last 5 minutes">
+            Vol <span className="text-fg-2">{money(row.vol5mUsd, unit, solUsd)}</span>
+          </span>
+        )}
+        <span title="Telegram calls from tracked channels">
+          TG <span className="text-fg-2">{calls}</span>
+        </span>
+        <span className="ml-auto">{graduated ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${Math.round(row.curvePct)}%` : 'curve –'}</span>
+      </p>
+
+      {!graduated && row.curvePct !== null && mv === 'ok' && (
+        <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line" aria-hidden>
+          <div className="h-full bg-muted" style={{ width: `${Math.min(100, Math.max(0, row.curvePct))}%` }} />
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** What a card shows, as one string: cards re-render only when this (or the chart version) changes. */
+export function cardKey(r: BoardRow): string {
+  return [
+    r.mcUsd, r.curvePct, r.stage, r.buyers, r.buys5m, r.sells5m, r.vol5mUsd, r.signal, r.signalPeak, r.signalAt, r.signalPeakAt, r.safety?.score, r.safety?.grade,
+    r.collapsed, r.drawdownPct, r.mcIssue, r.mayhem, r.image, r.name, r.symbol, r.createdAt, r.telegram?.calls.length, (r.warnings ?? []).map((w) => w.text).join('/'),
+  ].join('|');
+}
+
+export const CoinCard = memo(CardView, (a, b) =>
+  a.ver === b.ver && a.state === b.state && a.tier === b.tier && a.quiet === b.quiet && a.gone === b.gone && a.unit === b.unit && a.solUsd === b.solUsd &&
+  a.safetyLocked === b.safetyLocked && a.onOpen === b.onOpen && a.history === b.history && (a.row === b.row || cardKey(a.row) === cardKey(b.row)),
+);

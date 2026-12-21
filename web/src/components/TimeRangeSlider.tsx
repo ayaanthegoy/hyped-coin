@@ -140,7 +140,7 @@ export function TimeRangeSlider({
         <span className="text-slate-400" aria-live="polite">
           {full ? 'Showing everything (drag the handles to narrow it)' : <span className="font-semibold text-slate-100">{summary(stops[a].text, stops[b].text)}</span>}
           {!full && (
-            <button onClick={() => onChange([0, last])} className="ml-3 rounded-full bg-slate-800/70 px-2.5 py-0.5 text-blue-300 transition-colors hover:bg-slate-700/70">
+            <button onClick={() => onChange([0, last])} className="ml-3 rounded-chip bg-slate-800/70 px-2.5 py-0.5 text-blue-300 transition-colors hover:bg-slate-700/70">
               Reset
             </button>
           )}
@@ -150,7 +150,7 @@ export function TimeRangeSlider({
       <div className="time-range relative mt-3 h-6">
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-slate-800" />
         <div
-          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-gradient-to-r from-blue-500 to-indigo-400 shadow-[0_0_10px_rgba(198,255,61,0.35)] transition-[left,width] duration-150"
+          className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full transition-[left,width] duration-150"
           style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}
         />
         <input

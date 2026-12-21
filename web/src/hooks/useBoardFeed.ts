@@ -34,11 +34,14 @@ export interface BoardFeed {
   setShown: (mints: Set<string>) => void;
   /** Coins whose charts were filled from the server's recent history on load (0: none, or not yet). */
   seeded: number;
+  /** Round trip of the last board request (request sent to data parsed), in ms. */
+  latencyMs: number | null;
 }
 
 export function useBoardFeed(): BoardFeed {
   const [data, setData] = useState<BoardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [latencyMs, setLatency] = useState<number | null>(null);
   const [frozen, setFrozenState] = useState(readFreeze);
   const [now, setNow] = useState(Date.now());
   const lastRows = useRef(new Map<string, BoardRow>());
@@ -81,8 +84,9 @@ export function useBoardFeed(): BoardFeed {
   useEffect(() => {
     if (frozen) return;
     let stop = false;
-    const load = () =>
-      fetch('/api/board')
+    const load = () => {
+      const sent = performance.now();
+      return fetch('/api/board')
         .then(async (r) => {
           if (!r.ok) throw new Error(r.status === 403 ? 'Your plan does not include this board.' : `Server error ${r.status}`);
           return (await r.json()) as BoardResponse;
@@ -100,11 +104,13 @@ export function useBoardFeed(): BoardFeed {
             }
           }
           recordHistory(history.current, d.rows, t, d.solUsd, shown.current);
+          setLatency(Math.round(performance.now() - sent));
           setData(d);
           setError(null);
           setNow(t);
         })
         .catch((e: Error) => !stop && setError(e.message));
+    };
     void load();
     const t = window.setInterval(load, BOARD_MS);
     return () => {
@@ -113,5 +119,5 @@ export function useBoardFeed(): BoardFeed {
     };
   }, [frozen]);
 
-  return { data, error, frozen, setFrozen, now, lastRows: lastRows.current, history: history.current, openedAt: openedAt.current, setShown, seeded };
+  return { data, error, frozen, setFrozen, now, lastRows: lastRows.current, history: history.current, openedAt: openedAt.current, setShown, seeded, latencyMs };
 }

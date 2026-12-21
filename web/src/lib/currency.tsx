@@ -81,7 +81,7 @@ export function CurrencyToggle() {
       onClick={toggle}
       aria-pressed={unit === 'crypto'}
       title={`Prices in ${unit === 'usd' ? 'USD' : 'SOL / ETH'} (conversion uses fixed demo rates: 1 SOL = $${DEMO_ASSET_USD.SOL}, 1 ETH = $${DEMO_ASSET_USD.ETH})`}
-      className="rounded-full px-2.5 py-1 text-xs font-medium text-blue-300 transition-colors duration-200 hover:bg-blue-500/10 hover:text-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+      className="rounded-chip px-2.5 py-1 text-xs font-medium text-blue-300 transition-colors duration-200 hover:bg-blue-500/10 hover:text-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
     >
       {unit === 'usd' ? 'Show in SOL / ETH' : 'Show in USD'}
     </button>

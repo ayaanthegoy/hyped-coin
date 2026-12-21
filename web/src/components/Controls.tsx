@@ -5,7 +5,7 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 
 /** Card surface: no hard border, subtle lift from the background, diffused shadow. */
-export const SURFACE = 'rounded-2xl bg-slate-900/50 shadow-[0_8px_30px_rgb(0,0,0,0.12)]';
+export const SURFACE = 'rounded-2xl bg-slate-900/50';
 
 export function Chevron({ className = '' }: { className?: string }) {
   return (
@@ -73,7 +73,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-all duration-200 ${
+            className={`rounded-chip px-3 py-1 text-xs font-medium transition-all duration-200 ${
               active ? 'bg-slate-100 text-slate-900 shadow' : 'text-slate-400 hover:text-slate-100'
             }`}
           >

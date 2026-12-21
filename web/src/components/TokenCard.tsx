@@ -8,7 +8,7 @@ import { Sparkline } from './Sparkline';
 function Avatar({ token }: { token: Token }) {
   const label = (token.symbol ?? token.address.slice(2, 4)).slice(0, 2).toUpperCase();
   return (
-    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 text-sm font-bold text-slate-100 shadow-md">
+    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-sm font-bold text-slate-100 shadow-md">
       {label}
     </div>
   );
@@ -36,8 +36,8 @@ export function TokenCard({ token, rank, onOpen, dimmed = false }: { token: Toke
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
       className={`group relative cursor-pointer flex w-full animate-fade-in flex-col gap-4 rounded-2xl bg-slate-900/50 p-5 text-left transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-slate-900/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
         hype.isHighHype
-          ? 'shadow-[0_8px_30px_rgba(198,255,61,0.16)] hover:shadow-[0_14px_44px_rgba(198,255,61,0.28)]'
-          : 'shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_14px_40px_rgba(198,255,61,0.14)]'
+          ? ''
+          : ''
       } ${dimmed ? 'opacity-25 saturate-50 hover:opacity-60' : 'opacity-100'}`}
     >
       {/* Header: identity + safety */}
@@ -52,7 +52,7 @@ export function TokenCard({ token, rank, onOpen, dimmed = false }: { token: Toke
             <span className="font-mono text-xs text-ink-300">${token.symbol ?? '???'}</span>
             <ChainBadge chain={token.chain} />
             {hype.isHighHype && (
-              <span className="rounded-full bg-[#7c8cff]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#c3cbff]">
+              <span className="rounded-chip bg-[#7c8cff]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#c3cbff]">
                 High Hype
               </span>
             )}
@@ -72,8 +72,8 @@ export function TokenCard({ token, rank, onOpen, dimmed = false }: { token: Toke
             <span className="text-xs text-ink-400">hype</span>
             <TrendPill pct={hype.velocityChangePct} trend={hype.trend} />
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--accent-track)' }}>
-            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${hype.hypeScore}%`, background: 'var(--accent)' }} />
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-none" style={{ background: 'var(--accent-track)' }}>
+            <div className="h-full rounded-none transition-all duration-700" style={{ width: `${hype.hypeScore}%`, background: 'var(--accent)' }} />
           </div>
           <div className="num mt-1.5 text-xs text-ink-300">
             <span className="font-semibold text-ink-100">{hype.velocity}</span> tweets/min
@@ -95,7 +95,7 @@ export function TokenCard({ token, rank, onOpen, dimmed = false }: { token: Toke
         {token.topCallers.slice(0, 3).map((c) => (
           <span
             key={c.handle}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs ${
+            className={`inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs ${
               c.isAlphaCaller ? 'bg-amber-500/10 text-amber-300' : 'bg-slate-800/70 text-slate-300'
             }`}
             title={`${c.mentions} mention${c.mentions > 1 ? 's' : ''}${c.isAlphaCaller ? ' · tracked alpha caller' : ''}`}

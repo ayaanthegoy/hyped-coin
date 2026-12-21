@@ -74,12 +74,12 @@ export function AlertsModal({ onClose }: { onClose: () => void }) {
 
   if (info && !info.alerts) {
     return (
-      <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:pt-16" onClick={onClose}>
+      <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:pt-16" onClick={onClose}>
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="alerts-title"
-          className="hc-glow w-full max-w-md animate-fade-in rounded-3xl bg-slate-900 p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+          className="hc-glow w-full max-w-md animate-fade-in rounded-3xl bg-slate-900 p-8 text-center"
           onClick={(e) => e.stopPropagation()}
         >
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-fuchsia-500/10 text-sm font-bold uppercase tracking-wide text-fuchsia-300 ring-1 ring-fuchsia-400/40">Alert</span>
@@ -106,15 +106,15 @@ export function AlertsModal({ onClose }: { onClose: () => void }) {
   }
 
   const row = 'flex items-center justify-between gap-3 rounded-xl bg-slate-800/50 px-4 py-3';
-  const btn = 'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200';
+  const btn = 'rounded-chip px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:pt-16" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:pt-16" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="alerts-title"
-        className="w-full max-w-lg animate-fade-in rounded-2xl bg-slate-900 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+        className="w-full max-w-lg animate-fade-in rounded-2xl bg-slate-900 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -174,7 +174,7 @@ export function AlertsModal({ onClose }: { onClose: () => void }) {
                       value={webhook}
                       onChange={(e) => setWebhook(e.target.value)}
                       placeholder="https://discord.com/api/webhooks/…"
-                      className="min-w-0 flex-1 rounded-full bg-slate-900/80 px-3.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                      className="min-w-0 flex-1 rounded-chip bg-slate-900/80 px-3.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
                     />
                     <button
                       className={`${btn} bg-blue-500/20 text-blue-200 hover:bg-blue-500/30`}

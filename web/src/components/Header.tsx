@@ -130,14 +130,14 @@ export function Header({
       </div>
 
       {state === 'offline' && (
-        <div className="rounded-2xl bg-red-500/10 px-4 py-2.5 text-xs text-red-200 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
+        <div className="rounded-2xl bg-red-500/10 px-4 py-2.5 text-xs text-red-200">
           The scanner backend isn't running, so nothing is being scanned. Start it from the <code>hypedcoin-scanner</code> folder with{' '}
           <code className="rounded bg-ink-800 px-1">npm run dev</code> (on WSL it can take 1–2 minutes before it answers).
         </div>
       )}
 
       {(mode === 'hype' || mode === 'x-launches') && (cooling || source?.lastError) && (
-        <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
+        <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
           {cooling ? `X scanning is paused until ${new Date(source!.cooldownUntil!).toLocaleTimeString()}${source!.lastError ? ` (${source!.lastError})` : ''}.` : `${source!.lastError}`}
         </div>
       )}

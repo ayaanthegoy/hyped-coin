@@ -5,9 +5,9 @@ import { cn } from '../../ui/cn';
 import { age, money, type Unit } from '../board/format';
 import { CoinLogo } from './CoinLogo';
 
-import { BADGE, STAGE_LABEL } from './Tile';
+import { BADGE, STAGE_LABEL } from './labels';
 
-const th = 'whitespace-nowrap px-3 py-2 text-left text-xs font-semibold text-subtle';
+const th = "whitespace-nowrap px-3 py-2 text-left label-caps font-normal text-subtle";
 const td = 'whitespace-nowrap px-3 py-2';
 
 export function CoinTable({
@@ -30,10 +30,10 @@ export function CoinTable({
   onOpen: (mint: string) => void;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <div className="overflow-x-auto rounded border border-line bg-surface">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-surface-2">
+        <thead className="bg-bg-2">
           <tr>
             <th scope="col" className={th}>Coin</th>
             <th scope="col" className={th}>Signal / flags</th>

@@ -114,7 +114,7 @@ export function LaunchView({ mode, launches, error, controls }: { mode: Mode; la
 
   return (
     <section className="space-y-4">
-      {error && <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 shadow-[0_8px_30px_rgb(0,0,0,0.12)]">{error}</div>}
+      {error && <div className="rounded-2xl bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">{error}</div>}
 
       {mode === 'pumpfun' && (
         <TopSignals

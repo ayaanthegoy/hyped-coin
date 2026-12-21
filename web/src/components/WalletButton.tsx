@@ -33,8 +33,8 @@ function WalletIcon({ wallet }: { wallet: WalletOption }) {
         ? 'from-[#f6851b] to-[#e2761b]'
         : /coinbase/i.test(wallet.name)
           ? 'from-[#2c5ff6] to-[#0052ff]'
-          : 'from-slate-500 to-slate-700';
-  return <span className={`grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br text-sm font-bold text-white ${tint}`}>{wallet.name[0]}</span>;
+          : '';
+  return <span className={`grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-white ${tint}`}>{wallet.name[0]}</span>;
 }
 
 function WalletModal({ onClose }: { onClose: () => void }) {
@@ -97,12 +97,12 @@ function WalletModal({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:pt-24" onClick={close}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 sm:pt-24" onClick={close}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="wallet-title"
-        className="w-full max-w-md animate-fade-in rounded-2xl bg-slate-900 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+        className="w-full max-w-md animate-fade-in rounded-2xl bg-slate-900 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -126,7 +126,7 @@ function WalletModal({ onClose }: { onClose: () => void }) {
               {STEP_TEXT[busy.step](busy.wallet.name)}
               <span className="mt-1 block text-xs text-slate-500">Don't see it? Click the {busy.wallet.name} icon in your browser toolbar.</span>
             </p>
-            <button onClick={cancel} className="shrink-0 rounded-full bg-slate-700/60 px-3 py-1 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700">
+            <button onClick={cancel} className="shrink-0 rounded-chip bg-slate-700/60 px-3 py-1 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700">
               Cancel
             </button>
           </div>
@@ -148,7 +148,7 @@ function WalletModal({ onClose }: { onClose: () => void }) {
                         <WalletIcon wallet={w} />
                         <span className={`flex-1 text-sm font-medium ${w.installed ? 'text-slate-100' : 'text-slate-400'}`}>{w.name}</span>
                         {w.installed ? (
-                          <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">Detected</span>
+                          <span className="rounded-chip bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">Detected</span>
                         ) : (
                           <span className="text-xs text-blue-300">Install ↗</span>
                         )}
@@ -186,7 +186,7 @@ function WalletModal({ onClose }: { onClose: () => void }) {
             </ol>
             <button
               onClick={() => pick(stuck)}
-              className="mt-3 rounded-full bg-amber-400/20 px-3.5 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-400/30"
+              className="mt-3 rounded-chip bg-amber-400/20 px-3.5 py-1.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-amber-400/30"
             >
               Try again
             </button>

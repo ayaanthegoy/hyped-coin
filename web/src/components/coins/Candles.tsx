@@ -15,8 +15,8 @@ import { buildCandles, candleMove, changeText, isFlat, layoutCandles, MIN_CANDLE
 import { cn } from '../../ui/cn';
 import { money, type Unit } from '../board/format';
 
-const UP = 'rgb(var(--c-blip-signal))';
-const DOWN = 'rgb(var(--c-blip-danger))';
+const UP = 'rgb(var(--c-up))';
+const DOWN = 'rgb(var(--c-down))';
 const FLAT = 'rgb(var(--c-muted))';
 export const COLLECTING_TEXT = 'Chart builds from when you opened the page. Full history coming soon.';
 
@@ -28,8 +28,7 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] {
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setW(Math.floor(e.contentRect.width)));
-    ro.observe(el);
-    setW(Math.floor(el.getBoundingClientRect().width));
+    ro.observe(el); // reports the first size too, without forcing a layout here
     return () => ro.disconnect();
   }, []);
   return [ref, w];
@@ -59,7 +58,16 @@ function startLabel(h: History, openedAt: number): string {
   return Math.abs(h.start - openedAt) <= 10_000 ? 'You opened the page here' : 'Tracking started here';
 }
 
-function Collecting({ height, n, className }: { height: number; n: number; className?: string }) {
+function Collecting({ height, n, className, compact = false }: { height: number; n: number; className?: string; compact?: boolean }) {
+  if (compact)
+    return (
+      <div className={cn('flex items-center justify-center gap-2 border border-dashed border-line px-2 text-center font-mono text-2xs text-subtle', className)} style={{ height }}>
+        <span>Collecting candles</span>
+        <span className="num">
+          {Math.min(n, MIN_CANDLES)}/{MIN_CANDLES}
+        </span>
+      </div>
+    );
   return (
     <div className={cn('grid place-items-center rounded border border-dashed border-line px-4 text-center text-xs leading-relaxed text-subtle', className)} style={{ height }}>
       <span>
@@ -134,11 +142,8 @@ function Rescale({ range, height, pad = 3, instant = false, children }: { range:
     if (!el || !from || (from.lo === range.lo && from.hi === range.hi) || instant || reducedMotion()) return;
     const { a, b } = rescaleFrom(from, range, height, pad);
     if (!isFinite(a) || !isFinite(b) || (Math.abs(a - 1) < 0.01 && Math.abs(b) < 0.5)) return;
-    el.style.transition = 'none';
-    el.style.transform = `matrix(1,0,0,${a},0,${b})`;
-    void el.getBoundingClientRect();
-    el.style.transition = 'transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)';
-    el.style.transform = 'none';
+    // Web Animations: no forced layout (a style write then a layout read per chart thrashed the board).
+    el.animate?.([{ transform: `matrix(1,0,0,${a},0,${b})` }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
   }, [range.lo, range.hi]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <g ref={g} style={{ transformOrigin: '0 0' }}>
@@ -176,6 +181,7 @@ export function TileChart({
   openedAt,
   unit,
   solUsd,
+  compact = false,
 }: {
   history: History | undefined;
   ver: number;
@@ -185,6 +191,8 @@ export function TileChart({
   openedAt: number;
   unit: Unit;
   solUsd: number | null;
+  /** Card chart: no caption under it, a dashed line at the last price, a one-line collecting state. */
+  compact?: boolean;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
@@ -209,10 +217,10 @@ export function TileChart({
     <div>
       <div ref={ref} className="relative" style={{ height }} aria-hidden onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {candles.length < MIN_CANDLES ? (
-          <Collecting height={height} n={candles.length} />
+          <Collecting height={height} n={candles.length} compact={compact} />
         ) : L ? (
           <svg width={width} height={height} className="absolute inset-0">
-            <line x1={0} x2={width} y1={L.y(candles[candles.length - 1].c)} y2={L.y(candles[candles.length - 1].c)} stroke="rgb(var(--c-line-strong))" strokeOpacity={0.45} strokeWidth={0.75} />
+            <line x1={0} x2={width} y1={L.y(candles[candles.length - 1].c)} y2={L.y(candles[candles.length - 1].c)} stroke={compact ? 'rgb(var(--c-muted))' : 'rgb(var(--c-line-strong))'} strokeOpacity={compact ? 0.55 : 0.45} strokeWidth={0.75} strokeDasharray={compact ? '2 2' : undefined} />
             {atStart && <line x1={L.xOf(candles[0].t) - 2} x2={L.xOf(candles[0].t) - 2} y1={0} y2={height} stroke="rgb(var(--c-subtle))" strokeOpacity={0.5} strokeDasharray="2 3" />}
             {showSeed && <line x1={seedX!} x2={seedX!} y1={0} y2={height} stroke="rgb(var(--c-accent))" strokeOpacity={0.45} strokeDasharray="2 3" />}
             {bar && <rect x={bar.x - 1.5} y={0} width={bar.w + 3} height={height} fill="rgb(var(--c-fg))" fillOpacity={0.08} />}
@@ -222,7 +230,7 @@ export function TileChart({
             <ClipMarks bars={L.bars} height={height} />
           </svg>
         ) : null}
-        {L && flat && flatText && !hc && <span className="absolute inset-x-0 top-1 text-center text-xs text-subtle">{flatText}</span>}
+        {L && flat && flatText && !hc && <span className={cn('absolute inset-x-0 top-0.5 text-center text-subtle', compact ? 'font-mono text-2xs' : 'text-xs')}>{flatText}</span>}
         {hc && bar && (
           <span
             role="tooltip"
@@ -233,7 +241,7 @@ export function TileChart({
           </span>
         )}
       </div>
-      {L && shownFrom !== null && (
+      {!compact && L && shownFrom !== null && (
         <p className="mt-0.5 flex justify-between font-mono text-[11px] text-subtle" aria-hidden>
           <span>{showSeed ? '← from the server' : atStart && history ? (startLabel(history, openedAt) === 'You opened the page here' ? '↑ page opened' : startLabel(history, openedAt) === 'Server history starts here' ? '↑ server history from here' : '↑ tracking started') : ''}</span>
           <span>

@@ -123,7 +123,7 @@ export function ScanControls({ mode, lastScanAt }: { mode: ScanMode | null; last
         />
       )}
       {mode && FEED_CADENCE[mode] && (
-        <span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400" title="This tab refreshes automatically; Scan now refreshes it immediately.">
+        <span className="rounded-chip bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400" title="This tab refreshes automatically; Scan now refreshes it immediately.">
           {FEED_CADENCE[mode]}
         </span>
       )}

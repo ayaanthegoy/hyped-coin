@@ -17,7 +17,7 @@ export const STATUS_META: Record<LaunchStatus, { label: string; className: strin
 
 export function StatusPill({ status }: { status: LaunchStatus }) {
   const s = STATUS_META[status];
-  return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${s.className}`}>{s.label}</span>;
+  return <span className={`rounded-chip px-2.5 py-0.5 text-[11px] font-semibold ${s.className}`}>{s.label}</span>;
 }
 
 export function LaunchAvatar({ launch, size = 40 }: { launch: Launch; size?: number }) {
@@ -25,7 +25,7 @@ export function LaunchAvatar({ launch, size = 40 }: { launch: Launch; size?: num
   return launch.imageUrl ? (
     <img src={launch.imageUrl} alt="" width={size} height={size} loading="lazy" className="shrink-0 rounded-xl bg-slate-800 object-cover shadow-md" style={{ width: size, height: size }} />
   ) : (
-    <div className="grid shrink-0 place-items-center rounded-xl bg-gradient-to-br from-slate-700 to-slate-800 text-sm font-bold text-slate-100 shadow-md" style={{ width: size, height: size }}>
+    <div className="grid shrink-0 place-items-center rounded-xl text-sm font-bold text-slate-100 shadow-md" style={{ width: size, height: size }}>
       {label}
     </div>
   );
@@ -93,7 +93,7 @@ function Timing({ big, small, tone, left }: { big: string; small: string; tone: 
       <div className={`num flex items-center gap-2 text-xl font-semibold leading-tight transition-colors duration-500 ${color}`}>
         {urgency !== 'none' && (
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${urgency === 'critical' ? 'bg-red-500/15 text-red-300' : 'bg-orange-500/15 text-orange-200'}`}
+            className={`rounded-chip px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${urgency === 'critical' ? 'bg-red-500/15 text-red-300' : 'bg-orange-500/15 text-orange-200'}`}
           >
             {urgency === 'critical' ? 'Now' : 'Soon'}
           </span>
@@ -119,7 +119,7 @@ export function CopyAddress({ address }: { address: string }) {
       }}
       onKeyDown={(e) => e.stopPropagation()}
       title={`Copy contract address ${address}`}
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono transition-colors duration-200 ${
+      className={`inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 font-mono transition-colors duration-200 ${
         copied ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800/70 text-slate-300 hover:bg-blue-500/20 hover:text-blue-200'
       }`}
     >
@@ -147,8 +147,8 @@ function Facts({ launch }: { launch: Launch }) {
             <span>Bonding curve</span>
             <span className="num text-ink-100">{launch.bondingCurvePct ?? 0}%</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--accent-track)' }}>
-            <div className="h-full rounded-full" style={{ width: `${launch.bondingCurvePct ?? 0}%`, background: (launch.bondingCurvePct ?? 0) >= 70 ? 'var(--status-warning)' : 'var(--accent)' }} />
+          <div className="mt-1 h-1.5 overflow-hidden rounded-none" style={{ background: 'var(--accent-track)' }}>
+            <div className="h-full rounded-none" style={{ width: `${launch.bondingCurvePct ?? 0}%`, background: (launch.bondingCurvePct ?? 0) >= 70 ? 'var(--status-warning)' : 'var(--accent)' }} />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2">
@@ -194,7 +194,7 @@ export function LaunchCard({ launch, now, onOpen, dimmed = false, onRetry }: { l
       onClick={onOpen}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())}
       aria-disabled={dimmed || undefined}
-      className={`group flex w-full animate-fade-in cursor-pointer flex-col gap-3 rounded-2xl bg-slate-900/50 p-5 text-left shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-slate-900/80 hover:shadow-[0_14px_40px_rgba(198,255,61,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
+      className={`group flex w-full animate-fade-in cursor-pointer flex-col gap-3 rounded-2xl bg-slate-900/50 p-5 text-left transition-all duration-300 ease-in-out hover:-translate-y-1 hover:bg-slate-900/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
         dimmed ? 'opacity-25 saturate-50 hover:opacity-60' : 'opacity-100'
       }`}
     >
@@ -209,7 +209,7 @@ export function LaunchCard({ launch, now, onOpen, dimmed = false, onRetry }: { l
             {launch.platform && <span className="text-[11px] text-ink-400">on {launch.platform}</span>}
             {launch.signal && launch.signal.score > 0 && <SignalChip signal={launch.signal} />}
             {launch.telegram && (
-              <span className="num rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title={`${launch.telegram.calls.length} channel(s), ${launch.telegram.calls.reduce((n, c) => n + 1 + c.reposts.length, 0)} post(s)`}>
+              <span className="num rounded-chip bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-300" title={`${launch.telegram.calls.length} channel(s), ${launch.telegram.calls.reduce((n, c) => n + 1 + c.reposts.length, 0)} post(s)`}>
                 TG {launch.telegram.calls.reduce((n, c) => n + 1 + c.reposts.length, 0)}
               </span>
             )}
@@ -247,13 +247,13 @@ export function LaunchCard({ launch, now, onOpen, dimmed = false, onRetry }: { l
             href={b.url}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-200 transition-colors duration-200 hover:bg-blue-500/30"
+            className="rounded-chip bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-200 transition-colors duration-200 hover:bg-blue-500/30"
           >
             {b.label} ↗
           </a>
         ))}
         {launch.links.slice(0, 3).map((l) => (
-          <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="rounded-full bg-slate-800/70 px-3 py-1 text-xs text-slate-300 transition-colors duration-200 hover:bg-slate-700/70 hover:text-slate-100">
+          <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="rounded-chip bg-slate-800/70 px-3 py-1 text-xs text-slate-300 transition-colors duration-200 hover:bg-slate-700/70 hover:text-slate-100">
             {l.label} ↗
           </a>
         ))}

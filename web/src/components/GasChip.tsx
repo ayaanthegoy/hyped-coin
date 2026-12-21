@@ -36,7 +36,7 @@ export function GasChip() {
     .join('\n');
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-slate-900/60 px-3 py-1.5 text-xs text-slate-400 shadow-sm" title={tip}>
+    <span className="inline-flex items-center gap-2 rounded-chip bg-slate-900/60 px-3 py-1.5 text-xs text-slate-400 shadow-sm" title={tip}>
       {gas.ethGwei !== null && (
         <span>
           ETH <span className="num font-medium text-slate-100">{fmt(gas.ethGwei)}</span> gwei

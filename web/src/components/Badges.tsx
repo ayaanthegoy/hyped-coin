@@ -5,7 +5,7 @@ import { LockedScore } from './Locked';
 
 /** Soft pill colours per chain (brand hues at low opacity). */
 const CHAIN_STYLE: Record<string, { label: string; className: string }> = {
-  solana: { label: 'Solana', className: 'bg-gradient-to-r from-[#9945ff]/20 to-[#14f195]/15 text-[#d9c2ff]' },
+  solana: { label: 'Solana', className: ' from-[#9945ff]/20 to-[#14f195]/15 text-[#d9c2ff]' },
   ethereum: { label: 'Ethereum', className: 'bg-[#627eea]/15 text-[#a9b9f5]' },
   base: { label: 'Base', className: 'bg-[#0052ff]/15 text-[#8fb0ff]' },
   bnb: { label: 'BNB Chain', className: 'bg-[#f0b90b]/10 text-[#f3cf5c]' },
@@ -13,7 +13,7 @@ const CHAIN_STYLE: Record<string, { label: string; className: string }> = {
   'binance coin': { label: 'BNB Chain', className: 'bg-[#f0b90b]/10 text-[#f3cf5c]' },
 };
 
-const pill = 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold';
+const pill = 'inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-[11px] font-semibold';
 
 /** Simplified brand marks (12 px) so chains can be told apart at a glance. */
 function ChainLogo({ chain }: { chain: string }) {
@@ -108,7 +108,7 @@ export function SafetyBadge({
           onRetry?.();
         }}
         title="The check has not finished after an hour. Retry asks the server to refresh this tab now."
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-chip bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
       >
         Check failed — retry
       </button>
@@ -116,7 +116,7 @@ export function SafetyBadge({
   }
   if (!safety) {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-700/30 px-3 py-1 text-xs font-medium text-slate-400">
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-chip bg-slate-700/30 px-3 py-1 text-xs font-medium text-slate-400">
         <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-slate-400" />
         Scanning…
       </span>
@@ -125,7 +125,7 @@ export function SafetyBadge({
   const g = GRADE_STYLE[safety.grade];
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold ${g.className} ${size === 'lg' ? 'px-4 py-1.5 text-sm' : 'px-3 py-1 text-xs'}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-chip font-semibold ${g.className} ${size === 'lg' ? 'px-4 py-1.5 text-sm' : 'px-3 py-1 text-xs'}`}
       title={`${title} ${safety.score}/100: ${g.label}`}
     >
       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${g.dot}`} />
@@ -139,7 +139,7 @@ export function TrendPill({ pct, trend }: { pct: number; trend: 'rising' | 'fall
   const arrow = trend === 'rising' ? '▲' : trend === 'falling' ? '▼' : '▬';
   const cls = trend === 'rising' ? 'bg-emerald-500/10 text-emerald-400' : trend === 'falling' ? 'bg-red-500/10 text-red-400' : 'bg-slate-700/30 text-slate-400';
   return (
-    <span className={`num rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`} title="Velocity change vs. the previous 5-minute window">
+    <span className={`num rounded-chip px-2 py-0.5 text-[11px] font-semibold ${cls}`} title="Velocity change vs. the previous 5-minute window">
       {arrow} {pct > 0 ? '+' : ''}
       {pct}%
     </span>
