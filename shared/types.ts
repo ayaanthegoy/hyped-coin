@@ -605,6 +605,8 @@ export interface BoardTelegram {
 export interface BoardResponse {
   rows: BoardRow[];
   solUsd: number | null;
+  /** When solUsd was fetched (ISO). Not sent yet: added in the post-26 Dec deploy (LIVE_DATA_PLAN B7). */
+  solUsdAt?: string | null;
   generatedAt: string;
   /** Live on-chain trade feed (volume, buyers, wallets): true connected, false reconnecting, null not running. */
   tradeFeed: boolean | null;

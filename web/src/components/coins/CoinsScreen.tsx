@@ -312,6 +312,7 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
         }}
         searchRef={searchRef}
         solUsd={data?.solUsd ?? null}
+        solUsdAt={data?.solUsdAt ?? null}
         latencyMs={feed.latencyMs}
         live={connState === 'connected'}
         onAlerts={() => setAlerts(true)}

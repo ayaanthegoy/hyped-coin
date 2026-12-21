@@ -4,7 +4,7 @@
  * latency, and the one lime primary button on this screen: Alerts. Below 900 px it wraps to more rows.
  */
 import { type ReactNode, type RefObject } from 'react';
-import { useFlash, useUnchangedFor } from '../../hooks/useLive';
+import { useFlash, useSecond, useUnchangedFor } from '../../hooks/useLive';
 import { cn } from '../../ui/cn';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { TIER_RESULTS } from '../Signals';
@@ -26,6 +26,7 @@ export function TopBar({
   onQuery,
   searchRef,
   solUsd,
+  solUsdAt,
   latencyMs,
   live,
   onAlerts,
@@ -40,6 +41,8 @@ export function TopBar({
   onQuery: (q: string) => void;
   searchRef: RefObject<HTMLInputElement>;
   solUsd: number | null;
+  /** When the server fetched solUsd (sent from the post-26 Dec deploy, LIVE_DATA_PLAN B7). */
+  solUsdAt: string | null;
   latencyMs: number | null;
   live: boolean;
   onAlerts: () => void;
@@ -51,9 +54,13 @@ export function TopBar({
   nav?: ReactNode;
 }) {
   const solRef = useFlash<HTMLSpanElement>(solUsd);
-  // The server refreshes the SOL price every 5 min and keeps the last one if a refresh fails; it doesn't send the
-  // price's age. No change for 11 min (two refreshes) = stale: the price is hidden and the age shown instead.
-  const solStale = useUnchangedFor(solUsd, 11 * 60_000);
+  // The server refreshes the SOL price every 5 min and keeps the last one if a refresh fails. With its fetch time
+  // (solUsdAt) the price is stale past 5 min; until the server sends it, no change for 11 min (two missed refreshes).
+  // Stale: the price is hidden and its age shown instead.
+  const unchanged = useUnchangedFor(solUsd, 11 * 60_000);
+  const now = useSecond();
+  const fetchedAt = solUsdAt ? Date.parse(solUsdAt) : NaN;
+  const solStale = Number.isFinite(fetchedAt) ? (solUsd !== null && now - fetchedAt > 5 * 60_000 ? Math.floor((now - fetchedAt) / 60_000) : null) : unchanged;
   return (
     <header className="z-sticky shrink-0 border-b border-line bg-bg-2">
       <div className="flex min-h-[46px] flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-1.5 min-[900px]:flex-nowrap min-[900px]:py-0">
@@ -94,7 +101,7 @@ export function TopBar({
         <div className="ml-auto flex shrink-0 items-center gap-3 font-mono text-xs">
           <span
             className="hidden whitespace-nowrap text-muted min-[1100px]:inline"
-            title={solStale !== null ? `No new SOL price for ${solStale} min (it normally refreshes every 5 min), so it is hidden. SOL values may be out of date.` : 'SOL/USDC from DexScreener, refreshed by the server every 5 min'}
+            title={solStale !== null ? `The SOL price is ${solStale} min old (it normally refreshes every 5 min), so it is hidden. SOL values may be out of date.` : 'SOL/USDC from DexScreener, refreshed by the server every 5 min'}
           >
             SOL{' '}
             <span ref={solRef} className={cn('num rounded-chip px-0.5', solStale !== null ? 'text-warning' : 'text-fg-2')}>

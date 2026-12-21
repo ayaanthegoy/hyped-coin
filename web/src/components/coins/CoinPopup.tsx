@@ -556,7 +556,7 @@ export function CoinPopup({
       </ul>
       {flagged && <p className="mt-2 text-xs text-down">✕ Red flags: safety {row.safety!.score} of 100. Only a red result is a tested warning, and this is one.</p>}
       {row.safety && !safetyLocked && <p className="mt-2 text-2xs text-subtle">Score of 100 from on-chain checks (holders, mint and freeze authority, liquidity). The check-by-check breakdown isn't on the board yet.</p>}
-      {top3Warn && <p className="mt-1 text-2xs text-subtle">Top 3 buyers: the 3 biggest buying wallets’ share of all SOL bought on the bonding curve, from the trade feed. The curve and pools aren’t counted as buyers. It is not a holdings share and not part of the safety score; flagged at 50% or more.</p>}
+      {top3Warn && <p className="mt-1 text-2xs text-subtle">Top 3 buyers: the 3 biggest buying wallets’ share of all SOL bought on the bonding curve, from the trade feed. The curve and pools aren’t counted as buyers. It is not a holdings share. The 50% cut-off is untested: it has not yet been tested against outcomes, and it is not part of the safety score.</p>}
       {warns.length > 0 && <p className="mt-1 text-2xs text-subtle">Untested warnings are new checks, not yet tested against outcomes, and not part of the safety score.</p>}
     </RailSection>
   );

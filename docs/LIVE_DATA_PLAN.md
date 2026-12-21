@@ -207,6 +207,17 @@ limits.
 - **Memory:** 64×64 WebP at about 3 KB × 2,000 cached = 6 MB, LRU. Resizing needs an image library: a new server
   dependency, to be approved before building.
 
+### B7. The board sends the SOL price's age
+**Decided 21 Dec:** yes, in the single post-26 Dec deploy. Not changed before then.
+- **Why:** the board's `solUsd` comes from DexScreener (SOL/USDC, highest-liquidity pair), refreshed every 5 min by
+  `refreshSol` in the recorder. A failed refresh keeps the last price and nothing says how old it is, so every SOL
+  conversion could quietly be out of date. Checked 21 Dec: $58.78 against CoinGecko $58.59 and DexScreener $58.70.
+- **Change (one line, plus a getter):** `/api/board` adds `solUsdAt` (ISO time the price was fetched), from the
+  `{ usd, at }` the recorder already keeps. Read-only: no score, signal, row or recording changes.
+- **Frontend (already built on `terminal-theme`):** when `solUsdAt` is present, the top bar shows "stale" instead of
+  the price once it is older than 5 min. Until then it falls back to "unchanged for 11 min" (two missed refreshes).
+- **Check after deploy:** `solUsdAt` is under 5 min old on 10 board polls in a row.
+
 ## Memory budget
 
 **The limit:** the server has about 1 GB; today's peak is 55–65%, so about 350–450 MB is free. **Target: these
