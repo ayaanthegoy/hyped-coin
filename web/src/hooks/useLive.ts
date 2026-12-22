@@ -29,6 +29,12 @@ function subscribe(f: () => void) {
 export const useSecond = () => useSyncExternalStore(subscribe, () => second);
 
 const reduce = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+/** Settings → Flash animations (off: values update without the tint). */
+let flashOn = true;
+export const setFlashEnabled = (on: boolean) => {
+  flashOn = on;
+  if (typeof document !== 'undefined') document.documentElement.dataset.flash = on ? 'on' : 'off';
+};
 let tints: Record<string, string> | null = null;
 /** Flash colours from the tokens (read once): up / down at the strong (22%) or soft (14%) alpha. */
 function tint(dir: 'up' | 'down', soft: boolean): string {
@@ -54,7 +60,7 @@ export function useFlash<T extends HTMLElement>(value: number | null | undefined
     const dir = flashDir(prev.current, value);
     prev.current = value;
     const el = ref.current;
-    if (!dir || !el || reduce?.matches || !el.animate) return;
+    if (!dir || !el || !flashOn || reduce?.matches || !el.animate) return;
     el.animate([{ backgroundColor: tint(dir, soft) }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
   }, [value, soft]);
   return ref;

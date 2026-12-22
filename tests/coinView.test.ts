@@ -294,10 +294,10 @@ test('active: a trade in about the last 5 minutes, from board fields or a price 
   assert.equal(isActive(row({ mint: 'a' }), h.get('a'), NOW + 6 * MIN), false, 'over 5 minutes ago');
 });
 
-test('traps: red flag, collapsed and known-dead coins; unknown activity is not a trap', () => {
+test('traps: red flag and collapsed only (no-trade coins are an activity filter, not a trap)', () => {
   assert.equal(trapReason(row({ mint: 'a', safety: { score: 20, grade: 'red' } })), 'red-flag');
   assert.equal(trapReason(row({ mint: 'a', collapsed: true })), 'collapsed');
-  assert.equal(trapReason(row({ mint: 'a', vol5mUsd: 0, buys5m: 0, sells5m: 0 })), 'dead');
+  assert.equal(trapReason(row({ mint: 'a', vol5mUsd: 0, buys5m: 0, sells5m: 0 })), null);
   assert.equal(trapReason(row({ mint: 'a' })), null);
 });
 
@@ -318,12 +318,13 @@ test('stable order: tiles never reorder; new coins wait until "show" or a view c
 });
 
 test('view setup: decodes saved values, falls back safely on junk', () => {
-  assert.deepEqual(decodeView(null), { stage: 'new', tier: 0, showTraps: false, activeOnly: true, layout: 'tiles' });
-  assert.deepEqual(decodeView('not base64 !!'), { stage: 'new', tier: 0, showTraps: false, activeOnly: true, layout: 'tiles' });
-  const enc = Buffer.from(JSON.stringify({ stage: 'graduated', tier: 90, showDead: true, layout: 'table' })).toString('base64url');
-  assert.deepEqual(decodeView(enc), { stage: 'graduated', tier: 90, showTraps: true, activeOnly: true, layout: 'table' });
-  const bad = Buffer.from(JSON.stringify({ stage: 'x', tier: 70, layout: 'grid' })).toString('base64url');
-  assert.deepEqual(decodeView(bad), { stage: 'new', tier: 0, showTraps: false, activeOnly: true, layout: 'tiles' });
+  const d = { stage: 'new', layout: 'tiles', watchOnly: false };
+  assert.deepEqual(decodeView(null), d);
+  assert.deepEqual(decodeView('not base64 !!'), d);
+  const enc = Buffer.from(JSON.stringify({ stage: 'graduated', tier: 90, showDead: true, layout: 'table', watchOnly: true })).toString('base64url');
+  assert.deepEqual(decodeView(enc), { stage: 'graduated', layout: 'table', watchOnly: true });
+  const bad = Buffer.from(JSON.stringify({ stage: 'x', layout: 'grid', watchOnly: 'yes' })).toString('base64url');
+  assert.deepEqual(decodeView(bad), d);
 });
 
 test('default sort: current signal first (highest tier), then coins that moved in 5 min, then newest', () => {

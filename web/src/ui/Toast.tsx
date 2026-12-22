@@ -6,8 +6,8 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { IconButton } from './Button';
 import { IconClose } from './icons';
 
-interface Toast { id: number; text: string }
-const ToastContext = createContext<{ show: (text: string) => void }>({ show: () => undefined });
+interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
+const ToastContext = createContext<{ show: (text: string, action?: { label: string; run: () => void }) => void }>({ show: () => undefined });
 const LIFE_MS = 5_000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -19,9 +19,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((t) => t.filter((x) => x.id !== id));
   }, []);
   const arm = useCallback((id: number) => timers.current.set(id, window.setTimeout(() => remove(id), LIFE_MS)), [remove]);
-  const show = useCallback((text: string) => {
+  const show = useCallback((text: string, action?: { label: string; run: () => void }) => {
     const id = Date.now() + Math.random();
-    setToasts((t) => [...t.slice(-2), { id, text }]);
+    setToasts((t) => [...t.slice(-2), { id, text, action }]);
     arm(id);
   }, [arm]);
   return (
@@ -33,6 +33,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             onMouseEnter={() => window.clearTimeout(timers.current.get(t.id))} onMouseLeave={() => arm(t.id)}
             onFocus={() => window.clearTimeout(timers.current.get(t.id))} onBlur={() => arm(t.id)}>
             {t.text}
+            {t.action && (
+              <button type="button" onClick={() => { t.action!.run(); remove(t.id); }} className="tap h-7 rounded border border-line-strong px-2 text-xs text-fg-2 hover:text-fg">
+                {t.action.label}
+              </button>
+            )}
             <IconButton size="sm" label="Dismiss" onClick={() => remove(t.id)}><IconClose className="h-3.5 w-3.5" /></IconButton>
           </div>
         ))}

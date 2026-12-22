@@ -5,8 +5,8 @@
  * changes become rows in the signals feed.
  */
 import type { BoardRow } from '../../../shared/types';
-import { type BoardSetup, type ColumnKey, matches, SORTS } from './boardFilters';
-import { activeTier, isActive, passesTier, realWarnings, trapReason, type History, type TierFilter } from './coinView';
+import { type BoardSetup, type ColumnKey, hiddenBy, type HideReason, type RowContext, SORTS } from './boardFilters';
+import { activeTier, flat5m, realWarnings, trades5m, trapReason, type History } from './coinView';
 import { matchesQuery } from './display';
 
 // ── Flash ──────────────────────────────────────────────────────────────────
@@ -44,67 +44,76 @@ export const STAGES: { key: ColumnKey; title: string; hint: string }[] = [
   { key: 'graduated', title: 'Graduated', hint: 'Moved to PumpSwap; trades like any Solana token' },
 ];
 
-export interface ViewFlags {
-  tier: TierFilter;
-  showTraps: boolean;
-  activeOnly: boolean;
-}
-export type TrapCounts = { 'red-flag': number; collapsed: number; dead: number };
+export type TrapCounts = { 'red-flag': number; collapsed: number };
+export type HiddenCounts = Record<HideReason, number>;
 export interface ColumnList {
   sorted: BoardRow[];
+  /** Coins at this stage on the board (before any filter). */
   total: number;
   traps: TrapCounts;
-  quietHidden: number;
+  /** Coins hidden, by the first reason (see hiddenBy). */
+  hidden: HiddenCounts;
+  /** Coins shown that are known to have had no trades in 5 min (shown as quiet). */
   quiet: Set<string>;
 }
 
+export interface ListOptions {
+  /** Trade feed connected (board.tradeFeed). */
+  feedUp: boolean | null;
+  /** Longest refresh pause that still counts as unbroken history (lib/scan gapMs). */
+  gap: number;
+  safetyLocked?: boolean;
+  /** Coins the user hid (never shown). */
+  hiddenCoins?: ReadonlySet<string>;
+  /** Watchlist view: only these coins. */
+  only?: ReadonlySet<string> | null;
+}
+
 /**
- * Each column's rows after traps, activity, its own filters, the tier view and search, sorted by its own sort.
- * Active coins always sort above quiet ones. Same rules as the tile board before it (moved here unchanged so they
- * can be tested): sort keys are computed once per row; ties keep the board's order.
+ * Each column's rows after the user's hidden coins, the watchlist view, the column's own filters (traps, activity,
+ * ranges…) and search, sorted by its own sort and direction. Coins with no value for the sort go last either way.
+ * Sort keys are computed once per row; ties keep the board's order.
  */
 export function columnLists(
   rows: readonly BoardRow[],
   setup: BoardSetup,
-  view: ViewFlags,
   query: string,
   now: number,
   historyOf: (mint: string) => History | undefined,
+  o: ListOptions,
 ): Record<ColumnKey, ColumnList> {
   const out = {} as Record<ColumnKey, ColumnList>;
   const q = query.trim();
   for (const s of STAGES) {
-    const inStage = rows.filter((r) => r.stage === s.key);
+    const inStage = rows.filter((r) => r.stage === s.key && !o.hiddenCoins?.has(r.mint) && (!o.only || o.only.has(r.mint)));
     const c = setup[s.key];
     const sorter = SORTS.find((x) => x.key === c.sort) ?? SORTS[0];
-    const traps: TrapCounts = { 'red-flag': 0, collapsed: 0, dead: 0 };
+    const sign = c.dir === 'asc' ? -1 : 1;
+    const traps: TrapCounts = { 'red-flag': 0, collapsed: 0 };
+    const hidden: HiddenCounts = { trap: 0, noTrades: 0, flat: 0, filter: 0 };
     const quiet = new Set<string>();
-    let quietHidden = 0;
-    const kept: { r: BoardRow; k: number; a: number; i: number }[] = [];
+    const kept: { r: BoardRow; k: number | null; i: number }[] = [];
     inStage.forEach((r, i) => {
-      const trap = view.showTraps ? null : trapReason(r);
-      if (trap) {
-        traps[trap]++;
+      const h = historyOf(r.mint);
+      const ctx: RowContext = { now, trades: trades5m(r, h, now, o.feedUp, o.gap), flat: flat5m(h, now, o.gap), history: h, safetyLocked: o.safetyLocked };
+      const why = hiddenBy(r, c.filters, ctx);
+      if (why) {
+        hidden[why]++;
+        const t = trapReason(r);
+        if (why === 'trap' && t) traps[t]++;
         return;
       }
-      if (!(matches(r, c.filters, now) && passesTier(r, view.tier, now) && (!q || matchesQuery(q, [r.name, r.symbol, r.mint])))) return;
-      const active = isActive(r, historyOf(r.mint), now);
-      if (!active) {
-        if (view.activeOnly) {
-          quietHidden++;
-          return;
-        }
-        quiet.add(r.mint);
-      }
-      kept.push({ r, k: sorter.get(r), a: active ? 1 : 0, i });
+      if (q && !matchesQuery(q, [r.name, r.symbol, r.mint])) return;
+      if (ctx.trades === 'no') quiet.add(r.mint);
+      kept.push({ r, k: sorter.get(r, ctx), i });
     });
-    kept.sort((x, y) => y.a - x.a || y.k - x.k || x.i - y.i);
-    out[s.key] = { sorted: kept.map((x) => x.r), total: inStage.length, traps, quietHidden, quiet };
+    kept.sort((x, y) => (x.k === null ? (y.k === null ? x.i - y.i : 1) : y.k === null ? -1 : sign * (y.k - x.k) || x.i - y.i));
+    out[s.key] = { sorted: kept.map((x) => x.r), total: inStage.length, traps, hidden, quiet };
   }
   return out;
 }
 
-export const trapTotal = (t: TrapCounts) => t['red-flag'] + t.collapsed + t.dead;
+export const trapTotal = (t: TrapCounts) => t['red-flag'] + t.collapsed;
 
 // ── Signals feed ───────────────────────────────────────────────────────────
 export type FeedKind = 'signal' | 'warning' | 'trap';

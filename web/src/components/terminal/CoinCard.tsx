@@ -10,12 +10,14 @@ import type { BoardRow } from '../../../../shared/types';
 import { useFlash, useSecond } from '../../hooks/useLive';
 import { changeOver, displayName, flatText, mcView, reasonLine, tileNameDetail, trapReason, type CoinState, type History } from '../../lib/coinView';
 import { since, signedPct } from '../../lib/terminal';
+import type { Density } from '../../lib/settings';
 import { cn } from '../../ui/cn';
 import { money, type Unit } from '../board/format';
 import { TileChart } from '../coins/Candles';
 import { CoinLogo } from '../coins/CoinLogo';
 
 export const CARD_CANDLE_MS = 30_000;
+export type CardAction = 'watch' | 'hide' | 'copy' | 'pump' | 'alert';
 export type CardStatus = 'signal' | 'warn' | 'trap' | 'none';
 
 const EDGE: Record<CardStatus, string> = { signal: 'before:bg-accent', warn: 'before:bg-warning', trap: 'before:bg-down', none: 'before:bg-line-strong' };
@@ -49,17 +51,56 @@ export interface CardProps {
   solUsd: number | null;
   safetyLocked: boolean;
   onOpen: (mint: string) => void;
+  onAction: (action: CardAction, row: BoardRow) => void;
+  /** Open the actions menu (right-click) at a point; focus returns to `back` after. */
+  onMenu: (mint: string, at: { x: number; y: number }, back: HTMLElement | null) => void;
+  watched: boolean;
+  density: Density;
+  candleMs: number;
   /** Board time, for the accessible name only (signal freshness); not compared by memo. */
   now: number;
 }
 
-function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit, solUsd, safetyLocked, onOpen, now }: CardProps) {
+function IconStar({ filled }: { filled: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4">
+      <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** Hover / focus action row: each button says what it does. Above the card's stretched open-button. */
+function Actions({ row, watched, onAction }: { row: BoardRow; watched: boolean; onAction: CardProps['onAction'] }) {
+  const b = 'tap inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-chip border border-line-strong bg-surface-2 px-1.5 font-sans text-2xs text-fg-2 hover:border-line-input hover:text-fg';
+  const name = displayName(row);
+  return (
+    <div className="pointer-events-none absolute right-2 top-1.5 z-10 flex gap-1 opacity-0 transition-opacity duration-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 motion-reduce:transition-none">
+      <button type="button" className={b} aria-pressed={watched} aria-label={watched ? `Stop watching ${name}` : `Watch ${name}`} onClick={() => onAction('watch', row)}>
+        <IconStar filled={watched} />
+        {watched ? 'Watching' : 'Watch'}
+      </button>
+      <button type="button" className={b} aria-label={`Hide ${name}`} title="Hide this coin (unhide in Settings)" onClick={() => onAction('hide', row)}>
+        Hide
+      </button>
+      <button type="button" className={b} aria-label={`Copy ${name} address`} onClick={() => onAction('copy', row)}>
+        Copy
+      </button>
+      <a className={b} href={`https://pump.fun/coin/${row.mint}`} target="_blank" rel="noreferrer" aria-label={`Open ${name} on pump.fun (new tab)`}>
+        pump.fun ↗
+      </a>
+      <button type="button" className={b} aria-label={`Alert me about ${name}`} onClick={() => onAction('alert', row)}>
+        Alert
+      </button>
+    </div>
+  );
+}
+
+function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit, solUsd, safetyLocked, onOpen, onAction, onMenu, watched, density, candleMs, now }: CardProps) {
   const status = cardStatus(row, state);
   const name = displayName(row);
   const ch1m = changeOver(history, 60_000);
   const mv = mcView(row);
-  const trap = trapReason(row);
-  const reason = trap === 'dead' && status === 'trap' && !row.safety?.grade ? { text: '✕ No trades and no volume in 5 min' } : reasonLine(row, safetyLocked);
+  const reason = reasonLine(row, safetyLocked);
   const calls = row.telegram?.calls.length ?? 0;
   const mcRef = useFlash<HTMLSpanElement>(mv === 'ok' || mv === 'curve-unknown' ? row.mcUsd : null);
   const sigText = status === 'trap' ? '✕' : tier ? String(tier) : '–';
@@ -67,12 +108,18 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
   const graduated = row.stage === 'graduated';
   return (
     <article
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onMenu(row.mint, { x: e.clientX, y: e.clientY }, e.currentTarget.querySelector<HTMLElement>('[data-card]'));
+      }}
       className={cn(
         'group relative overflow-hidden rounded border border-line bg-surface py-[9px] pl-[12px] pr-[10px] transition-colors duration-100 hover:border-line-strong hover:bg-surface-2',
         "before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:content-['']",
         EDGE[status],
+        density === 'compact' && 'py-[7px]',
       )}
     >
+      <Actions row={row} watched={watched} onAction={onAction} />
       <div className="flex items-start gap-2.5">
         <CoinLogo image={row.image} size={34} />
         <div className="min-w-0 flex-1">
@@ -89,6 +136,12 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
             <span className="num shrink-0 font-mono text-2xs text-subtle" aria-hidden>
               <Age t={row.createdAt} />
             </span>
+            {watched && (
+              <span className="shrink-0 text-accent" title="On your watchlist">
+                <IconStar filled />
+                <span className="sr-only">, on your watchlist</span>
+              </span>
+            )}
           </h3>
           <p className={cn('mt-0.5 truncate text-xs', REASON[status])} title={reason.text} aria-hidden>
             {gone ? 'Left the board · last values' : quiet ? `Quiet · no trades in 5 min · ${reason.text}` : reason.text}
@@ -112,13 +165,15 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
         </div>
       </div>
 
+      {density === 'comfortable' && (
       <div className="mt-2" aria-hidden>
         {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
           <div className="grid h-[46px] place-items-center border border-dashed border-line font-mono text-2xs text-subtle">{mv === 'hidden' ? 'Chart paused: market cap unreliable' : 'Chart starts when the board sends the market cap'}</div>
         ) : (
-          <TileChart history={history} ver={ver} intervalMs={CARD_CANDLE_MS} height={46} flatText={flatText(row, history, now)} openedAt={openedAt} unit={unit} solUsd={solUsd} compact />
+          <TileChart history={history} ver={ver} intervalMs={candleMs} height={46} flatText={flatText(row, history, now)} openedAt={openedAt} unit={unit} solUsd={solUsd} compact signalAt={tier && row.signalPeak === tier && row.signalPeakAt ? Date.parse(row.signalPeakAt) : null} />
         )}
       </div>
+      )}
 
       <p className="num mt-1.5 flex items-center gap-x-2.5 whitespace-nowrap font-mono text-label text-subtle" aria-hidden>
         {row.buyers !== null && (
@@ -160,6 +215,7 @@ export function cardKey(r: BoardRow): string {
 }
 
 export const CoinCard = memo(CardView, (a, b) =>
+  a.watched === b.watched && a.density === b.density && a.candleMs === b.candleMs && a.onAction === b.onAction && a.onMenu === b.onMenu &&
   a.ver === b.ver && a.state === b.state && a.tier === b.tier && a.quiet === b.quiet && a.gone === b.gone && a.unit === b.unit && a.solUsd === b.solUsd &&
   a.safetyLocked === b.safetyLocked && a.onOpen === b.onOpen && a.history === b.history && (a.row === b.row || cardKey(a.row) === cardKey(b.row)),
 );

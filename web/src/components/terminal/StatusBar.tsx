@@ -33,6 +33,9 @@ export function StatusBar({
   onUnit,
   layout,
   onLayout,
+  watchOnly,
+  watchCount,
+  onWatchOnly,
 }: {
   state: 'connected' | 'frozen' | 'error' | 'connecting';
   updatedAt: number | null;
@@ -45,6 +48,9 @@ export function StatusBar({
   onUnit: (u: Unit) => void;
   layout: 'tiles' | 'table';
   onLayout: (l: 'tiles' | 'table') => void;
+  watchOnly: boolean;
+  watchCount: number;
+  onWatchOnly: (on: boolean) => void;
 }) {
   return (
     // One line at every width: lower-priority items drop out as it narrows (counts below 1400 px, the odds source
@@ -60,11 +66,14 @@ export function StatusBar({
         <Updated at={updatedAt} />
       </span>
       <span className="num hidden whitespace-nowrap min-[1400px]:inline">
-        {onBoard.toLocaleString('en-US')} on the board{tracked != null ? ` · ${tracked.toLocaleString('en-US')} tracked (24 h)` : ''} · {trapsHidden.toLocaleString('en-US')} traps hidden
+        {onBoard.toLocaleString('en-US')} on the board{tracked != null ? ` · ${tracked.toLocaleString('en-US')} tracked (24 h)` : ''} · {trapsHidden.toLocaleString('en-US')} traps hidden by filters
       </span>
       <span className="flex items-center gap-1">
         <button type="button" aria-pressed={frozen} onClick={onFreeze} className={toggle(frozen)} title={frozen ? 'Resume live updates' : 'Stop all updates and requests'}>
           {frozen ? 'Resume' : 'Freeze'}
+        </button>
+        <button type="button" aria-pressed={watchOnly} onClick={() => onWatchOnly(!watchOnly)} className={toggle(watchOnly)} title={watchOnly ? 'Show all coins again' : 'Show only the coins you watch, in every column'}>
+          {watchOnly ? `Watchlist only · ${watchCount}` : `Watchlist · ${watchCount}`}
         </button>
         <span aria-hidden className="hidden text-line-strong sm:inline">
           |

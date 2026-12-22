@@ -1,43 +1,49 @@
 /**
- * Pump.fun screen as a trader terminal (brief: docs/design terminal references). Top bar; three columns (New,
- * Final stretch, Graduated), each with its own filters, sort and scroll; a 372 px right rail with the signals feed
- * and trades tape; a status bar. Columns re-sort live and hold their order while the pointer or focus is inside.
- * Filters, sort and presets per column are kept in this browser and travel in the link; a coin's pop-up has its own
- * URL (/coin/<mint>). Freeze stops every update.
+ * Pump.fun screen as a trader terminal. Top bar (sections, search, scan control, Alerts, Settings); a "Paused" bar
+ * while no automatic updates come; the columns (New, Final stretch, Graduated: shown and ordered per Settings), each
+ * with its own filters, sort, presets and scroll; a 372 px right rail with the signals feed and trades tape; a
+ * status bar. Columns re-sort live and hold their order while the pointer or focus is inside. Filters and the view
+ * are kept in this browser and travel in the link; a coin's pop-up has its own URL (/coin/<mint>).
  *
  * Widths: 1280+ columns and rail; 900-1279 columns, rail as a drawer; under 900 the columns become tabs.
+ * Keys: / search, R scan now, Space freeze, Esc closes panels (cards: arrows, Enter, "." actions; see Column).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { BoardRow } from '../../../../shared/types';
+import { useAlerts } from '../../hooks/useAlerts';
 import { useBoardFeed } from '../../hooks/useBoardFeed';
-import { type BoardSetup, type ColumnKey, decodeSetup, defaultSetup, encodeSetup, SORTS, type SortKey } from '../../lib/boardFilters';
+import { setFlashEnabled } from '../../hooks/useLive';
+import { decodeSetup, defaultColumn, defaultSetup, encodeSetup, parsePresets, removeChip, type BoardSetup, type ColumnKey, type ColumnSetup, type Preset } from '../../lib/boardFilters';
 import { capNote } from '../../lib/display';
-import { displayName, TIER_OPTIONS, type TierFilter } from '../../lib/coinView';
+import { displayName } from '../../lib/coinView';
+import { gapMs, isPaused } from '../../lib/scan';
+import { defaultSettings, hideCoin, loadSettings, saveSettings, unhideCoin, visibleColumns, type Settings } from '../../lib/settings';
 import { columnLists, feedEvents, mergeFeed, STAGES, trapTotal, type FeedEvent, type FeedMemory } from '../../lib/terminal';
 import { usePlan } from '../../lib/plan';
+import { useWatchlist } from '../../lib/watchlist';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { cn } from '../../ui/cn';
-import { Segmented } from '../../ui/Tabs';
 import { useToast } from '../../ui/Toast';
-import type { MenuItem } from '../../ui/Menu';
 import { AlertsModal } from '../AlertsModal';
-import { FilterPanel } from '../board/FilterPanel';
-import type { Unit } from '../board/format';
 import { ChannelTrustPage, MethodologyPage, TopSignals } from '../Signals';
+import { AlertsPanel } from '../terminal/AlertsPanel';
 import { Column } from '../terminal/Column';
+import type { CardAction } from '../terminal/CoinCard';
+import { FilterPanel } from '../terminal/FilterPanel';
 import { RightRail } from '../terminal/RightRail';
+import { PausedBar, ScanControl } from '../terminal/ScanControl';
+import { SettingsPanel } from '../terminal/SettingsPanel';
 import { StatusBar } from '../terminal/StatusBar';
 import { TopBar, type Section } from '../terminal/TopBar';
 import { CoinPopup } from './CoinPopup';
 import { CoinTable } from './CoinTable';
 import { decodeView, defaultView, encodeView as enc, type ViewSetup } from './viewSetup';
 
-type Preset = { name: string; setup: BoardSetup; view?: ViewSetup };
-/** v2 (20 Dec): new defaults (New sorted by signal then activity, traps hidden); older saved setups are not reused. */
-const SETUP_KEY = 'hc-board-setup-v2';
-const VIEW_KEY = 'hc-board-view-v2';
-const PRESETS_KEY = 'hc-board-presets';
-const UNIT_KEY = 'hc-board-unit';
+/** v3 (round 2, 21 Dec): per-column activity, traps and signal filters; older saved setups are not reused. */
+const SETUP_KEY = 'hc-board-setup-v3';
+const VIEW_KEY = 'hc-board-view-v3';
+const PRESETS_KEY = 'hc-board-presets-v2';
 const TABLE_STEP = 100;
 
 function hashPart(key: string): string | null {
@@ -65,7 +71,15 @@ const save = (k: string, v: string) => {
     /* storage blocked */
   }
 };
+const readKey = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
 const coinFromPath = () => /^\/coin\/([1-9A-HJ-NP-Za-km-z]{20,64})\/?$/.exec(window.location.pathname)?.[1] ?? null;
+const typing = (t: EventTarget | null) => Boolean((t as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]'));
 
 function useMedia(q: string): boolean {
   const [on, setOn] = useState(() => window.matchMedia(q).matches);
@@ -83,22 +97,19 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
   const { data, now, frozen } = feed;
   const { info, upgradeLink } = usePlan();
   const { show } = useToast();
+  const { ids: watched, toggle: toggleWatch } = useWatchlist();
+  const [settings, setSettingsState] = useState<Settings>(loadSettings);
   const [setup, setSetup] = useState<BoardSetup>(() => load(SETUP_KEY, 'board', decodeSetup, defaultSetup));
   const [view, setView] = useState<ViewSetup>(() => load(VIEW_KEY, 'view', (s) => decodeView(s), defaultView));
-  const [presets, setPresets] = useState<Preset[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(PRESETS_KEY) ?? '[]') as Preset[];
-    } catch {
-      return [];
-    }
-  });
-  const [presetName, setPresetName] = useState('');
-  const [unit, setUnit] = useState<Unit>(() => (localStorage.getItem(UNIT_KEY) === 'sol' ? 'sol' : 'usd'));
+  const [presets, setPresetsState] = useState<Preset[]>(() => parsePresets(readKey(PRESETS_KEY)));
   const [query, setQuery] = useState('');
   const [section, setSection] = useState<Section>('pulse');
-  const [filterCol, setFilterCol] = useState<ColumnKey | null>(null);
-  const [alerts, setAlerts] = useState(false);
+  const [filterAt, setFilterAt] = useState<{ col: ColumnKey; field: string | null } | null>(null);
+  const [alertsFor, setAlertsFor] = useState<{ coin: { mint: string; name: string } | null } | null>(null);
+  const [serverAlerts, setServerAlerts] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
+  const [railSeenAt, setRailSeenAt] = useState(() => Date.now());
   const [tableLimit, setTableLimit] = useState(TABLE_STEP);
   const [openMint, setOpenMint] = useState<string | null>(coinFromPath);
   const [events, setEvents] = useState<FeedEvent[]>([]);
@@ -107,9 +118,21 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
   const orders = useRef<Record<ColumnKey, { current: string[] | null }>>({ new: { current: null }, stretch: { current: null }, graduated: { current: null } });
   const searchRef = useRef<HTMLInputElement>(null);
   const columns = useMedia('(min-width: 900px)');
-  const railInline = useMedia('(min-width: 1280px)');
+  const wide = useMedia('(min-width: 1280px)');
+  const railInline = wide && settings.rail;
   const safetyLocked = info ? !info.safety : false;
   const stage = view.stage;
+  const unit = settings.unit;
+
+  const setSettings = useCallback((s: Settings) => {
+    setSettingsState(s);
+    saveSettings(s);
+  }, []);
+  useEffect(() => setFlashEnabled(settings.flash), [settings.flash]);
+  const setPresets = (p: Preset[]) => {
+    setPresetsState(p);
+    save(PRESETS_KEY, JSON.stringify(p));
+  };
 
   // Setup and view in this browser and in the link.
   useEffect(() => {
@@ -121,20 +144,6 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
     const base = window.location.href.split('#')[0];
     window.history.replaceState(window.history.state, '', parts.length ? `${base}#${parts.join('&')}` : base);
   }, [setup, view]);
-  useEffect(() => save(UNIT_KEY, unit), [unit]);
-
-  // "/" focuses search unless the reader is typing somewhere.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || t.closest('input, textarea, select, [contenteditable="true"]')) return;
-      e.preventDefault();
-      setSection('pulse');
-      searchRef.current?.focus();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   // Pop-up URL: /coin/<mint>; Back closes it.
   useEffect(() => {
@@ -152,6 +161,27 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
     setOpenMint(null);
   }, []);
 
+  const anyPanel = Boolean(filterAt || alertsFor || settingsOpen || serverAlerts || openMint);
+  // Keys: "/" search, R scan now, Space freeze. Never while typing; Space never on a focused control.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        setSection('pulse');
+        searchRef.current?.focus();
+      } else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
+        e.preventDefault();
+        feed.scanNow();
+      } else if (e.key === ' ' && !anyPanel && !(e.target as HTMLElement).closest('button, a, [role="tab"], [role="menuitem"], [role="radio"], summary')) {
+        e.preventDefault();
+        feed.setFrozen(!feed.frozen);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [feed, anyPanel]);
+
   // Signals feed: real board changes only (lib/terminal feedEvents).
   useEffect(() => {
     if (!data) return;
@@ -161,34 +191,59 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
   }, [data, now]);
 
   const rows = data?.rows ?? [];
+  const historyOf = useCallback((m: string) => feed.history.get(m), [feed.history]);
+  const hiddenCoins = useMemo(() => new Set(settings.hiddenCoins.map((h) => h.mint)), [settings.hiddenCoins]);
   const lists = useMemo(
-    () => columnLists(rows, setup, view, query, now, (m) => feed.history.get(m)),
-    [rows, setup, view.tier, view.showTraps, view.activeOnly, query, now], // eslint-disable-line react-hooks/exhaustive-deps
+    () => columnLists(rows, setup, query, now, historyOf, { feedUp: data?.tradeFeed ?? null, gap: gapMs(feed.mode), safetyLocked, hiddenCoins, only: view.watchOnly ? watched : null }),
+    [rows, setup, query, now, feed.mode, safetyLocked, hiddenCoins, view.watchOnly, watched], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const byMint = useMemo(() => new Map(rows.map((r) => [r.mint, r])), [rows]);
   // Coins on screen (any column's current order) and the open coin keep their history if they leave the board.
   feed.setShown(new Set([...Object.values(orders.current).flatMap((o) => o.current ?? []), ...(openMint ? [openMint] : [])]));
-  const trapsHidden = view.showTraps ? 0 : STAGES.reduce((a, s) => a + trapTotal(lists[s.key].traps), 0);
+  const shownCols = visibleColumns(settings);
+  const trapsHidden = shownCols.reduce((a, k) => a + trapTotal(lists[k].traps), 0);
 
-  const updateCol = (k: ColumnKey, patch: Partial<BoardSetup[ColumnKey]>) => setSetup((s) => ({ ...s, [k]: { ...s[k], ...patch } }));
-  const onFilters = useCallback((k: ColumnKey) => setFilterCol(k), []);
-  const savePresets = (next: Preset[]) => {
-    setPresets(next);
-    save(PRESETS_KEY, JSON.stringify(next));
-  };
+  const alerts = useAlerts({ rows: data?.rows ?? null, now, watched, historyOf, sound: settings.sound, toast: show, onOpen: openCoin });
+
+  const updateCol = (k: ColumnKey, s: ColumnSetup) => setSetup((x) => ({ ...x, [k]: s }));
+  const onFilters = useCallback((k: ColumnKey, field: string | null) => setFilterAt({ col: k, field }), []);
+  const onRemoveChip = useCallback((k: ColumnKey, id: string) => setSetup((x) => ({ ...x, [k]: { ...x[k], filters: removeChip(x[k].filters, id) } })), []);
+  const onClearFilters = useCallback((k: ColumnKey) => setSetup((x) => ({ ...x, [k]: defaultColumn(k) })), []);
   const copyLink = () =>
     navigator.clipboard
       .writeText(window.location.href.replace(/\/coin\/[^/#]+/, ''))
       .then(() => show('Link copied: it opens the board with these filters'))
       .catch(() => show('Could not copy: your browser blocked clipboard access'));
-  const menu: MenuItem[] = [
-    ...(info && info.plan !== 'elite' ? [{ kind: 'action' as const, label: `Upgrade to ${info.plan === 'free' ? 'Pro' : 'Elite'}`, onSelect: () => window.location.assign(upgradeLink(info.plan === 'free' ? 'pro' : 'elite')) }] : []),
-    { kind: 'action', label: 'Copy link to this view', onSelect: copyLink },
-    { kind: 'action', label: 'Filters for this column', onSelect: () => setFilterCol(stage) },
-  ];
+
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const onAction = useCallback(
+    (a: CardAction, r: BoardRow) => {
+      const name = displayName(r);
+      if (a === 'watch') {
+        toggleWatch(r.mint);
+        show(watched.has(r.mint) ? `Removed ${name} from your watchlist` : `Watching ${name}`);
+      } else if (a === 'hide') {
+        setSettings(hideCoin(settingsRef.current, r.mint, name));
+        show(`Hid ${name}. Unhide it in Settings.`, { label: 'Undo', run: () => setSettings(unhideCoin(settingsRef.current, r.mint)) });
+      } else if (a === 'copy') {
+        navigator.clipboard
+          .writeText(r.mint)
+          .then(() => show(`Copied ${name}’s address`))
+          .catch(() => show('Could not copy: your browser blocked clipboard access'));
+      } else if (a === 'pump') window.open(`https://pump.fun/coin/${r.mint}`, '_blank', 'noopener,noreferrer');
+      else if (a === 'alert') setAlertsFor({ coin: { mint: r.mint, name } });
+    },
+    [toggleWatch, watched, show, setSettings],
+  );
+
   const openRow = openMint ? byMint.get(openMint) ?? feed.lastRows.get(openMint) ?? null : null;
   const connState = feed.error ? 'error' : frozen ? 'frozen' : data ? 'connected' : 'connecting';
   const tabMode = !columns || view.layout === 'table';
+  const tabStages = STAGES.filter((s) => shownCols.includes(s.key)).sort((a, b) => shownCols.indexOf(a.key) - shownCols.indexOf(b.key));
+  const curStage = shownCols.includes(stage) ? stage : shownCols[0];
+  const paused = isPaused(feed.mode, frozen);
+  const freshEvents = events.filter((e) => e.t > railSeenAt).length;
 
   const colProps = (k: ColumnKey) => {
     const s = STAGES.find((x) => x.key === k)!;
@@ -198,7 +253,6 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
       hint: s.hint,
       list: lists[k],
       setup: setup[k],
-      showTraps: view.showTraps,
       byMint,
       lastRows: feed.lastRows,
       history: feed.history,
@@ -209,8 +263,15 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
       safetyLocked,
       onOpen: openCoin,
       onFilters,
+      onRemoveChip,
+      onClearFilters,
+      onAction,
+      watched,
+      density: settings.density,
+      candleMs: settings.cardCandleMs,
       frozen,
       orderRef: orders.current[k],
+      watchOnly: view.watchOnly,
     };
   };
 
@@ -218,23 +279,27 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
     <div role="status" aria-busy="true" className="space-y-2 p-2">
       <span className="sr-only">Loading coins</span>
       {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} aria-hidden className="h-[132px] rounded border border-line bg-surface" />
+        <div key={i} aria-hidden className={cn('rounded border border-line bg-surface', settings.density === 'compact' ? 'h-[96px]' : 'h-[132px]')} />
       ))}
     </div>
   );
+  const gridCols = shownCols.length === 1 ? 'grid-cols-1' : shownCols.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
 
   const board = !data ? (
     feed.error ? (
       <p role="alert" className="m-3 rounded border border-down/60 bg-danger-soft p-4 text-sm text-down">
-        ✕ {feed.error}
+        ✕ {feed.error}{' '}
+        <button type="button" className="underline" onClick={feed.scanNow}>
+          Try again
+        </button>
       </p>
     ) : tabMode ? (
       skeleton
     ) : (
-      <div className="grid min-h-0 flex-1 grid-cols-3">
-        {STAGES.map((s) => (
-          <div key={s.key} className="border-r border-line last:border-r-0">
-            <div className="flex h-[38px] items-center border-b border-line px-3 text-sm font-semibold">{s.title}</div>
+      <div className={cn('grid min-h-0 flex-1', gridCols)}>
+        {shownCols.map((k) => (
+          <div key={k} className="border-r border-line last:border-r-0">
+            <div className="flex h-[38px] items-center border-b border-line px-3 text-sm font-semibold">{STAGES.find((s) => s.key === k)!.title}</div>
             {skeleton}
           </div>
         ))}
@@ -243,62 +308,61 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
   ) : tabMode ? (
     <div className="flex min-h-0 flex-1 flex-col">
       <div role="tablist" aria-label="Stage" className="flex shrink-0 border-b border-line bg-bg-2 px-1">
-        {STAGES.map((s, i) => (
+        {tabStages.map((s, i) => (
           <button
             key={s.key}
             role="tab"
             id={`tab-${s.key}`}
-            aria-selected={stage === s.key}
+            aria-selected={curStage === s.key}
             aria-controls="stage-panel"
-            tabIndex={stage === s.key ? 0 : -1}
+            tabIndex={curStage === s.key ? 0 : -1}
             onClick={() => setView((v) => ({ ...v, stage: s.key }))}
             onKeyDown={(e) => {
-              const n = e.key === 'ArrowRight' ? (i + 1) % 3 : e.key === 'ArrowLeft' ? (i + 2) % 3 : null;
+              const n = e.key === 'ArrowRight' ? (i + 1) % tabStages.length : e.key === 'ArrowLeft' ? (i + tabStages.length - 1) % tabStages.length : null;
               if (n === null) return;
               e.preventDefault();
-              setView((v) => ({ ...v, stage: STAGES[n].key }));
-              document.getElementById(`tab-${STAGES[n].key}`)?.focus();
+              setView((v) => ({ ...v, stage: tabStages[n].key }));
+              document.getElementById(`tab-${tabStages[n].key}`)?.focus();
             }}
-            className={cn('tap -mb-px h-10 flex-1 whitespace-nowrap border-b-2 px-2 text-sm', stage === s.key ? 'border-accent font-semibold text-fg' : 'border-transparent text-muted hover:text-fg')}
+            className={cn('tap -mb-px h-10 flex-1 whitespace-nowrap border-b-2 px-2 text-sm', curStage === s.key ? 'border-accent font-semibold text-fg' : 'border-transparent text-muted hover:text-fg')}
           >
             {s.title} <span className="num font-mono text-2xs text-subtle">{lists[s.key].sorted.length}</span>
           </button>
         ))}
       </div>
-      <div id="stage-panel" role="tabpanel" aria-labelledby={`tab-${stage}`} className="flex min-h-0 flex-1 flex-col">
+      <div id="stage-panel" role="tabpanel" aria-labelledby={`tab-${curStage}`} className="flex min-h-0 flex-1 flex-col">
         {view.layout === 'table' ? (
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
-            <CoinTable
-              rows={lists[stage].sorted.slice(0, tableLimit)}
-              history={feed.history}
-              now={now}
-              unit={unit}
-              solUsd={data.solUsd}
-              safetyLocked={safetyLocked}
-              caption={`${STAGES.find((s) => s.key === stage)!.title} coins`}
-              onOpen={openCoin}
-            />
-            {lists[stage].sorted.length > tableLimit && (
+            <div className="mb-2 flex items-center gap-2">
+              <button type="button" onClick={() => onFilters(curStage, null)} className="tap h-8 rounded border border-line-strong px-2.5 text-sm text-fg-2 hover:text-fg">
+                Filters for {STAGES.find((s) => s.key === curStage)!.title}
+              </button>
+              <span className="num font-mono text-2xs text-subtle">
+                {lists[curStage].sorted.length} of {lists[curStage].total}
+              </span>
+            </div>
+            <CoinTable rows={lists[curStage].sorted.slice(0, tableLimit)} history={feed.history} now={now} unit={unit} solUsd={data.solUsd} safetyLocked={safetyLocked} caption={`${STAGES.find((s) => s.key === curStage)!.title} coins`} onOpen={openCoin} />
+            {lists[curStage].sorted.length > tableLimit && (
               <Button size="sm" className="mt-2 w-full" onClick={() => setTableLimit((n) => n + TABLE_STEP)}>
                 Show {TABLE_STEP} more
               </Button>
             )}
           </div>
         ) : (
-          <Column key={stage} {...colProps(stage)} header={false} />
+          <Column key={curStage} {...colProps(curStage)} header={false} />
         )}
       </div>
     </div>
   ) : (
-    <div className="grid min-h-0 flex-1 grid-cols-3">
-      {STAGES.map((s) => (
-        <Column key={s.key} {...colProps(s.key)} />
+    <div className={cn('grid min-h-0 flex-1', gridCols)}>
+      {shownCols.map((k) => (
+        <Column key={k} {...colProps(k)} />
       ))}
     </div>
   );
 
   const rail = <RightRail feed={events} loaded={Boolean(data)} onOpen={openCoin} />;
-  const fc = filterCol ? setup[filterCol] : null;
+  const fc = filterAt ? setup[filterAt.col] : null;
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -313,20 +377,48 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
         searchRef={searchRef}
         solUsd={data?.solUsd ?? null}
         solUsdAt={data?.solUsdAt ?? null}
-        latencyMs={feed.latencyMs}
-        live={connState === 'connected'}
-        onAlerts={() => setAlerts(true)}
-        alertsNeedElite={Boolean(info && !info.alerts)}
-        menu={menu}
+        scan={<ScanControl mode={feed.mode} onMode={feed.setMode} frozen={frozen} scanning={feed.scanning} lastScanAt={feed.lastScanAt} updatedAt={data ? now : null} latencyMs={feed.latencyMs} error={Boolean(feed.error)} onScan={feed.scanNow} />}
+        onAlerts={() => {
+          setAlertsFor({ coin: null });
+          alerts.markSeen();
+        }}
+        alertsOn={alerts.on}
+        alertsFiredNew={alerts.unseen}
+        onSettings={() => setSettingsOpen(true)}
+        onCopyLink={copyLink}
+        upgrade={info && info.plan !== 'elite' ? { label: `Upgrade to ${info.plan === 'free' ? 'Pro' : 'Elite'}`, href: upgradeLink(info.plan === 'free' ? 'pro' : 'elite') } : null}
         nav={nav}
         rail={
           !railInline && section === 'pulse' ? (
-            <button type="button" aria-expanded={railOpen} aria-controls="rail-drawer" onClick={() => setRailOpen((o) => !o)} className={cn('tap h-[30px] whitespace-nowrap rounded border px-2.5 font-sans text-sm', railOpen ? 'border-line-input bg-raised text-fg' : 'border-line-strong text-muted hover:text-fg')}>
-              Feed{events.length ? ` · ${events.length}` : ''}
+            <button
+              type="button"
+              aria-expanded={railOpen}
+              aria-controls="rail-drawer"
+              title="Signals fired, new warnings and traps, as they happen"
+              onClick={() => {
+                setRailOpen((o) => !o);
+                setRailSeenAt(Date.now());
+              }}
+              className={cn('tap h-[30px] whitespace-nowrap rounded border px-2.5 font-sans text-sm', railOpen ? 'border-line-input bg-raised text-fg' : 'border-line-strong text-fg-2 hover:text-fg')}
+            >
+              Signals feed{freshEvents ? ` · ${freshEvents} new` : ''}
             </button>
           ) : undefined
         }
       />
+      {paused && section === 'pulse' && (
+        <PausedBar
+          frozen={frozen}
+          updatedAt={data ? now : null}
+          onScan={feed.scanNow}
+          scanning={feed.scanning}
+          lastScanAt={feed.lastScanAt}
+          onResume={() => {
+            if (frozen) feed.setFrozen(false);
+            else feed.setMode('live');
+          }}
+        />
+      )}
 
       {section === 'pulse' ? (
         <div className="relative flex min-h-0 flex-1">
@@ -334,10 +426,10 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
             <h1 className="sr-only">Pump.fun coins</h1>
             {data && data.tradeFeed === false && (
               <p role="status" className="shrink-0 border-b border-line bg-warning-soft px-3 py-1.5 text-xs text-warning">
-                ! The live trade feed is reconnecting. Prices still update, but 5-minute volume, buys and sells, and wallet numbers are paused until it is back.
+                ! The live trade feed is reconnecting. Prices still update, but buyers, wallet numbers and “no trades in 5 min” are paused until it is back.
               </p>
             )}
-            {stage === 'new' && tabMode && capNote(data?.newestCap, data?.tracked) && <p className="shrink-0 px-3 py-1 text-2xs text-subtle">{capNote(data?.newestCap, data?.tracked)}</p>}
+            {curStage === 'new' && tabMode && capNote(data?.newestCap, data?.tracked) && <p className="shrink-0 px-3 py-1 text-2xs text-subtle">{capNote(data?.newestCap, data?.tracked)}</p>}
             {board}
           </main>
           {railInline ? (
@@ -346,12 +438,7 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
             </aside>
           ) : (
             railOpen && (
-              <aside
-                id="rail-drawer"
-                aria-label="Signals and trades"
-                className="absolute inset-y-0 right-0 z-drawer w-full max-w-[372px] border-l border-line-strong"
-                onKeyDown={(e) => e.key === 'Escape' && setRailOpen(false)}
-              >
+              <aside id="rail-drawer" aria-label="Signals and trades" className="absolute inset-y-0 right-0 z-drawer w-full max-w-[372px] border-l border-line-strong" onKeyDown={(e) => e.key === 'Escape' && setRailOpen(false)}>
                 <button type="button" onClick={() => setRailOpen(false)} className="tap absolute right-2 top-1.5 z-10 h-[26px] rounded border border-line-strong bg-bg-2 px-2 text-xs text-muted hover:text-fg">
                   Close
                 </button>
@@ -384,113 +471,73 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
         frozen={frozen}
         onFreeze={() => feed.setFrozen(!frozen)}
         unit={unit}
-        onUnit={setUnit}
+        onUnit={(u) => setSettings({ ...settings, unit: u })}
         layout={view.layout}
         onLayout={(l) => setView((v) => ({ ...v, layout: l }))}
+        watchOnly={view.watchOnly}
+        watchCount={watched.size}
+        onWatchOnly={(on) => setView((v) => ({ ...v, watchOnly: on }))}
       />
 
-      {filterCol && fc && (
+      {filterAt && fc && (
         <FilterPanel
-          title={STAGES.find((s) => s.key === filterCol)!.title}
-          filters={fc.filters}
-          onChange={(f) => updateCol(filterCol, { filters: f })}
-          onApplyAll={() => setSetup((s) => ({ new: { ...s.new, filters: fc.filters }, stretch: { ...s.stretch, filters: fc.filters }, graduated: { ...s.graduated, filters: fc.filters } }))}
-          onClose={() => setFilterCol(null)}
-          shown={lists[filterCol].sorted.length}
-          total={lists[filterCol].total}
-        >
-          <section className="space-y-3">
-            <h3 className="label-caps text-subtle">View</h3>
-            <label className="flex items-center justify-between gap-3 text-sm">
-              Sort by
-              <select value={fc.sort} onChange={(e) => updateCol(filterCol, { sort: e.target.value as SortKey })} className="tap h-8 rounded border border-line-input bg-bg px-2 text-sm">
-                {SORTS.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Segmented
-              label="Signal"
-              value={String(view.tier)}
-              onChange={(t) => setView((v) => ({ ...v, tier: Number(t) as TierFilter }))}
-              options={TIER_OPTIONS.map((t) => ({ value: String(t), label: t ? `${t}+` : 'Any' }))}
-            />
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-              <input type="checkbox" checked={view.activeOnly} onChange={(e) => setView((v) => ({ ...v, activeOnly: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-accent))]" />
-              <span>
-                Active only
-                <span className="block text-xs text-subtle">At least one trade in about the last 5 minutes.</span>
-              </span>
-            </label>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-              <input type="checkbox" checked={view.showTraps} onChange={(e) => setView((v) => ({ ...v, showTraps: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-accent))]" />
-              <span>
-                Show traps
-                <span className="block text-xs text-subtle">Collapsed coins, coins with red flags, and dead coins (no trades and no volume in 5 minutes, only where the trade feed can tell). Hidden by default.</span>
-              </span>
-            </label>
-            <p className="text-xs text-subtle">Signal, Active only and Show traps apply to all three columns.</p>
-          </section>
-          <section className="space-y-2">
-            <h3 className="label-caps text-subtle">Presets</h3>
-            <div className="flex gap-2">
-              <input
-                aria-label="Preset name"
-                placeholder="Name this setup"
-                value={presetName}
-                onChange={(e) => setPresetName(e.target.value)}
-                className="tap h-8 min-w-0 flex-1 rounded border border-line-input bg-bg px-2 text-sm placeholder:text-subtle"
-              />
-              <Button
-                size="sm"
-                disabled={!presetName.trim()}
-                onClick={() => {
-                  const n = presetName.trim();
-                  savePresets([...presets.filter((p) => p.name !== n), { name: n, setup, view }]);
-                  setPresetName('');
-                }}
-              >
-                Save
-              </Button>
-            </div>
-            {presets.length > 0 && (
-              <ul className="flex flex-wrap gap-2">
-                {presets.map((p) => (
-                  <li key={p.name} className="inline-flex items-center rounded-chip border border-line-strong">
-                    <button
-                      type="button"
-                      className="tap min-h-8 px-2 text-sm hover:underline"
-                      onClick={() => {
-                        setSetup(p.setup);
-                        if (p.view) setView(p.view);
-                      }}
-                    >
-                      {p.name}
-                    </button>
-                    <button type="button" aria-label={`Delete preset ${p.name}`} className="tap min-h-8 px-2 text-subtle hover:text-fg" onClick={() => savePresets(presets.filter((x) => x.name !== p.name))}>
-                      ✕
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setSetup(defaultSetup());
-                setView((v) => ({ ...defaultView(), stage: v.stage, layout: v.layout, showTraps: v.showTraps, activeOnly: v.activeOnly }));
-              }}
-            >
-              Reset all filters
-            </Button>
-          </section>
-        </FilterPanel>
+          column={filterAt.col}
+          title={STAGES.find((s) => s.key === filterAt.col)!.title}
+          setup={fc}
+          onChange={(s) => updateCol(filterAt.col, s)}
+          onApplyAll={() => {
+            setSetup(() => ({ new: JSON.parse(JSON.stringify(fc)), stretch: JSON.parse(JSON.stringify(fc)), graduated: JSON.parse(JSON.stringify(fc)) }) as BoardSetup);
+            show('Copied these filters and sort to all three columns');
+          }}
+          onClose={() => setFilterAt(null)}
+          list={lists[filterAt.col]}
+          focusField={filterAt.field}
+          presets={presets}
+          onPresets={setPresets}
+          safetyLocked={safetyLocked}
+        />
       )}
 
-      {alerts && <AlertsModal onClose={() => setAlerts(false)} />}
+      {alertsFor && (
+        <AlertsPanel
+          rules={alerts.rules}
+          onRules={alerts.setRules}
+          fired={alerts.fired}
+          onClearHistory={alerts.clearHistory}
+          coin={alertsFor.coin}
+          onOpen={(m) => {
+            setAlertsFor(null);
+            openCoin(m);
+          }}
+          onClose={() => setAlertsFor(null)}
+          onServerAlerts={() => {
+            setAlertsFor(null);
+            setServerAlerts(true);
+          }}
+        />
+      )}
+      {serverAlerts && <AlertsModal onClose={() => setServerAlerts(false)} />}
+
+      {settingsOpen && (
+        <SettingsPanel
+          settings={settings}
+          onChange={setSettings}
+          onClose={() => setSettingsOpen(false)}
+          onCopyLink={copyLink}
+          onResetFilters={() => {
+            setSetup(defaultSetup());
+            show('Filters reset to the defaults');
+          }}
+          onResetAll={() => {
+            setSettings(defaultSettings());
+            setSetup(defaultSetup());
+            setView(defaultView());
+            feed.setMode('live');
+            feed.setFrozen(false);
+            show('All settings reset. Your alert rules and presets are kept.');
+          }}
+        />
+      )}
 
       {openMint &&
         (openRow ? (

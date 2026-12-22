@@ -133,3 +133,5 @@ html { scroll-padding-top: 64px; }
 @keyframes flash-warn-soft { from { background-color: rgb(var(--c-warning) / 0.10); } to { background-color: transparent; } }
 .row-flash-warn { animation: flash-warn-soft var(--flash-ms) ease-out, slide-in 220ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .row-flash-warn { animation: none !important; } }
+/* Settings → Flash animations off: row tints and slide-ins stop too (values still update). */
+[data-flash='off'] .flash-up, [data-flash='off'] .flash-down, [data-flash='off'] .row-flash-up, [data-flash='off'] .row-flash-down, [data-flash='off'] .row-flash-signal, [data-flash='off'] .row-flash-warn { animation: none !important; }

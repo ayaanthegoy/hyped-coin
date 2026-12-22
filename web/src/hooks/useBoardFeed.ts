@@ -1,13 +1,15 @@
 /**
- * One live source for the Pump.fun screen: the board, every 3 s. Freeze stops every request and every change; it is
- * remembered. Each refresh also extends the in-browser price history of every coin in the board data, on screen or
+ * One live source for the Pump.fun screen: the board, every 3 s (Live), 15 s (Slow) or only on "Scan now" (Manual).
+ * Manual and Freeze stop the timer itself, so no request is made between scans. Mode and freeze are remembered. Each refresh also extends the in-browser price history of every coin in the board data, on screen or
  * not (up to 60 minutes each, as price runs); a coin's history is dropped only when it leaves the board data.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BoardResponse, BoardRow } from '../../../shared/types';
 import { fromWire, recordHistory, seedHistory, type History, type ServerSrc, type WireRun } from '../lib/coinView';
+import { cooldownLeft, gapMs, parseMode, pollMs, type ScanMode } from '../lib/scan';
 
 const FREEZE_KEY = 'hc-freeze';
+const MODE_KEY = 'hc-scan-mode';
 export const BOARD_MS = 3_000;
 
 function readFreeze(): boolean {
@@ -36,6 +38,15 @@ export interface BoardFeed {
   seeded: number;
   /** Round trip of the last board request (request sent to data parsed), in ms. */
   latencyMs: number | null;
+  mode: ScanMode;
+  setMode: (m: ScanMode) => void;
+  /** Fetch the board now (any mode, frozen too). Ignored while a scan runs or within 2 s of the last one. */
+  scanNow: () => void;
+  scanning: boolean;
+  /** When the last "Scan now" started (automatic polls don't count); for the 2 s cooldown. */
+  lastScanAt: number | null;
+  /** Board requests made since the page opened (for checking that Manual really stops polling). */
+  requests: number;
 }
 
 export function useBoardFeed(): BoardFeed {
@@ -51,6 +62,28 @@ export function useBoardFeed(): BoardFeed {
   const setShown = useCallback((m: Set<string>) => {
     shown.current = m;
   }, []);
+
+  const [mode, setModeState] = useState<ScanMode>(() => {
+    try {
+      return parseMode(localStorage.getItem(MODE_KEY));
+    } catch {
+      return 'live';
+    }
+  });
+  const setMode = useCallback((m: ScanMode) => {
+    setModeState(m);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* storage blocked */
+    }
+  }, []);
+  const [scanning, setScanning] = useState(false);
+  const [lastScanAt, setLastScanAt] = useState<number | null>(null);
+  const [requests, setRequests] = useState(0);
+  const inFlight = useRef(false);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
 
   const setFrozen = useCallback((v: boolean) => {
     setFrozenState(v);
@@ -81,43 +114,61 @@ export function useBoardFeed(): BoardFeed {
     };
   }, []);
 
-  useEffect(() => {
-    if (frozen) return;
-    let stop = false;
-    const load = () => {
-      const sent = performance.now();
-      return fetch('/api/board')
-        .then(async (r) => {
-          if (!r.ok) throw new Error(r.status === 403 ? 'Your plan does not include this board.' : `Server error ${r.status}`);
-          return (await r.json()) as BoardResponse;
-        })
-        .then((d) => {
-          if (stop) return;
-          const t = Date.now();
-          for (const row of d.rows) lastRows.current.set(row.mint, row);
-          // Bounded: past 3,000 coins, forget the oldest that are no longer on the board.
-          if (lastRows.current.size > 3_000) {
-            const on = new Set(d.rows.map((r) => r.mint));
-            for (const m of lastRows.current.keys()) {
-              if (lastRows.current.size <= 2_000) break;
-              if (!on.has(m)) lastRows.current.delete(m);
-            }
-          }
-          recordHistory(history.current, d.rows, t, d.solUsd, shown.current);
-          setLatency(Math.round(performance.now() - sent));
-          setData(d);
-          setError(null);
-          setNow(t);
-        })
-        .catch((e: Error) => !stop && setError(e.message));
-    };
-    void load();
-    const t = window.setInterval(load, BOARD_MS);
-    return () => {
-      stop = true;
-      window.clearInterval(t);
-    };
-  }, [frozen]);
+  // One board fetch: records history, sets the data. Shared by the timer and Scan now; one at a time.
+  const load = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const sent = performance.now();
+    setRequests((n) => n + 1);
+    try {
+      const r = await fetch('/api/board');
+      if (!r.ok) throw new Error(r.status === 403 ? 'Your plan does not include this board.' : `Server error ${r.status}`);
+      const d = (await r.json()) as BoardResponse;
+      const t = Date.now();
+      for (const row of d.rows) lastRows.current.set(row.mint, row);
+      // Bounded: past 3,000 coins, forget the oldest that are no longer on the board.
+      if (lastRows.current.size > 3_000) {
+        const on = new Set(d.rows.map((x) => x.mint));
+        for (const m of lastRows.current.keys()) {
+          if (lastRows.current.size <= 2_000) break;
+          if (!on.has(m)) lastRows.current.delete(m);
+        }
+      }
+      recordHistory(history.current, d.rows, t, d.solUsd, shown.current, gapMs(modeRef.current));
+      setLatency(Math.round(performance.now() - sent));
+      setData(d);
+      setError(null);
+      setNow(t);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      inFlight.current = false;
+    }
+  }, []);
 
-  return { data, error, frozen, setFrozen, now, lastRows: lastRows.current, history: history.current, openedAt: openedAt.current, setShown, seeded, latencyMs };
+  const scanNow = useCallback(() => {
+    if (inFlight.current || cooldownLeft(lastScanRef.current, Date.now()) > 0) return;
+    setScanning(true);
+    setLastScanAt(Date.now());
+    void load().finally(() => setScanning(false));
+  }, [load]);
+  const lastScanRef = useRef<number | null>(null);
+  lastScanRef.current = lastScanAt;
+
+  // Automatic polling: a real timer only in Live / Slow and not frozen (Manual and Freeze make no requests).
+  const every = pollMs(mode, frozen);
+  useEffect(() => {
+    if (every === null) return;
+    void load();
+    const t = window.setInterval(() => void load(), every);
+    return () => window.clearInterval(t);
+  }, [every, load]);
+
+  // Frozen or Manual from the start: still show the board once, so the page isn't empty.
+  useEffect(() => {
+    if (every === null) void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { data, error, frozen, setFrozen, now, lastRows: lastRows.current, history: history.current, openedAt: openedAt.current, setShown, seeded, latencyMs, mode, setMode, scanNow, scanning, lastScanAt, requests };
 }

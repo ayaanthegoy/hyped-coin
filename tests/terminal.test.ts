@@ -16,7 +16,7 @@ function row(p: Partial<BoardRow> & { mint: string }): BoardRow {
     telegram: null, source: 'recorder', ...p,
   };
 }
-const view = { tier: 0 as const, showTraps: false, activeOnly: false };
+const opts = { feedUp: true, gap: 10_000 };
 const noHistory = () => undefined;
 
 test('flash: only on a real change, never on the first value or unknowns', () => {
@@ -53,20 +53,45 @@ test('column sorting: each column uses its own sort; active above quiet; traps h
     row({ mint: 'g2', stage: 'graduated', curvePct: null, mcUsd: 60_000, createdAt: NOW - 3 * MIN }),
     row({ mint: 'g3', stage: 'graduated', curvePct: null, mcUsd: 3_000 }),
   ];
-  const L = columnLists(rows, defaultSetup(), view, '', NOW, noHistory);
+  const L = columnLists(rows, defaultSetup(), '', NOW, noHistory, opts);
   assert.deepEqual(L.new.sorted.map((r) => r.mint).slice(0, 2), ['n2', 'n3'], 'New: signal first, then newest among equal activity');
   assert.equal(L.new.sorted.at(-1)!.mint, 'nq', 'quiet coin after active ones');
   assert.equal(L.new.traps['red-flag'], 1);
   assert.ok(!L.new.sorted.some((r) => r.mint === 'nt'), 'trap hidden by default');
-  assert.deepEqual(L.stretch.sorted.map((r) => r.mint), ['s2', 's1'], 'Final stretch: by bonding curve');
+  assert.deepEqual(L.stretch.sorted.map((r) => r.mint), ['s1', 's2'], 'Final stretch: signal sort by default, ties keep board order');
+  const byCurve = defaultSetup();
+  byCurve.stretch.sort = 'curve';
+  assert.deepEqual(columnLists(rows, byCurve, '', NOW, noHistory, opts).stretch.sorted.map((r) => r.mint), ['s2', 's1'], 'bonding-curve sort');
   assert.deepEqual(L.graduated.sorted.map((r) => r.mint), ['g2', 'g1'], 'Graduated: newest first; default $5K floor hides dust');
-  const shown = columnLists(rows, defaultSetup(), { ...view, showTraps: true }, '', NOW, noHistory);
-  assert.ok(shown.new.sorted.some((r) => r.mint === 'nt'), 'Show traps brings it back');
+  const off = defaultSetup();
+  off.new.filters.hideTraps = false;
+  const shown = columnLists(rows, off, '', NOW, noHistory, opts);
+  assert.ok(shown.new.sorted.some((r) => r.mint === 'nt'), 'turning off "Hide traps" brings it back');
   const setup = defaultSetup();
   setup.stretch.sort = 'mc';
-  const byMc = columnLists([row({ mint: 'x', stage: 'stretch', mcUsd: 1 }), row({ mint: 'y', stage: 'stretch', mcUsd: 9 })], setup, view, '', NOW, noHistory);
-  assert.deepEqual(byMc.stretch.sorted.map((r) => r.mint), ['y', 'x']);
-  assert.deepEqual(columnLists(rows, defaultSetup(), view, 'n3', NOW, noHistory).new.sorted.map((r) => r.mint), ['n3'], 'search');
+  const two = [row({ mint: 'x', stage: 'stretch', mcUsd: 1 }), row({ mint: 'y', stage: 'stretch', mcUsd: 9 }), row({ mint: 'z', stage: 'stretch', mcUsd: null })];
+  assert.deepEqual(columnLists(two, setup, '', NOW, noHistory, opts).stretch.sorted.map((r) => r.mint), ['y', 'x', 'z']);
+  setup.stretch.dir = 'asc';
+  assert.deepEqual(columnLists(two, setup, '', NOW, noHistory, opts).stretch.sorted.map((r) => r.mint), ['x', 'y', 'z'], 'ascending; no value stays last');
+  assert.deepEqual(columnLists(rows, defaultSetup(), 'n3', NOW, noHistory, opts).new.sorted.map((r) => r.mint), ['n3'], 'search');
+});
+
+test('column lists: known no-trade coins hidden and counted; hidden coins and the watchlist view', () => {
+  const rows = [
+    row({ mint: 'dead', source: 'dexscreener', buys5m: 0, sells5m: 0, change5m: 0 }),
+    row({ mint: 'unk', buys5m: null, sells5m: null, change5m: 0 }),
+    row({ mint: 'live' }),
+  ];
+  const L = columnLists(rows, defaultSetup(), '', NOW, noHistory, opts);
+  assert.deepEqual(L.new.sorted.map((r) => r.mint), ['live', 'unk'], 'unknown activity stays visible');
+  assert.equal(L.new.hidden.noTrades, 1);
+  assert.equal(L.new.total, 3);
+  const off = defaultSetup();
+  off.new.filters.hideNoTrades = false;
+  const all = columnLists(rows, off, '', NOW, noHistory, opts);
+  assert.ok(all.new.quiet.has('dead'), 'shown but marked quiet');
+  assert.deepEqual(columnLists(rows, off, '', NOW, noHistory, { ...opts, hiddenCoins: new Set(['live']) }).new.sorted.map((r) => r.mint).sort(), ['dead', 'unk']);
+  assert.deepEqual(columnLists(rows, off, '', NOW, noHistory, { ...opts, only: new Set(['unk']) }).new.sorted.map((r) => r.mint), ['unk']);
 });
 
 test('feed: signals timed by the server; warnings and traps only when seen changing; first load records only', () => {

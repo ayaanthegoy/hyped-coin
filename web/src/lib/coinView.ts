@@ -162,7 +162,7 @@ export function priceOf(r: BoardRow, solUsd: number | null): { v: number; p: num
  * that stays in place as "left the board", or the open pop-up); it is then frozen and dropped once no longer shown.
  * Mutates `h`.
  */
-export function recordHistory(h: Map<string, History>, rows: BoardRow[], now: number, solUsd: number | null = null, shown: ReadonlySet<string> = new Set()): void {
+export function recordHistory(h: Map<string, History>, rows: BoardRow[], now: number, solUsd: number | null = null, shown: ReadonlySet<string> = new Set(), gap = GAP_MS): void {
   const onBoard = new Set<string>();
   const cutoff = now - HISTORY_MS;
   for (const r of rows) {
@@ -176,7 +176,7 @@ export function recordHistory(h: Map<string, History>, rows: BoardRow[], now: nu
     }
     const last = e.runs[e.runs.length - 1];
     if (last && now <= last.t1) continue;
-    if (last && !last.src && last.p === q.p && now - last.t1 <= GAP_MS) {
+    if (last && !last.src && last.p === q.p && now - last.t1 <= gap) {
       last.t1 = now;
       last.v = q.v;
       last.n++;
@@ -194,7 +194,7 @@ export function recordHistory(h: Map<string, History>, rows: BoardRow[], now: nu
 }
 
 /** Price measure at time t (the run that started last at or before t); null before history starts. */
-function priceAt(runs: Run[], t: number): number | null {
+export function priceAt(runs: Run[], t: number): number | null {
   if (!runs.length || t < runs[0].t0) return null;
   let p: number | null = null;
   for (const r of runs) {
@@ -280,6 +280,50 @@ export function isActive(r: BoardRow, h: History | undefined, now: number): bool
   // 5-minute change comes from snapshots and can lag behind.
   if (h && h.runs.length && now - h.start >= ACTIVE_MS) return false;
   return boardTraded5m(r);
+}
+
+/**
+ * True when this page's history covers [now - ms, now] without a gap longer than `gap` (a refresh pause, the tab
+ * hidden, Manual scans). The server's recent history seeded on load counts.
+ */
+export function coversLast(h: History | undefined, now: number, ms: number, gap: number): boolean {
+  if (!h || !h.runs.length) return false;
+  const from = now - ms;
+  const runs = h.runs;
+  if (runs[0].t0 > from) return false;
+  if (now - runs[runs.length - 1].t1 > gap) return false;
+  for (let i = runs.length - 1; i > 0; i--) {
+    if (runs[i].t0 - runs[i - 1].t1 > gap) return false;
+    if (runs[i - 1].t1 < from) break;
+  }
+  return true;
+}
+
+export type Trades5m = 'yes' | 'no' | 'unknown';
+/**
+ * Did the coin trade in the last 5 minutes? Only "no" when it is known (round 2: hide only those):
+ * - DexScreener rows: their real 5-minute buy and sell counts;
+ * - recorder coins on the bonding curve: the market cap in SOL moves only when someone trades, so a page history
+ *   covering the whole 5 minutes with no price change, while the trade feed is connected, means no trades;
+ * - anything else (graduated recorder coins priced from snapshots, coins watched for under 5 minutes, gaps) is
+ *   unknown. "yes" when the board or this page saw a trade or a price move in the window.
+ */
+export function trades5m(r: BoardRow, h: History | undefined, now: number, feedUp: boolean | null, gap: number): Trades5m {
+  if (r.buys5m !== null && r.sells5m !== null) return r.buys5m + r.sells5m > 0 ? 'yes' : 'no';
+  const c = lastChangeAt(h);
+  if (c !== null && now - c <= ACTIVE_MS) return 'yes';
+  const covered = coversLast(h, now, ACTIVE_MS, gap);
+  if (!covered && r.change5m !== null && r.change5m !== 0) return 'yes';
+  if (r.source !== 'recorder' || r.stage === 'graduated' || r.curvePct === null || r.mcIssue) return 'unknown';
+  if (feedUp !== true) return 'unknown';
+  return covered ? 'no' : 'unknown';
+}
+
+/** The market cap did not change at all over the last 5 minutes this page watched (it may still have traded). */
+export function flat5m(h: History | undefined, now: number, gap: number): boolean {
+  if (!coversLast(h, now, ACTIVE_MS, gap)) return false;
+  const c = lastChangeAt(h);
+  return c === null || now - c > ACTIVE_MS;
 }
 
 // ── Candles ────────────────────────────────────────────────────────────────
@@ -577,10 +621,13 @@ export function stableOrder(prev: string[] | null, sorted: string[], rebuild: bo
  * Traps, hidden by default so the first screen shows live coins: red flags, collapsed coins and known-dead coins.
  * Returns why, or null. "Show traps" brings them back; nothing is removed from the data.
  */
-export function trapReason(r: BoardRow): 'red-flag' | 'collapsed' | 'dead' | null {
+/**
+ * Traps: red flags and collapsed coins (risk). Coins with no trades are not traps (round 2): they are quiet, and the
+ * "no trades in 5 min" toggle hides them where that is known.
+ */
+export function trapReason(r: BoardRow): 'red-flag' | 'collapsed' | null {
   if (redFlag(r)) return 'red-flag';
   if (r.collapsed) return 'collapsed';
-  if (isDead(r)) return 'dead';
   return null;
 }
 

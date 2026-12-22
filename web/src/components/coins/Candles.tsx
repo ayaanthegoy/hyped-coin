@@ -11,7 +11,7 @@
  * TileChart: the most recent candles that fit. PanChart (pop-up): pan, zoom, keyboard, hover and focus readout.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { buildCandles, candleMove, changeText, isFlat, layoutCandles, MIN_CANDLES, rescaleFrom, spanText, StableRange, type Candle, type CandleBar, type History, type Range } from '../../lib/coinView';
+import { buildCandles, candleMove, changeText, isFlat, layoutCandles, priceAt, MIN_CANDLES, rescaleFrom, spanText, StableRange, type Candle, type CandleBar, type History, type Range } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { money, type Unit } from '../board/format';
 
@@ -182,6 +182,7 @@ export function TileChart({
   unit,
   solUsd,
   compact = false,
+  signalAt = null,
 }: {
   history: History | undefined;
   ver: number;
@@ -193,6 +194,8 @@ export function TileChart({
   solUsd: number | null;
   /** Card chart: no caption under it, a dashed line at the last price, a one-line collecting state. */
   compact?: boolean;
+  /** When the coin's current signal fired (only when known): a small lime tick at that moment. */
+  signalAt?: number | null;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
@@ -205,6 +208,11 @@ export function TileChart({
   const seedX = L && history?.seededUntil ? L.xOf(Math.floor(history.seededUntil / intervalMs) * intervalMs) - 1.5 : null;
   const showSeed = seedX !== null && seedX > 4 && seedX < width - 4;
   const bar = hover !== null ? L?.bars.find((b) => b.i === hover) : undefined;
+  // The market cap when this page opened (a faint level line), if the history reaches back that far.
+  const openP = history && history.runs.length && history.runs[0].t0 <= openedAt ? priceAt(history.runs, openedAt) : null;
+  const openY = L && openP !== null ? L.y(openP) : null;
+  // The signal tick: only inside the drawn time span.
+  const sigX = L && signalAt !== null && candles.length && signalAt >= candles[0].t && signalAt <= L.tEnd + intervalMs ? L.xOf(Math.floor(signalAt / intervalMs) * intervalMs) + 3 : null;
   const hc = bar ? candles[bar.i] : null;
   const onMove = (e: RPointerEvent<HTMLDivElement>) => {
     if (!L || e.pointerType === 'touch') return;
@@ -222,8 +230,15 @@ export function TileChart({
           <svg width={width} height={height} className="absolute inset-0">
             <line x1={0} x2={width} y1={L.y(candles[candles.length - 1].c)} y2={L.y(candles[candles.length - 1].c)} stroke={compact ? 'rgb(var(--c-muted))' : 'rgb(var(--c-line-strong))'} strokeOpacity={compact ? 0.55 : 0.45} strokeWidth={0.75} strokeDasharray={compact ? '2 2' : undefined} />
             {atStart && <line x1={L.xOf(candles[0].t) - 2} x2={L.xOf(candles[0].t) - 2} y1={0} y2={height} stroke="rgb(var(--c-subtle))" strokeOpacity={0.5} strokeDasharray="2 3" />}
-            {showSeed && <line x1={seedX!} x2={seedX!} y1={0} y2={height} stroke="rgb(var(--c-accent))" strokeOpacity={0.45} strokeDasharray="2 3" />}
-            {bar && <rect x={bar.x - 1.5} y={0} width={bar.w + 3} height={height} fill="rgb(var(--c-fg))" fillOpacity={0.08} />}
+            {showSeed && <line x1={seedX!} x2={seedX!} y1={0} y2={height} stroke="rgb(var(--c-subtle))" strokeOpacity={0.5} strokeDasharray="2 3" />}
+            {openY !== null && <line x1={0} x2={width} y1={openY} y2={openY} stroke="rgb(var(--c-fg-2))" strokeOpacity={0.22} strokeWidth={1} />}
+            {sigX !== null && sigX > 0 && sigX < width && <path d={`M${sigX - 3.5} 0 L${sigX + 3.5} 0 L${sigX} 5 Z`} fill="rgb(var(--c-accent))" />}
+            {bar && (
+              <>
+                <line x1={bar.x + bar.w / 2} x2={bar.x + bar.w / 2} y1={0} y2={height} stroke="rgb(var(--c-fg-2))" strokeOpacity={0.45} strokeWidth={1} strokeDasharray="2 2" />
+                <line x1={0} x2={width} y1={L.y(candles[bar.i].c)} y2={L.y(candles[bar.i].c)} stroke="rgb(var(--c-fg-2))" strokeOpacity={0.35} strokeWidth={1} strokeDasharray="2 2" />
+              </>
+            )}
             <Rescale range={L.range} height={height}>
               <Bars bars={L.bars} flat={flat} />
             </Rescale>
