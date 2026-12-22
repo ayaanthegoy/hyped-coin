@@ -5,7 +5,7 @@
  * The whole card is one button (the name, stretched) that opens the pop-up; arrow keys move between cards (Column).
  * Memoised on what it shows, so a board refresh only re-renders cards whose values changed.
  */
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { BoardRow } from '../../../../shared/types';
 import { useFlash, useSecond } from '../../hooks/useLive';
 import { changeOver, displayName, flatText, mcView, reasonLine, tileNameDetail, trapReason, type CoinState, type History } from '../../lib/coinView';
@@ -69,12 +69,20 @@ function IconStar({ filled }: { filled: boolean }) {
   );
 }
 
-/** Hover / focus action row over the card's bottom line (name, price and signal stay visible); each button says what it does. */
-function Actions({ row, watched, onAction }: { row: BoardRow; watched: boolean; onAction: CardProps['onAction'] }) {
+/**
+ * Hover / focus actions (Watch, Hide, Alert): over the chart (Comfortable) or the reason line (Compact),
+ * so the name, price, signal, address and links stay visible. Copy and pump.fun are always on the card itself.
+ */
+function Actions({ row, watched, onAction, density }: { row: BoardRow; watched: boolean; onAction: CardProps['onAction']; density: Density }) {
   const b = 'tap inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-chip border border-line-strong bg-surface-2 px-1.5 font-sans text-2xs text-fg-2 hover:border-line-input hover:text-fg';
   const name = displayName(row);
   return (
-    <div className="pointer-events-none absolute bottom-1 right-1.5 z-10 flex gap-1 rounded bg-surface p-0.5 opacity-0 transition-opacity duration-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 motion-reduce:transition-none">
+    <div
+      className={cn(
+        'pointer-events-none absolute z-10 flex gap-1 rounded bg-surface p-0.5 opacity-0 transition-opacity duration-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 motion-reduce:transition-none',
+        density === 'compact' ? 'left-[54px] top-[20px]' : 'right-1.5 top-[50px]',
+      )}
+    >
       <button type="button" className={b} aria-pressed={watched} aria-label={watched ? `Watching ${name} (press to stop)` : `Watch ${name}`} onClick={() => onAction('watch', row)}>
         <IconStar filled={watched} />
         {watched ? 'Watching' : 'Watch'}
@@ -82,16 +90,67 @@ function Actions({ row, watched, onAction }: { row: BoardRow; watched: boolean; 
       <button type="button" className={b} aria-label={`Hide ${name}`} title="Hide this coin (unhide in Settings)" onClick={() => onAction('hide', row)}>
         Hide
       </button>
-      <button type="button" className={b} aria-label={`Copy ${name} address`} onClick={() => onAction('copy', row)}>
-        Copy
-      </button>
-      <a className={b} href={`https://pump.fun/coin/${row.mint}`} target="_blank" rel="noreferrer" aria-label={`pump.fun: open ${name} in a new tab`}>
-        pump.fun ↗
-      </a>
       <button type="button" className={b} aria-label={`Alert me about ${name}`} onClick={() => onAction('alert', row)}>
         Alert
       </button>
     </div>
+  );
+}
+
+/** Shortened address (3Z6g…6XLL) that copies the full address; its own button, so it never opens the pop-up. */
+function CopyAddress({ mint, name, head = false }: { mint: string; name: string; head?: boolean }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const short = `${mint.slice(0, 4)}…${mint.slice(-4)}`;
+  const flash = (s: 'copied' | 'failed') => {
+    setState(s);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setState('idle'), 1500);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          navigator.clipboard.writeText(mint).then(
+            () => flash('copied'),
+            () => flash('failed'),
+          );
+        }}
+        aria-label={`${short}: copy ${name}’s full address`}
+        title="Copy the full address"
+        className={cn('tap relative z-10 inline-flex shrink-0 items-center gap-0.5 rounded-chip font-mono text-2xs hover:text-fg-2', state === 'copied' ? 'text-up' : state === 'failed' ? 'text-down' : 'text-subtle')}
+      >
+        {state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : head ? `${mint.slice(0, 4)}…` : short}
+        <svg aria-hidden viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+          <rect x="5" y="5" width="9" height="9" rx="1.5" />
+          <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" />
+        </svg>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {state === 'copied' ? 'Address copied' : state === 'failed' ? 'Could not copy the address' : ''}
+      </span>
+    </>
+  );
+}
+
+/** pump.fun always; DexScreener once the coin is 2 min old (DexScreener lists pump.fun coins within about a minute). */
+function CardLinks({ row, name, now }: { row: BoardRow; name: string; now: number }) {
+  const dex = row.source === 'dexscreener' || row.createdAt === null || now - row.createdAt >= 2 * 60_000;
+  const a = 'tap relative z-10 whitespace-nowrap text-fg-2 underline-offset-2 hover:text-fg hover:underline';
+  return (
+    <span className="flex shrink-0 items-center gap-2.5 font-mono text-label">
+      <a href={`https://pump.fun/coin/${row.mint}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={a} aria-label={`pump.fun ↗: open ${name} on pump.fun in a new tab`}>
+        pump.fun ↗
+      </a>
+      {dex && (
+        <a href={`https://dexscreener.com/solana/${row.mint}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={a} aria-label={`DexScreener ↗: open ${name} on DexScreener in a new tab`}>
+          DexScreener ↗
+        </a>
+      )}
+    </span>
   );
 }
 
@@ -119,7 +178,7 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
         density === 'compact' && 'py-[7px]',
       )}
     >
-      <Actions row={row} watched={watched} onAction={onAction} />
+      <Actions row={row} watched={watched} onAction={onAction} density={density} />
       <div className="flex items-start gap-2.5">
         <CoinLogo image={row.image} size={34} />
         <div className="min-w-0 flex-1">
@@ -136,6 +195,7 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
             <span className="num shrink-0 font-mono text-2xs text-subtle" aria-hidden>
               <Age t={row.createdAt} />
             </span>
+            {density === 'compact' && <CopyAddress mint={row.mint} name={name} head />}
             {watched && (
               <span className="shrink-0 text-accent" title="On your watchlist">
                 <IconStar filled />
@@ -175,7 +235,9 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
       </div>
       )}
 
-      <p className="num mt-1.5 flex items-center gap-x-2.5 overflow-hidden whitespace-nowrap font-mono text-label text-subtle" aria-hidden>
+      <div className="mt-1.5 flex items-center gap-x-2.5 whitespace-nowrap font-mono text-label text-subtle">
+        {/* One line high, wrapping: a stat that doesn't fit drops out whole instead of being cut mid-word. */}
+        <p className="num flex h-[14px] min-w-0 flex-1 flex-wrap items-center gap-x-2.5 overflow-hidden leading-[14px]" aria-hidden>
         {row.buyers !== null && (
           <span title="Unique buyers seen by the trade feed (not holders)">
             Buyers <span className="text-fg-2">{row.buyers}</span>
@@ -194,8 +256,16 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
         <span title="Telegram calls from tracked channels">
           TG calls <span className="text-fg-2">{calls}</span>
         </span>
-        <span className="ml-auto">{graduated ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${Math.round(row.curvePct)}%` : 'curve unknown'}</span>
-      </p>
+          {density === 'compact' && <span>{graduated ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${Math.round(row.curvePct)}%` : 'curve unknown'}</span>}
+        </p>
+        {density === 'compact' ? <CardLinks row={row} name={name} now={now} /> : <span className="shrink-0" aria-hidden>{graduated ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${Math.round(row.curvePct)}%` : 'curve unknown'}</span>}
+      </div>
+      {density === 'comfortable' && (
+        <div className="mt-[3px] flex h-3 items-center justify-between leading-3">
+          <CardLinks row={row} name={name} now={now} />
+          <CopyAddress mint={row.mint} name={name} />
+        </div>
+      )}
 
       {!graduated && row.curvePct !== null && mv === 'ok' && (
         <div className="absolute inset-x-0 bottom-0 h-[2px] bg-line" aria-hidden>

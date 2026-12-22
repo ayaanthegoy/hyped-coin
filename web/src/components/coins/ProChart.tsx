@@ -33,7 +33,7 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { axisMoney, CHART_RANGES, collapseAt, rangeAvailable, sma, toChartBars, visibleRange, type ChartBar } from '../../lib/chartData';
-import { buildCandles, isFlat, MIN_CANDLES, StableRange, type Candle, type History } from '../../lib/coinView';
+import { buildCandles, fillCandles, isFlat, MIN_CANDLES, realCount, StableRange, type Candle, type History } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { type Unit } from '../board/format';
 import { candleText, COLLECTING_TEXT } from './Candles';
@@ -129,7 +129,8 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   const [manualScale, setManualScale] = useState(false);
   const [clipped, setClipped] = useState(0);
 
-  const candles = useMemo(() => (history ? buildCandles(history.runs, intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Empty slots filled with flat grey bars at the previous close, so the candles sit side by side with no blank gaps.
+  const candles = useMemo(() => (history ? fillCandles(buildCandles(history.runs, intervalMs), intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
   const data = useMemo(() => toChartBars(candles, intervalMs), [candles, intervalMs]);
   const flat = isFlat(history);
 
@@ -149,7 +150,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   const fmt = (p: number) => p < 0 ? '' : axisMoney(p * ratio(), live.current.unit, live.current.solUsd, spanRef.current !== undefined ? spanRef.current * ratio() : undefined);
 
   // Create the chart once.
-  const ready = candles.length >= MIN_CANDLES;
+  const ready = realCount(candles) >= MIN_CANDLES;
   useEffect(() => {
     const el = box.current;
     if (!el || !ready) return;
@@ -249,9 +250,14 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
     const bars = data.bars;
     const first = bars.length ? bars[0].time : 0;
     const prev = lastSet.current;
-    const toTime = (b: ChartBar) => ({ ...b, time: b.time as UTCTimestamp });
+    const grey = token('--c-muted');
+    const toTime = (b: ChartBar, j: number) => {
+      const ci = data.index[j];
+      const filled = ci !== undefined && ci >= 0 && candles[ci]?.filled;
+      return filled ? { ...b, time: b.time as UTCTimestamp, color: grey, borderColor: grey, wickColor: grey } : { ...b, time: b.time as UTCTimestamp };
+    };
     if (!prev || prev.interval !== intervalMs || prev.first !== first || bars.length < prev.len) {
-      s.setData(bars.map(toTime));
+      s.setData(bars.map((b, j) => toTime(b, j)));
       chart.timeScale().applyOptions({ secondsVisible: intervalMs < 60_000 });
       // First view: few candles are fitted to the width (capped at 24 px a bar); otherwise the latest bars.
       if (!prev || prev.interval !== intervalMs || (prev.first !== first && !scrolledRef.current)) {
@@ -260,7 +266,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         else ts.scrollToRealTime();
       }
     } else {
-      for (let i = Math.max(0, prev.len - 1); i < bars.length; i++) s.update(toTime(bars[i]));
+      for (let i = Math.max(0, prev.len - 1); i < bars.length; i++) s.update(toTime(bars[i], i));
     }
     lastSet.current = { interval: intervalMs, first, len: bars.length };
     const v = volRef.current;
@@ -441,7 +447,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         <span>
           {COLLECTING_TEXT}
           <span className="num mt-1 block font-mono">
-            {Math.min(candles.length, MIN_CANDLES)}/{MIN_CANDLES} candles
+            {Math.min(realCount(candles), MIN_CANDLES)}/{MIN_CANDLES} candles
           </span>
         </span>
       </div>

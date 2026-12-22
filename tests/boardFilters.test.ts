@@ -121,10 +121,10 @@ test('chips read like settings and remove their filter', () => {
   const chips = activeChips(f);
   assert.deepEqual(
     chips.map((c) => c.text),
-    ['Hide: no trades 5m', 'Hide: traps', 'Filter: mcap ≥ $5K', 'Filter: has website'],
+    ['Hide: no trades 5m', 'Hide: traps', 'Hide: no market cap', 'Filter: mcap ≥ $5K', 'Filter: has website'],
   );
   assert.equal(chips.find((c) => c.id === 'r:mcK')!.field, 'mcK');
-  assert.equal(activeChips(removeChip(f, 'r:mcK')).length, 3);
+  assert.equal(activeChips(removeChip(f, 'r:mcK')).length, 4);
   assert.equal(removeChip(f, 'noTrades').hideNoTrades, false);
   assert.equal(activeChips(defaultColumn('graduated').filters).some((c) => c.text === 'Filter: mcap ≥ $5K'), true);
 });

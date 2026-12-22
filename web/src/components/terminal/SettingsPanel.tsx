@@ -42,6 +42,12 @@ export function SettingsPanel({ settings: s, onChange, onClose, onResetAll, onRe
           Values in
           <Seg label="Currency" value={s.unit} onChange={(v) => onChange({ ...s, unit: v })} options={[{ value: 'usd', label: 'USD' }, { value: 'sol', label: 'SOL' }]} />
         </div>
+        <Toggle
+          checked={s.holdOnHover}
+          onChange={(v) => onChange({ ...s, holdOnHover: v })}
+          label="Hold order while hovering"
+          hint="Cards stop re-sorting while your mouse is over a column, so nothing jumps under your cursor. Prices still update. Resumes when the mouse leaves, the window loses focus, or after 10 s without movement."
+        />
         <Toggle checked={s.flash} onChange={(v) => onChange({ ...s, flash: v })} label="Flash values when they change" hint="Off: values still update, without the 900 ms tint. Always off when your system asks for reduced motion." />
       </Section>
 

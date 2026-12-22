@@ -11,7 +11,7 @@
  * TileChart: the most recent candles that fit. PanChart (pop-up): pan, zoom, keyboard, hover and focus readout.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { buildCandles, candleMove, changeText, isFlat, layoutCandles, priceAt, MIN_CANDLES, rescaleFrom, spanText, StableRange, type Candle, type CandleBar, type History, type Range } from '../../lib/coinView';
+import { buildCandles, candleMove, changeText, fillCandles, isFlat, layoutCandles, priceAt, realCount, MIN_CANDLES, rescaleFrom, spanText, StableRange, type Candle, type CandleBar, type History, type Range } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { money, type Unit } from '../board/format';
 
@@ -45,6 +45,7 @@ export const candleMoney = (c: Candle, v: number, unit: Unit, solUsd: number | n
  */
 export function candleText(c: Candle, intervalMs: number, unit: Unit, solUsd: number | null, extra = ''): string {
   const m = (v: number) => candleMoney(c, v, unit, solUsd);
+  if (c.filled) return `${clock(c.t, intervalMs < 60_000)} · no change seen in this slot · shown at the previous close ${m(c.c)}${extra}`;
   const parts = [`${clock(c.t, intervalMs < 60_000)}`, `open ${m(c.o)}`, `high ${m(c.h)}`, `low ${m(c.l)}`, `close ${m(c.c)}`, changeText(candleMove(c))];
   if (c.k !== undefined) parts.push(`${c.k} trade${c.k === 1 ? '' : 's'}`);
   if (c.vol !== undefined) parts.push(`${c.vol < 10 ? c.vol.toFixed(2) : Math.round(c.vol)} SOL volume`);
@@ -86,6 +87,7 @@ function Bars({ bars, flat }: { bars: CandleBar[]; flat: boolean }) {
       {bars.map((b) => {
         const col = flat ? FLAT : b.up ? UP : DOWN;
         const cx = b.x + b.w / 2;
+        if (b.filled) return <rect key={b.i} x={b.x} y={b.bodyTop + b.bodyH / 2 - 0.75} width={b.w} height={1.5} fill={FLAT} />;
         return b.single ? (
           <rect key={b.i} x={cx - 0.75} y={b.bodyTop} width={1.5} height={Math.max(2, b.bodyH)} fill={col} />
         ) : (
@@ -161,14 +163,14 @@ function useSteadyLayout(
   candleW: number,
   gap: number,
   offset: number,
-  o: { tick: number; reset: string; log?: boolean; held?: Range | null; fit?: number },
+  o: { tick: number; reset: string; log?: boolean; held?: Range | null; fit?: number; even?: { min: number; max: number } },
 ) {
   const stable = useRef(new StableRange());
   if (!width) return null;
-  const first = layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, fit: o.fit });
+  const first = layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, fit: o.fit, even: o.even });
   if (!first || !first.bars.length) return first;
   const range = o.held ?? stable.current.update(first.target, o.tick, o.reset);
-  return range === first.target ? first : layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, range, fit: o.fit });
+  return range === first.target ? first : layoutCandles(candles, intervalMs, width, height, candleW, gap, offset, 3, { log: o.log, range, fit: o.fit, even: o.even });
 }
 
 // ── Tile ────────────────────────────────────────────────────────────────────
@@ -199,8 +201,10 @@ export function TileChart({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const candles = useMemo(() => (history ? buildCandles(history.runs, intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
-  const L = useSteadyLayout(candles, intervalMs, width, height, 7, 3, 0, { tick: ver, reset: String(intervalMs), fit: compact ? 12 : undefined });
+  // Empty slots filled with flat dashes at the previous close: candles side by side, 1 px apart, 3–10 px wide.
+  const candles = useMemo(() => (history ? fillCandles(buildCandles(history.runs, intervalMs), intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const real = realCount(candles);
+  const L = useSteadyLayout(candles, intervalMs, width, height, 3, 1, 0, { tick: ver, reset: String(intervalMs), even: { min: 3, max: 10 } });
   const flat = isFlat(history);
   const shownFrom = L?.firstVisible != null ? candles[L.firstVisible].t : null;
   const atStart = L && L.firstVisible === 0 && history;
@@ -224,8 +228,8 @@ export function TileChart({
   return (
     <div>
       <div ref={ref} className="relative" style={{ height }} aria-hidden onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
-        {candles.length < MIN_CANDLES ? (
-          <Collecting height={height} n={candles.length} compact={compact} />
+        {real < MIN_CANDLES ? (
+          <Collecting height={height} n={real} compact={compact} />
         ) : L ? (
           <svg width={width} height={height} className="absolute inset-0">
             <line x1={0} x2={width} y1={L.y(candles[candles.length - 1].c)} y2={L.y(candles[candles.length - 1].c)} stroke={compact ? 'rgb(var(--c-muted))' : 'rgb(var(--c-line-strong))'} strokeOpacity={compact ? 0.55 : 0.45} strokeWidth={0.75} strokeDasharray={compact ? '2 2' : undefined} />

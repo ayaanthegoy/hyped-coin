@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { BoardRow } from '../shared/types';
 import { defaultSetup } from '../web/src/lib/boardFilters';
-import { displayName, layoutCandles } from '../web/src/lib/coinView';
+import { displayName, fillCandles, layoutCandles, realCount } from '../web/src/lib/coinView';
 import { columnLists, feedEvents, flashDir, holdOrder, mergeFeed, nextAnnouncement, signalLineFor, signedPct, since, type FeedMemory } from '../web/src/lib/terminal';
 
 const NOW = Date.parse('2026-12-21T12:00:00Z');
@@ -70,9 +70,13 @@ test('column sorting: each column uses its own sort; active above quiet; traps h
   const setup = defaultSetup();
   setup.stretch.sort = 'mc';
   const two = [row({ mint: 'x', stage: 'stretch', mcUsd: 1 }), row({ mint: 'y', stage: 'stretch', mcUsd: 9 }), row({ mint: 'z', stage: 'stretch', mcUsd: null })];
+  const hid = columnLists(two, setup, '', NOW, noHistory, opts).stretch;
+  assert.deepEqual(hid.sorted.map((r) => r.mint), ['y', 'x'], 'no market cap: hidden by default');
+  assert.equal(hid.hidden.noMcap, 1);
+  setup.stretch.filters.hideNoMcap = false;
   assert.deepEqual(columnLists(two, setup, '', NOW, noHistory, opts).stretch.sorted.map((r) => r.mint), ['y', 'x', 'z']);
   setup.stretch.dir = 'asc';
-  assert.deepEqual(columnLists(two, setup, '', NOW, noHistory, opts).stretch.sorted.map((r) => r.mint), ['x', 'y', 'z'], 'ascending; no value stays last');
+  assert.deepEqual(columnLists(two, setup, '', NOW, noHistory, opts).stretch.sorted.map((r) => r.mint), ['x', 'y', 'z'], 'ascending; no market cap stays last');
   assert.deepEqual(columnLists(rows, defaultSetup(), 'n3', NOW, noHistory, opts).new.sorted.map((r) => r.mint), ['n3'], 'search');
 });
 
@@ -151,19 +155,26 @@ test('SIG line: current signal at the market cap where it fired; no line when th
   assert.equal(signalLineFor({ signal: 90, signalPeak: 90, signalPeakAt: new Date(fired).toISOString() }, []), null);
 });
 
-test('card candles: a few candles spread over the whole width (time spacing kept), at most the fit width', () => {
+test('card candles: empty slots filled with flat dashes; candles side by side, 1 px apart, 3–10 px wide', () => {
   const mk = (t: number, p: number) => ({ t, o: p, h: p, l: p, c: p + 1, n: 2, r: 1 });
-  const cs = [mk(0, 10), mk(30_000, 11), mk(120_000, 12)]; // span: 5 slots of 30 s
-  const fixed = layoutCandles(cs, 30_000, 250, 46, 7, 3)!;
-  assert.ok(fixed.bars[0].x > 190, 'fixed slots: the oldest candle sits near the right, most of the chart blank');
-  const fit = layoutCandles(cs, 30_000, 250, 46, 7, 3, 0, 3, { fit: 12 })!;
-  assert.ok(fit.bars[0].x < 30, `spread: the oldest candle starts at the left (x=${fit.bars[0].x.toFixed(1)})`);
-  assert.ok(fit.bars.every((b) => b.w <= 12 && b.w >= 7));
-  const gaps = fit.bars.slice(1).map((b, i) => b.x - fit.bars[i].x);
-  assert.ok(Math.abs(gaps[1] / gaps[0] - 3) < 0.01, 'a 90 s gap stays three times a 30 s gap');
-  // Enough candles to fill the width: unchanged.
-  const many = Array.from({ length: 40 }, (_, i) => mk(i * 30_000, 10 + i));
-  const a = layoutCandles(many, 30_000, 250, 46, 7, 3)!;
-  const b = layoutCandles(many, 30_000, 250, 46, 7, 3, 0, 3, { fit: 12 })!;
-  assert.deepEqual(b.bars.map((x) => x.x), a.bars.map((x) => x.x));
+  const cs = fillCandles([mk(0, 10), mk(30_000, 11), mk(120_000, 12)], 30_000); // 5 slots of 30 s
+  assert.deepEqual(cs.map((c) => (c.filled ? 'f' : 'c')).join(''), 'ccffc');
+  assert.equal(cs[2].o, 12, 'a filled slot sits at the previous close');
+  assert.equal(cs[2].h, cs[2].l);
+  assert.equal(realCount(cs), 3);
+  const few = layoutCandles(cs, 30_000, 250, 46, 3, 1, 0, 3, { even: { min: 3, max: 10 } })!;
+  assert.ok(few.bars.every((b) => b.w === 10), 'few candles: capped at the maximum width');
+  const steps = few.bars.slice(1).map((b, i) => b.x - few.bars[i].x);
+  assert.ok(steps.every((d) => Math.abs(d - 11) < 1e-9), 'evenly spaced: width + 1 px gap');
+  assert.ok(Math.abs(few.bars.at(-1)!.x + 10 + 0.5 - 250) < 1, 'newest at the right edge');
+  assert.equal(few.bars.filter((b) => b.filled).length, 2);
+  const many = fillCandles(Array.from({ length: 50 }, (_, i) => mk(i * 30_000, 10 + i)), 30_000);
+  const fit = layoutCandles(many, 30_000, 250, 46, 3, 1, 0, 3, { even: { min: 3, max: 10 } })!;
+  assert.ok(Math.abs(fit.bars[0].w - 4) < 1e-9, '50 candles in 250 px: 4 px wide + 1 px gap');
+  assert.equal(fit.bars.length, 50, 'all fit');
+  const lots = fillCandles(Array.from({ length: 200 }, (_, i) => mk(i * 30_000, 10)), 30_000);
+  const L = layoutCandles(lots, 30_000, 250, 46, 3, 1, 0, 3, { even: { min: 3, max: 10 } })!;
+  assert.equal(L.bars[0].w, 3, 'too many: minimum width, latest shown');
+  assert.equal(L.bars.length, 62);
+  assert.equal(fillCandles([mk(0, 1), mk(30_000 * 1000, 1)], 30_000, 600).length, 602, 'long gaps fill at most 600 slots');
 });

@@ -341,8 +341,31 @@ export type Candle = {
   vol?: number;
   /** Any part from the server (before this page was open): which kind (snapshots win, they are the coarser). */
   src?: ServerSrc;
+  /** A slot with no sample, drawn as a flat dash at the previous close so the chart stays continuous (fillCandles). */
+  filled?: true;
 };
 export const MIN_CANDLES = 2;
+
+/**
+ * Candles with every empty slot between two candles filled by a flat candle at the previous close (`filled`), so
+ * candles sit evenly side by side like a trading chart. Nothing new is claimed: a filled slot only says no change
+ * was seen there. Very long gaps fill at most `maxFill` slots (the most recent ones before the next candle).
+ */
+export function fillCandles(candles: readonly Candle[], intervalMs: number, maxFill = 600): Candle[] {
+  const out: Candle[] = [];
+  for (const c of candles) {
+    const prev = out[out.length - 1];
+    if (prev) {
+      const missing = Math.round((c.t - prev.t) / intervalMs) - 1;
+      for (let k = Math.max(1, missing - maxFill + 1); k <= missing; k++) {
+        out.push({ t: prev.t + k * intervalMs, o: prev.c, h: prev.c, l: prev.c, c: prev.c, n: 0, r: prev.r, filled: true });
+      }
+    }
+    out.push(c);
+  }
+  return out;
+}
+export const realCount = (candles: readonly Candle[]) => candles.reduce((n, c) => n + (c.filled ? 0 : 1), 0);
 
 /**
  * Candles from runs. A run's samples are spread evenly from t0 to t1 (n of them); a candle is made only for an
@@ -405,6 +428,8 @@ export interface CandleBar {
   clipBottom: boolean;
   /** Body far bigger than the rest in view (over 4× the typical body): allowed to widen the range only a little. */
   big: boolean;
+  /** No sample in this slot: a flat dash at the previous close. */
+  filled: boolean;
 }
 
 /** A price range in scale space (the price itself, or its logarithm on a log scale). */
@@ -516,9 +541,9 @@ export function layoutCandles(
   gap: number,
   offset = 0,
   pad = 3,
-  opts: { range?: Range | null; log?: boolean; fit?: number } = {},
+  opts: { range?: Range | null; log?: boolean; fit?: number; even?: { min: number; max: number } } = {},
 ): CandleLayout | null {
-  if (candles.length < MIN_CANDLES) return null;
+  if (realCount(candles) < MIN_CANDLES) return null;
   const log = Boolean(opts.log);
   const f = log ? Math.log : (v: number) => v;
   let slot = candleW + gap;
@@ -534,6 +559,14 @@ export function layoutCandles(
       cw = Math.min(opts.fit, Math.max(candleW, slot * 0.6));
       g = slot - cw;
     }
+  }
+  // even (cards, filled candles): candles side by side with a `gap` px gap, as wide as the width allows for the
+  // candles we have, between `min` and `max` px. Few candles stop at `max` and sit at the right; many show the latest.
+  if (opts.even && offset === 0) {
+    const span = Math.round((tEnd - candles[0].t) / intervalMs) + 1;
+    cw = Math.min(opts.even.max, Math.max(opts.even.min, widthPx / span - gap));
+    g = gap;
+    slot = cw + g;
   }
   const slots = Math.max(1, Math.floor(widthPx / slot + 1e-6));
   // Slot index from the right: 0 = newest interval.
@@ -570,6 +603,7 @@ export function layoutCandles(
       clipTop: wt < 0,
       clipBottom: wb > heightPx,
       big: big.has(j),
+      filled: Boolean(c.filled),
     };
   });
   const inv = (s: number) => (log ? Math.exp(s) : s);

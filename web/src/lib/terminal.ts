@@ -90,9 +90,9 @@ export function columnLists(
     const sorter = SORTS.find((x) => x.key === c.sort) ?? SORTS[0];
     const sign = c.dir === 'asc' ? -1 : 1;
     const traps: TrapCounts = { 'red-flag': 0, collapsed: 0 };
-    const hidden: HiddenCounts = { trap: 0, noTrades: 0, flat: 0, filter: 0 };
+    const hidden: HiddenCounts = { trap: 0, noMcap: 0, noTrades: 0, flat: 0, filter: 0 };
     const quiet = new Set<string>();
-    const kept: { r: BoardRow; k: number | null; i: number }[] = [];
+    const kept: { r: BoardRow; k: number | null; i: number; noMc: number }[] = [];
     inStage.forEach((r, i) => {
       const h = historyOf(r.mint);
       const ctx: RowContext = { now, trades: trades5m(r, h, now, o.feedUp, o.gap), flat: flat5m(h, now, o.gap), history: h, safetyLocked: o.safetyLocked };
@@ -105,9 +105,10 @@ export function columnLists(
       }
       if (q && !matchesQuery(q, [r.name, r.symbol, r.mint])) return;
       if (ctx.trades === 'no') quiet.add(r.mint);
-      kept.push({ r, k: sorter.get(r, ctx), i });
+      kept.push({ r, k: sorter.get(r, ctx), i, noMc: r.mcUsd === null ? 1 : 0 });
     });
-    kept.sort((x, y) => (x.k === null ? (y.k === null ? x.i - y.i : 1) : y.k === null ? -1 : sign * (y.k - x.k) || x.i - y.i));
+    // Coins without a market cap always go after every coin with one (any sort, either direction); then no value last.
+    kept.sort((x, y) => x.noMc - y.noMc || (x.k === null ? (y.k === null ? x.i - y.i : 1) : y.k === null ? -1 : sign * (y.k - x.k) || x.i - y.i));
     out[s.key] = { sorted: kept.map((x) => x.r), total: inStage.length, traps, hidden, quiet };
   }
   return out;
@@ -219,4 +220,36 @@ export function signalLineFor(
   if (!Number.isFinite(t)) return null;
   const at = runs.find((r) => r.t0 <= t && t <= r.t1) ?? [...runs].reverse().find((r) => r.t1 <= t && t - r.t1 <= 120_000);
   return at ? { p: at.p, label: `SIG ${sig}` } : null;
+}
+
+/**
+ * How many chips fit in `lines` rows (round 3): all of them if they do; otherwise as many as fit with a "+N more"
+ * button of width `moreW` after them on the last row (zero is allowed when even one doesn't fit).
+ */
+export function chipsThatFit(widths: readonly number[], avail: number, gap: number, moreW: number, lines = 1): number {
+  // Pack chips into rows; `extra` reserves room at the end of the last row.
+  const pack = (n: number, extra: number) => {
+    let row = 1;
+    let x = 0;
+    for (let i = 0; i < n; i++) {
+      const w = widths[i];
+      if (w > avail) return false; // never fits, even alone on a row
+      const need = x === 0 ? w : x + gap + w;
+      if (need <= avail) x = need;
+      else {
+        row++;
+        x = w;
+      }
+      if (row > lines) return false;
+    }
+    if (extra) {
+      const need = x === 0 ? extra : x + gap + extra;
+      if (need > avail && ++row > lines) return false;
+    }
+    return true;
+  };
+  if (pack(widths.length, 0)) return widths.length;
+  let k = widths.length - 1;
+  while (k > 0 && !pack(k, moreW)) k--;
+  return k;
 }

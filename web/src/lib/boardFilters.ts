@@ -79,6 +79,8 @@ export interface Filters {
   hideFlat: boolean;
   /** Hide red-flag and collapsed coins (on by default). */
   hideTraps: boolean;
+  /** Hide coins the board sends without a market cap (on by default): they can't be charted or compared. */
+  hideNoMcap: boolean;
   hideUntested: boolean;
   /** Hide coins without a safety result (only when the plan includes safety). */
   hideUnchecked: boolean;
@@ -100,6 +102,7 @@ export const emptyFilters = (): Filters => ({
   hideNoTrades: true,
   hideFlat: false,
   hideTraps: true,
+  hideNoMcap: true,
   hideUntested: false,
   hideUnchecked: false,
   mayhem: 'any',
@@ -117,14 +120,15 @@ export function tgCount(r: BoardRow, trustMin: number | null): number {
   return trustMin === null ? calls.length : calls.filter((c) => c.trust !== null && c.trust >= trustMin).length;
 }
 
-export type HideReason = 'trap' | 'noTrades' | 'flat' | 'filter';
+export type HideReason = 'trap' | 'noMcap' | 'noTrades' | 'flat' | 'filter';
 
 /**
- * Why a row is hidden by these filters, or null when it is shown. Order: traps, then no trades, then flat, then the
- * rest, so each hidden coin is counted once, under the first reason.
+ * Why a row is hidden by these filters, or null when it is shown. Order: traps, no market cap, no trades, flat, then
+ * the rest, so each hidden coin is counted once, under the first reason.
  */
 export function hiddenBy(r: BoardRow, f: Filters, c: RowContext): HideReason | null {
   if (f.hideTraps && trapReason(r)) return 'trap';
+  if (f.hideNoMcap && r.mcUsd === null) return 'noMcap';
   if (f.hideNoTrades && c.trades === 'no') return 'noTrades';
   if (f.hideFlat && c.trades === 'unknown' && c.flat) return 'flat';
   return passesRest(r, f, c) ? null : 'filter';
@@ -143,7 +147,8 @@ function passesRest(r: BoardRow, f: Filters, c: RowContext): boolean {
       continue;
     }
     if (rg.min !== null && v < rg.min) return false;
-    if (rg.max !== null && v > rg.max) return false;
+    // Age max is "younger than" (age < 1h); every other maximum includes its value.
+    if (rg.max !== null && (field.key === 'ageMin' ? v >= rg.max : v > rg.max)) return false;
   }
   if (f.signalMin > 0 && (activeTier(r, c.now) ?? 0) < f.signalMin) return false;
   if (f.tgMin !== null && tgCount(r, f.tgTrustMin) < f.tgMin) return false;
@@ -167,7 +172,7 @@ function passesRest(r: BoardRow, f: Filters, c: RowContext): boolean {
 const fmtK = (k: number) => (k >= 1000 ? `$${+(k / 1000).toFixed(2)}M` : `$${+k.toFixed(2)}K`);
 function boundText(key: RangeKey, v: number): string {
   if (key === 'mcK' || key === 'vol5mK') return fmtK(v);
-  if (key === 'ageMin') return v >= 60 && v % 60 === 0 ? `${v / 60} h` : `${v} min`;
+  if (key === 'ageMin') return v >= 60 && v % 60 === 0 ? `${v / 60}h` : `${v} min`;
   const f = RANGE_FIELDS.find((x) => x.key === key)!;
   return f.unit === '%' ? `${v}%` : f.unit === '×' ? `${v}×` : f.unit === 'SOL' ? `${v} SOL` : String(v);
 }
@@ -182,6 +187,7 @@ export function activeChips(f: Filters): { id: string; text: string; field: stri
   if (f.hideNoTrades) out.push({ id: 'noTrades', text: 'Hide: no trades 5m', field: 'activity' });
   if (f.hideFlat) out.push({ id: 'flat', text: 'Hide: flat mcap 5m', field: 'activity' });
   if (f.hideTraps) out.push({ id: 'traps', text: 'Hide: traps', field: 'traps' });
+  if (f.hideNoMcap) out.push({ id: 'noMcap', text: 'Hide: no market cap', field: 'traps' });
   if (f.signalMin) out.push({ id: 'signal', text: `Filter: signal ≥ ${f.signalMin}`, field: 'signal' });
   for (const field of RANGE_FIELDS) {
     const rg = f.ranges[field.key];
@@ -192,7 +198,7 @@ export function activeChips(f: Filters): { id: string; text: string; field: stri
         ? `${n} ${boundText(field.key, rg.min)}–${boundText(field.key, rg.max)}`
         : rg.min !== null
           ? `${n} ≥ ${boundText(field.key, rg.min)}`
-          : `${n} ≤ ${boundText(field.key, rg.max!)}`;
+          : `${n} ${field.key === 'ageMin' ? '<' : '≤'} ${boundText(field.key, rg.max!)}`;
     out.push({ id: `r:${field.key}`, text: `Filter: ${text}`, field: field.key });
   }
   if (f.tgMin !== null) out.push({ id: 'tg', text: `Filter: TG calls ≥ ${f.tgMin}${f.tgTrustMin !== null ? ` (trust ≥ ${f.tgTrustMin})` : ''}`, field: 'telegram' });
@@ -215,6 +221,7 @@ export function removeChip(f: Filters, id: string): Filters {
   else if (id === 'noTrades') n.hideNoTrades = false;
   else if (id === 'flat') n.hideFlat = false;
   else if (id === 'traps') n.hideTraps = false;
+  else if (id === 'noMcap') n.hideNoMcap = false;
   else if (id === 'signal') n.signalMin = 0;
   else if (id === 'tg') {
     n.tgMin = null;
@@ -272,7 +279,10 @@ export const defaultColumn = (k: ColumnKey): ColumnSetup =>
   k === 'graduated'
     ? // Mayhem-mode coins often graduate with a few dollars of liquidity; a visible, removable default hides that dust.
       { filters: { ...emptyFilters(), ranges: { mcK: { min: 5, max: null } } }, sort: 'live', dir: 'desc' }
-    : { filters: emptyFilters(), sort: 'live', dir: 'desc' };
+    : k === 'new'
+      ? // "New" = still on the curve under 75%, at any age; a visible, removable default keeps it to coins under 1 hour.
+        { filters: { ...emptyFilters(), ranges: { ageMin: { min: null, max: 60 } } }, sort: 'live', dir: 'desc' }
+      : { filters: emptyFilters(), sort: 'live', dir: 'desc' };
 
 export const defaultSetup = (): BoardSetup => ({ new: defaultColumn('new'), stretch: defaultColumn('stretch'), graduated: defaultColumn('graduated') });
 
@@ -302,6 +312,7 @@ export function normaliseColumn(c: Partial<ColumnSetup> | undefined, k: ColumnKe
       hideNoTrades: bool(f.hideNoTrades, e.hideNoTrades),
       hideFlat: bool(f.hideFlat, e.hideFlat),
       hideTraps: bool(f.hideTraps, e.hideTraps),
+      hideNoMcap: bool(f.hideNoMcap, e.hideNoMcap),
       hideUntested: bool(f.hideUntested, false),
       hideUnchecked: bool(f.hideUnchecked, false),
       mayhem: f.mayhem === 'only' || f.mayhem === 'hide' ? f.mayhem : 'any',

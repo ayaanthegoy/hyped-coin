@@ -228,3 +228,52 @@ test('chart: collapse marker at the first close 80% below the high, else none', 
   assert.equal(collapseAt([cdl(0, 10), cdl(1, 100), cdl(2, 30)]), null, 'only a 70% fall on the chart');
   assert.equal(collapseAt([cdl(0, 1, 100), cdl(1, 20)]), 1, 'uses the high, not the close');
 });
+
+// ── Round 3 ─────────────────────────────────────────────────
+import { activeChips, defaultColumn, defaultSetup, emptyFilters, hiddenBy } from '../web/src/lib/boardFilters';
+import { chipsThatFit, columnLists } from '../web/src/lib/terminal';
+
+test('round 3: New defaults to age < 1h (strict), shown as a chip; other columns unchanged', () => {
+  const f = defaultColumn('new').filters;
+  assert.ok(activeChips(f).some((c) => c.text === 'Filter: age < 1h'));
+  const ctx = { now: NOW, trades: 'yes' as const, flat: false };
+  assert.equal(hiddenBy(row({ mint: 'a', mcUsd: 5_000, createdAt: NOW - 59 * MIN }), f, ctx), null);
+  assert.equal(hiddenBy(row({ mint: 'a', mcUsd: 5_000, createdAt: NOW - 60 * MIN }), f, ctx), 'filter', 'exactly 1 h is not "under 1 h"');
+  assert.ok(!activeChips(defaultColumn('stretch').filters).some((c) => c.text.includes('age')));
+});
+
+test('round 3: no market cap hidden by default (counted), and always sorted after coins with one', () => {
+  assert.equal(emptyFilters().hideNoMcap, true);
+  const rows = [
+    row({ mint: 'nomc-sig', mcUsd: null, signal: 60, signalPeak: 60, signalAt: iso(NOW - MIN), createdAt: NOW - 5 * MIN }),
+    row({ mint: 'small', mcUsd: 3_000, change5m: 1, createdAt: NOW - 5 * MIN }),
+    row({ mint: 'big', mcUsd: 50_000, change5m: 1, createdAt: NOW - 6 * MIN }),
+  ];
+  const opts = { feedUp: true, gap: 10_000 };
+  const L = columnLists(rows, defaultSetup(), '', NOW, () => undefined, opts);
+  assert.deepEqual(L.new.sorted.map((r) => r.mint), ['small', 'big']);
+  assert.equal(L.new.hidden.noMcap, 1);
+  for (const sort of ['live', 'mc', 'age', 'buyers', 'curve'] as const) {
+    for (const dir of ['desc', 'asc'] as const) {
+      const s = defaultSetup();
+      s.new = { ...s.new, sort, dir, filters: { ...s.new.filters, hideNoMcap: false } };
+      const order = columnLists(rows, s, '', NOW, () => undefined, opts).new.sorted.map((r) => r.mint);
+      assert.equal(order.at(-1), 'nomc-sig', `${sort} ${dir}: no market cap last, even with a signal`);
+    }
+  }
+});
+
+test('round 3: chips that fit on one line, else "+N more"', () => {
+  assert.equal(chipsThatFit([100, 100, 100, 100], 210, 4, 60, 2), 4, 'two lines: 2 + 2 fit');
+  assert.equal(chipsThatFit([100, 100, 100, 100, 100], 210, 4, 60, 2), 3, 'two lines: 2 + 1 + "+2 more"');
+  assert.equal(chipsThatFit([50, 50, 50], 158, 4, 60), 3, 'all fit exactly');
+  assert.equal(chipsThatFit([50, 50, 50, 50], 158, 4, 60), 1, 'one chip + "+3 more"');
+  assert.equal(chipsThatFit([200], 100, 4, 60), 0, 'nothing fits: only "+1 more"');
+  assert.equal(chipsThatFit([], 100, 4, 60), 0);
+});
+
+test('round 3: "Hold order while hovering" is on by default and saved', () => {
+  assert.equal(defaultSettings().holdOnHover, true);
+  assert.equal(parseSettings(JSON.stringify({ holdOnHover: false })).holdOnHover, false);
+  assert.equal(parseSettings(JSON.stringify({ holdOnHover: 'x' })).holdOnHover, true);
+});

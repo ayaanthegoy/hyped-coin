@@ -40,8 +40,8 @@ import { CoinPopup } from './CoinPopup';
 import { CoinTable } from './CoinTable';
 import { decodeView, defaultView, encodeView as enc, type ViewSetup } from './viewSetup';
 
-/** v3 (round 2, 21 Dec): per-column activity, traps and signal filters; older saved setups are not reused. */
-const SETUP_KEY = 'hc-board-setup-v3';
+/** v4 (round 3, 22 Dec): New defaults to age < 1h, and "Hide: no market cap"; older saved setups are not reused. */
+const SETUP_KEY = 'hc-board-setup-v4';
 const VIEW_KEY = 'hc-board-view-v3';
 const PRESETS_KEY = 'hc-board-presets-v2';
 const TABLE_STEP = 100;
@@ -272,6 +272,7 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
       frozen,
       orderRef: orders.current[k],
       watchOnly: view.watchOnly,
+      holdOnHover: settings.holdOnHover,
     };
   };
 

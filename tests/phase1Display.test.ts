@@ -117,9 +117,11 @@ test('8. full and partial contract addresses, and @handles', () => {
 });
 test('8. board search uses the same matcher', () => {
   const r = baseRow({ name: 'The Trench 100', symbol: 'T100', socials: { x: 'https://x.com/trench100sol', telegram: null, web: null } });
-  assert.ok(matches(r, { ...emptyFilters(), include: 'T100' }, Date.now()));
-  assert.ok(matches(r, { ...emptyFilters(), include: '@trench100sol' }, Date.now()));
-  assert.ok(!matches(r, { ...emptyFilters(), exclude: '$t100' }, Date.now()));
+  const c = { now: Date.now(), trades: 'yes' as const, flat: false };
+  const f = { ...emptyFilters(), hideNoMcap: false };
+  assert.ok(matches(r, { ...f, include: 'T100' }, c));
+  assert.ok(matches(r, { ...f, include: '@trench100sol' }, c));
+  assert.ok(!matches(r, { ...f, exclude: '$t100' }, c));
 });
 
 import { capNote } from '../web/src/lib/display';

@@ -13,7 +13,7 @@ import type { BoardRow } from '../../../../shared/types';
 import { activeChips, type ColumnKey, type ColumnSetup } from '../../lib/boardFilters';
 import { activeTier, coinState, displayName, type History } from '../../lib/coinView';
 import type { Density } from '../../lib/settings';
-import { holdOrder, type ColumnList } from '../../lib/terminal';
+import { chipsThatFit, holdOrder, type ColumnList } from '../../lib/terminal';
 import { cn } from '../../ui/cn';
 import type { Unit } from '../board/format';
 import { CoinCard, type CardAction } from './CoinCard';
@@ -62,6 +62,8 @@ export interface ColumnProps {
   orderRef: { current: string[] | null };
   /** Watchlist view: an empty column says so. */
   watchOnly?: boolean;
+  /** Settings → "Hold order while hovering" (on by default). Keyboard focus always holds the order. */
+  holdOnHover?: boolean;
 }
 
 export const ACTIONS: { key: CardAction; label: (watched: boolean) => string }[] = [
@@ -106,9 +108,108 @@ function CardMenu({ at, row, watched, onPick, onClose }: { at: { x: number; y: n
   );
 }
 
+type ChipItem = { id: string; text: string; field: string };
+const CHIP_GAP = 4;
+const chipCls = 'inline-flex shrink-0 items-center rounded-chip border border-line-strong font-mono text-2xs text-muted';
+
+/**
+ * The active filters on up to two lines. When they don't all fit, the ones that do are shown and the rest collapse into
+ * "+N more", which opens the filters panel. Widths come from an invisible copy of every chip (not focusable).
+ */
+function ChipRow({ chips: all, label, countOf, onEdit, onRemove, onMore }: { chips: ChipItem[]; label: string; countOf: (id: string) => number; onEdit: (field: string) => void; onRemove: (id: string) => void; onMore: () => void }) {
+  // The column's own filters (age < 1h, mcap ≥ $5K, …) first, then the hide toggles every column shares.
+  const chips = [...all.filter((c) => c.text.startsWith('Filter:')), ...all.filter((c) => !c.text.startsWith('Filter:'))];
+  const box = useRef<HTMLDivElement>(null);
+  const measure = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(chips.length);
+  const text = (c: ChipItem) => `${c.text}${countOf(c.id) ? ` (${countOf(c.id)})` : ''}`;
+  const key = chips.map(text).join('|');
+  useEffect(() => {
+    const el = box.current;
+    const m = measure.current;
+    if (!el || !m) return;
+    const calc = () => {
+      const items = Array.from(m.children) as HTMLElement[];
+      const more = items.pop();
+      setFit(chipsThatFit(items.map((x) => x.offsetWidth), el.clientWidth, CHIP_GAP, more?.offsetWidth ?? 70, 2));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [key]);
+  const shown = chips.slice(0, fit);
+  const rest = chips.length - shown.length;
+  return (
+    <div className="px-3 pb-1.5">
+      <div ref={box} className="relative">
+      <div ref={measure} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap">
+        {chips.map((c) => (
+          <span key={c.id} className={chipCls}>
+            <span className="h-[22px] pl-1.5 pr-1 leading-[22px]">{text(c)}</span>
+            <span className="h-[22px] border-l border-line-strong px-1 leading-[22px]">✕</span>
+          </span>
+        ))}
+        <span className={cn(chipCls, 'h-[22px] px-1.5')}>+{chips.length} more</span>
+      </div>
+      <ul aria-label={label} className="flex max-h-[52px] flex-wrap gap-1 overflow-hidden">
+        {shown.map((c) => (
+          <li key={c.id} className={chipCls}>
+            <button type="button" onClick={() => onEdit(c.field)} title={`Edit: ${c.text}`} className="tap h-[22px] whitespace-nowrap pl-1.5 pr-1 hover:text-fg">
+              {text(c)}
+            </button>
+            <button type="button" onClick={() => onRemove(c.id)} aria-label={`Remove: ${c.text}`} title="Remove this filter" className="tap h-[22px] border-l border-line-strong px-1 hover:text-fg">
+              ✕
+            </button>
+          </li>
+        ))}
+        {rest > 0 && (
+          <li className="shrink-0">
+            <button type="button" onClick={onMore} title={chips.slice(fit).map((c) => text(c)).join(' · ')} className={cn(chipCls, 'tap h-[22px] px-1.5 text-fg-2 hover:border-line-input hover:text-fg')}>
+              +{rest} more
+            </button>
+          </li>
+        )}
+      </ul>
+      </div>
+    </div>
+  );
+}
+
+const IDLE_MS = 10_000;
+
 function ColumnView(p: ColumnProps) {
-  const { stage, title, hint, list, setup, byMint, lastRows, history, openedAt, now, unit, solUsd, safetyLocked, onOpen, onFilters, onRemoveChip, onClearFilters, onAction, watched, density, candleMs, header = true, frozen, orderRef, watchOnly } = p;
-  const [hover, setHover] = useState(false);
+  const { stage, title, hint, list, setup, byMint, lastRows, history, openedAt, now, unit, solUsd, safetyLocked, onOpen, onFilters, onRemoveChip, onClearFilters, onAction, watched, density, candleMs, header = true, frozen, orderRef, watchOnly, holdOnHover = true } = p;
+  const [hover, setHoverState] = useState(false);
+  const hoverRef = useRef(false);
+  const idle = useRef<number | undefined>(undefined);
+  const setHover = useCallback((on: boolean) => {
+    if (hoverRef.current !== on) {
+      hoverRef.current = on;
+      setHoverState(on);
+    }
+    window.clearTimeout(idle.current);
+    // Hold for at most 10 s without pointer movement over the column.
+    if (on) idle.current = window.setTimeout(() => setHover(false), IDLE_MS);
+  }, []);
+  // The pointer can leave without a pointerleave (to another app, out of the window): resume on window blur, when the
+  // pointer leaves the document, or when the page is hidden.
+  useEffect(() => {
+    const off = () => setHover(false);
+    const offIfHidden = () => document.hidden && off();
+    window.addEventListener('blur', off);
+    document.documentElement.addEventListener('mouseleave', off);
+    document.addEventListener('visibilitychange', offIfHidden);
+    return () => {
+      window.removeEventListener('blur', off);
+      document.documentElement.removeEventListener('mouseleave', off);
+      document.removeEventListener('visibilitychange', offIfHidden);
+      window.clearTimeout(idle.current);
+    };
+  }, [setHover]);
+  useEffect(() => {
+    if (!holdOnHover) setHover(false);
+  }, [holdOnHover, setHover]);
   const [focusIn, setFocusIn] = useState(false);
   const [limit, setLimit] = useState(STEP);
   const [menu, setMenu] = useState<{ mint: string; at: { x: number; y: number }; back: HTMLElement | null } | null>(null);
@@ -121,7 +222,8 @@ function ColumnView(p: ColumnProps) {
     .filter((r): r is BoardRow => Boolean(r));
   const chips = activeChips(setup.filters);
   const listRef = useRef<HTMLUListElement>(null);
-  const hiddenTotal = list.hidden.trap + list.hidden.noTrades + list.hidden.flat + list.hidden.filter;
+  const hiddenTotal = list.hidden.trap + list.hidden.noMcap + list.hidden.noTrades + list.hidden.flat + list.hidden.filter;
+  const countOf = (id: string) => (id === 'noTrades' ? list.hidden.noTrades : id === 'traps' ? list.hidden.trap : id === 'flat' ? list.hidden.flat : id === 'noMcap' ? list.hidden.noMcap : 0);
 
   const openMenu = useCallback((mint: string, at: { x: number; y: number }, back: HTMLElement | null) => setMenu({ mint, at, back }), []);
   const closeMenu = useCallback(() => {
@@ -166,6 +268,7 @@ function ColumnView(p: ColumnProps) {
   const why = [
     list.hidden.noTrades && `${list.hidden.noTrades} with no trades in 5 min`,
     list.hidden.flat && `${list.hidden.flat} with a flat market cap`,
+    list.hidden.noMcap && `${list.hidden.noMcap} with no market cap`,
     list.hidden.trap && `${list.hidden.trap} traps`,
     list.hidden.filter && `${list.hidden.filter} by your other filters`,
   ].filter(Boolean);
@@ -174,7 +277,8 @@ function ColumnView(p: ColumnProps) {
     <section
       aria-labelledby={`col-${stage}`}
       className="flex min-h-0 min-w-0 flex-col border-r border-line last:border-r-0"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+      onPointerEnter={(e) => holdOnHover && e.pointerType === 'mouse' && setHover(true)}
+      onPointerMove={(e) => holdOnHover && e.pointerType === 'mouse' && setHover(true)}
       onPointerLeave={() => setHover(false)}
       onFocus={() => setFocusIn(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFocusIn(false)}
@@ -190,8 +294,15 @@ function ColumnView(p: ColumnProps) {
           </span>
           <span className="ml-auto flex items-center gap-1">
             {paused && !frozen && (
-              <Chip tone="signal" title="Order held while your pointer or focus is in this column; values still update">
-                paused
+              <Chip
+                tone="signal"
+                title={
+                  hover
+                    ? 'Cards stop re-sorting while your mouse is over this column, so nothing jumps under your cursor. Prices still update.'
+                    : 'Cards stop re-sorting while keyboard focus is in this column, so nothing moves under the focused card. Prices still update.'
+                }
+              >
+                {hover ? 'Order held · hovering' : 'Order held · focus'}
               </Chip>
             )}
             <button
@@ -205,19 +316,7 @@ function ColumnView(p: ColumnProps) {
           </span>
         </div>
         {chips.length > 0 && (
-          <ul aria-label={`Active filters for ${title}`} className="flex gap-1 overflow-x-auto px-3 pb-1.5 [scrollbar-width:none]">
-            {chips.map((c) => (
-              <li key={c.id} className="inline-flex shrink-0 items-center rounded-chip border border-line-strong font-mono text-2xs text-muted">
-                <button type="button" onClick={() => onFilters(stage, c.field)} title={`Edit: ${c.text}`} className="tap h-[22px] whitespace-nowrap pl-1.5 pr-1 hover:text-fg">
-                  {c.text}
-                  {c.id === 'noTrades' && list.hidden.noTrades ? ` (${list.hidden.noTrades})` : c.id === 'traps' && list.hidden.trap ? ` (${list.hidden.trap})` : c.id === 'flat' && list.hidden.flat ? ` (${list.hidden.flat})` : ''}
-                </button>
-                <button type="button" onClick={() => onRemoveChip(stage, c.id)} aria-label={`Remove: ${c.text}`} title="Remove this filter" className="tap h-[22px] border-l border-line-strong px-1 hover:text-fg">
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ChipRow chips={chips} label={`Active filters for ${title}`} countOf={countOf} onEdit={(field) => onFilters(stage, field)} onRemove={(id) => onRemoveChip(stage, id)} onMore={() => onFilters(stage, null)} />
         )}
       </div>
       <ul ref={listRef} data-column={stage} aria-label={`${title} coins`} onKeyDown={onKey} className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-2">

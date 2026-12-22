@@ -22,6 +22,8 @@ export interface Settings {
   unit: 'usd' | 'sol';
   sound: { on: boolean; volume: number };
   flash: boolean;
+  /** Cards stop re-sorting while the mouse is over a column (on by default). */
+  holdOnHover: boolean;
   hiddenCoins: HiddenCoin[];
 }
 
@@ -38,6 +40,7 @@ export const defaultSettings = (): Settings => ({
   unit: 'usd',
   sound: { on: true, volume: 0.5 },
   flash: true,
+  holdOnHover: true,
   hiddenCoins: [],
 });
 
@@ -60,6 +63,7 @@ export function parseSettings(text: string | null, legacyUnit: string | null = n
       unit: v.unit === 'sol' ? 'sol' : v.unit === 'usd' ? 'usd' : d.unit,
       sound: { on: typeof v.sound?.on === 'boolean' ? v.sound.on : true, volume: vol },
       flash: typeof v.flash === 'boolean' ? v.flash : true,
+      holdOnHover: typeof v.holdOnHover === 'boolean' ? v.holdOnHover : true,
       hiddenCoins: Array.isArray(v.hiddenCoins)
         ? v.hiddenCoins.filter((h): h is HiddenCoin => Boolean(h) && typeof h.mint === 'string' && typeof h.name === 'string').slice(-500)
         : [],

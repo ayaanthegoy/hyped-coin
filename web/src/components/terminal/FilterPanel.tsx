@@ -237,8 +237,15 @@ export function FilterPanel({
         />
       </Section>
 
-      <Section title="Traps" id="traps">
+      <Section title="Traps and missing market cap" id="traps">
         <Toggle checked={f.hideTraps} onChange={(v) => set({ hideTraps: v })} label="Hide traps" hint="Coins with red flags (safety grade red) and coins that collapsed 80%+ from their peak." count={f.hideTraps ? list.hidden.trap : null} />
+        <Toggle
+          checked={f.hideNoMcap}
+          onChange={(v) => set({ hideNoMcap: v })}
+          label="Hide coins with no market cap"
+          hint="The board sends some coins without a market cap (mostly mayhem-mode coins, and untraded coins DexScreener has no price for). They can't be charted or compared. Shown or not, they always sort after coins with one."
+          count={f.hideNoMcap ? list.hidden.noMcap : null}
+        />
       </Section>
 
       <Section title="Signal" id="signal">
