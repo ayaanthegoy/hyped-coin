@@ -69,13 +69,13 @@ function IconStar({ filled }: { filled: boolean }) {
   );
 }
 
-/** Hover / focus action row: each button says what it does. Above the card's stretched open-button. */
+/** Hover / focus action row over the card's bottom line (name, price and signal stay visible); each button says what it does. */
 function Actions({ row, watched, onAction }: { row: BoardRow; watched: boolean; onAction: CardProps['onAction'] }) {
   const b = 'tap inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-chip border border-line-strong bg-surface-2 px-1.5 font-sans text-2xs text-fg-2 hover:border-line-input hover:text-fg';
   const name = displayName(row);
   return (
-    <div className="pointer-events-none absolute right-2 top-1.5 z-10 flex gap-1 opacity-0 transition-opacity duration-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 motion-reduce:transition-none">
-      <button type="button" className={b} aria-pressed={watched} aria-label={watched ? `Stop watching ${name}` : `Watch ${name}`} onClick={() => onAction('watch', row)}>
+    <div className="pointer-events-none absolute bottom-1 right-1.5 z-10 flex gap-1 rounded bg-surface p-0.5 opacity-0 transition-opacity duration-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 motion-reduce:transition-none">
+      <button type="button" className={b} aria-pressed={watched} aria-label={watched ? `Watching ${name} (press to stop)` : `Watch ${name}`} onClick={() => onAction('watch', row)}>
         <IconStar filled={watched} />
         {watched ? 'Watching' : 'Watch'}
       </button>
@@ -85,7 +85,7 @@ function Actions({ row, watched, onAction }: { row: BoardRow; watched: boolean; 
       <button type="button" className={b} aria-label={`Copy ${name} address`} onClick={() => onAction('copy', row)}>
         Copy
       </button>
-      <a className={b} href={`https://pump.fun/coin/${row.mint}`} target="_blank" rel="noreferrer" aria-label={`Open ${name} on pump.fun (new tab)`}>
+      <a className={b} href={`https://pump.fun/coin/${row.mint}`} target="_blank" rel="noreferrer" aria-label={`pump.fun: open ${name} in a new tab`}>
         pump.fun ↗
       </a>
       <button type="button" className={b} aria-label={`Alert me about ${name}`} onClick={() => onAction('alert', row)}>
@@ -104,7 +104,7 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
   const calls = row.telegram?.calls.length ?? 0;
   const mcRef = useFlash<HTMLSpanElement>(mv === 'ok' || mv === 'curve-unknown' ? row.mcUsd : null);
   const sigText = status === 'trap' ? '✕' : tier ? String(tier) : '–';
-  const sigLabel = status === 'trap' ? 'trap' : tier ? 'signal' : 'none';
+  const sigLabel = status === 'trap' ? 'trap' : tier ? 'signal' : 'no sig';
   const graduated = row.stage === 'graduated';
   return (
     <article
@@ -175,15 +175,15 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
       </div>
       )}
 
-      <p className="num mt-1.5 flex items-center gap-x-2.5 whitespace-nowrap font-mono text-label text-subtle" aria-hidden>
+      <p className="num mt-1.5 flex items-center gap-x-2.5 overflow-hidden whitespace-nowrap font-mono text-label text-subtle" aria-hidden>
         {row.buyers !== null && (
           <span title="Unique buyers seen by the trade feed (not holders)">
-            Byr <span className="text-fg-2">{row.buyers}</span>
+            Buyers <span className="text-fg-2">{row.buyers}</span>
           </span>
         )}
         {row.buys5m !== null && row.sells5m !== null && (
           <span title="Buys / sells in the last 5 minutes">
-            B/S <span className="text-up">{row.buys5m}</span>/<span className="text-down">{row.sells5m}</span>
+            Buys/sells <span className="text-up">{row.buys5m}</span>/<span className="text-down">{row.sells5m}</span>
           </span>
         )}
         {row.vol5mUsd !== null && (
@@ -192,9 +192,9 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
           </span>
         )}
         <span title="Telegram calls from tracked channels">
-          TG <span className="text-fg-2">{calls}</span>
+          TG calls <span className="text-fg-2">{calls}</span>
         </span>
-        <span className="ml-auto">{graduated ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${Math.round(row.curvePct)}%` : 'curve –'}</span>
+        <span className="ml-auto">{graduated ? 'graduated' : row.curvePct !== null && mv === 'ok' ? `curve ${Math.round(row.curvePct)}%` : 'curve unknown'}</span>
       </p>
 
       {!graduated && row.curvePct !== null && mv === 'ok' && (

@@ -9,12 +9,15 @@
  * - Live: only the changed last candles are updated (series.update), the chart is not rebuilt each refresh.
  * - Accessible: the canvas is hidden from assistive tech; the chart region has a text summary and the keyboard
  *   readout (arrow keys move a cursor candle by candle, Home / End, + / − zoom), announced politely.
+ * - Round 2: range buttons (15m–All, those longer than the data disabled), Volume and MA 20 toggles (remembered),
+ *   Reset view, a collapse marker (from the drawn candles only), Telegram channel and trust named on hover.
  * - Attribution: TradingView's logo stays on the chart (attributionLogo), and the notice with a link is shown below.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   CandlestickSeries,
   HistogramSeries,
+  LineSeries,
   LineStyle,
   ColorType,
   CrosshairMode,
@@ -29,13 +32,30 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { axisMoney, toChartBars, visibleRange, type ChartBar } from '../../lib/chartData';
+import { axisMoney, CHART_RANGES, collapseAt, rangeAvailable, sma, toChartBars, visibleRange, type ChartBar } from '../../lib/chartData';
 import { buildCandles, isFlat, MIN_CANDLES, StableRange, type Candle, type History } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { type Unit } from '../board/format';
 import { candleText, COLLECTING_TEXT } from './Candles';
 
 const LOG_KEY = 'hc-chart-log';
+const VOL_KEY = 'hc-chart-vol';
+const MA_KEY = 'hc-chart-ma';
+const readFlag = (k: string, d: boolean) => {
+  try {
+    const v = localStorage.getItem(k);
+    return v === null ? d : v === '1';
+  } catch {
+    return d;
+  }
+};
+const writeFlag = (k: string, v: boolean) => {
+  try {
+    localStorage.setItem(k, v ? '1' : '0');
+  } catch {
+    /* not remembered */
+  }
+};
 
 /** A CSS colour token ("r g b") as a canvas colour. */
 function token(name: string, alpha = 1): string {
@@ -62,13 +82,19 @@ export interface ProChartProps {
   onReadout?: (c: Candle | null) => void;
   /** Hide the in-chart OHLC legend (when the readout is shown in a toolbar). */
   legendOutside?: boolean;
+  /** The board flags the coin as collapsed: mark where the drawn candles fall 80% from their high, if they do. */
+  collapsed?: boolean;
 }
 
-export default function ProChart({ history, ver, intervalMs, height, flatText, openedAt, markers, unit, solUsd, label, signalLine = null, onReadout, legendOutside = false }: ProChartProps) {
+export default function ProChart({ history, ver, intervalMs, height, flatText, openedAt, markers, unit, solUsd, label, signalLine = null, onReadout, legendOutside = false, collapsed = false }: ProChartProps) {
   const box = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volRef = useRef<ISeriesApi<'Histogram'> | null>(null);
+  const maRef = useRef<ISeriesApi<'Line'> | null>(null);
+  const [showVol, setShowVol] = useState(() => readFlag(VOL_KEY, true));
+  const [showMa, setShowMa] = useState(() => readFlag(MA_KEY, false));
+  const [range, setRange] = useState<string>('All');
   const sigLineRef = useRef<IPriceLine | null>(null);
   // The SIG label is drawn on the price axis; within 20 px of the current-price label it would overlap it, so it is
   // hidden there and named in the caption instead. Checked after each redraw (data, scroll, zoom, rescale).
@@ -119,7 +145,8 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   };
   // Visible price span (chart units), from our autoscale: the axis gets enough decimals for narrow ranges.
   const spanRef = useRef<number | undefined>(undefined);
-  const fmt = (p: number) => axisMoney(p * ratio(), live.current.unit, live.current.solUsd, spanRef.current !== undefined ? spanRef.current * ratio() : undefined);
+  // Ticks in the padding under zero get no label (a market cap can't be negative).
+  const fmt = (p: number) => p < 0 ? '' : axisMoney(p * ratio(), live.current.unit, live.current.solUsd, spanRef.current !== undefined ? spanRef.current * ratio() : undefined);
 
   // Create the chart once.
   const ready = candles.length >= MIN_CANDLES;
@@ -174,14 +201,17 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         const inv = L.log ? Math.exp : (x: number) => x;
         const held = stable.current.update({ lo: f(v.min), hi: f(v.max) }, L.ver, `${L.intervalMs}|${L.log}|${Math.round(r.from)}|${Math.round(r.to)}`);
         queueMicrotask(() => setClipped(v.big.size));
-        spanRef.current = L.log ? undefined : inv(held.hi) - inv(held.lo);
-        return { priceRange: { minValue: inv(held.lo), maxValue: inv(held.hi) } };
+        // A market cap is never below zero: the fitted range (and its padding) stops at 0.
+        const lo = Math.max(0, inv(held.lo));
+        spanRef.current = L.log ? undefined : inv(held.hi) - lo;
+        return { priceRange: { minValue: lo, maxValue: inv(held.hi) } };
       },
     });
     // Volume, only where it is known (the server's trade-level history); a separate scale along the bottom.
     const vol = chart.addSeries(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 }, visible: false });
     volRef.current = vol;
+    maRef.current = chart.addSeries(LineSeries, { color: token('--c-info', 0.9), lineWidth: 1, lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false, visible: false, autoscaleInfoProvider: () => null });
     chartRef.current = chart;
     seriesRef.current = series;
     markersRef.current = createSeriesMarkers(series, []);
@@ -205,6 +235,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       chartRef.current = null;
       seriesRef.current = null;
       volRef.current = null;
+      maRef.current = null;
       sigLineRef.current = null;
       markersRef.current = null;
     };
@@ -242,6 +273,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
           .map((c) => ({ time: (c.t / 1000) as UTCTimestamp, value: c.vol!, color: c.c >= c.o ? up : down })),
       );
     }
+    maRef.current?.setData(sma(candles, 20).map((x) => ({ time: (x.t / 1000) as UTCTimestamp, value: x.v })));
   }, [data, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Signal price line ("SIG 90"), at the market cap where the signal fired.
@@ -290,14 +322,26 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
       if (e.t < candles[0].t || e.t > candles[candles.length - 1].t + intervalMs) continue;
       const t = at(e.t);
       if (t === null) continue;
-      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-accent') : token('--c-muted'), text: '' });
+      out.push({ time: (t / 1000) as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: e.kind === 'signal' ? token('--c-accent') : token('--c-info'), text: '' });
     }
+    const cAt = collapsed ? collapseAt(candles) : null;
+    if (cAt !== null) out.push({ time: (cAt / 1000) as UTCTimestamp, position: 'belowBar', shape: 'square', color: token('--c-down'), text: '' });
     const seededTo = history?.seededUntil;
     const opened = seededTo ? at(seededTo) : history && Math.abs(history.start - openedAt) <= 10_000 ? at(openedAt) : null;
     if (opened !== null) out.push({ time: (opened / 1000) as UTCTimestamp, position: 'belowBar', shape: 'circle', color: token('--c-subtle'), text: '', size: 0.5 });
     out.sort((a, b) => Number(a.time) - Number(b.time));
     m.setMarkers(out);
-  }, [candles, markers, intervalMs, history, openedAt]);
+  }, [candles, markers, intervalMs, history, openedAt, collapsed]);
+
+  // Volume and MA 20 (remembered).
+  useEffect(() => {
+    writeFlag(VOL_KEY, showVol);
+    volRef.current?.applyOptions({ visible: showVol });
+  }, [showVol, ready]);
+  useEffect(() => {
+    writeFlag(MA_KEY, showMa);
+    maRef.current?.applyOptions({ visible: showMa });
+  }, [showMa, ready]);
 
   // Log scale (remembered).
   useEffect(() => {
@@ -330,8 +374,19 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
     setCursor(null);
   };
   const reset = () => {
-    chartRef.current?.timeScale().resetTimeScale();
-    chartRef.current?.timeScale().scrollToRealTime();
+    chartRef.current?.timeScale().fitContent();
+    autoScale();
+    setRange('All');
+  };
+  const applyRange = (label: string, ms: number | null) => {
+    const ts = chartRef.current?.timeScale();
+    if (!ts || !candles.length) return;
+    setRange(label);
+    if (ms === null) ts.fitContent();
+    else {
+      const end = candles[candles.length - 1].t + intervalMs;
+      ts.setVisibleRange({ from: ((end - ms) / 1000) as UTCTimestamp, to: (end / 1000) as UTCTimestamp });
+    }
     autoScale();
   };
 
@@ -395,6 +450,11 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
 
   const shown = legend ?? candles.length - 1;
   const lc = candles[shown];
+  // Events inside the hovered candle (Telegram calls name the channel and its trust).
+  const notes = legend !== null && lc ? markers.filter((e) => e.t >= lc.t && e.t < lc.t + intervalMs).map((e) => e.label) : [];
+  const cAt = collapsed ? collapseAt(candles) : null;
+  if (legend !== null && lc && cAt === lc.t) notes.push('Collapsed: closed 80%+ below the high');
+  const hasVol = candles.some((c) => c.vol !== undefined && c.vol > 0);
   const first = candles[0];
   const lastC = candles[candles.length - 1];
   const lo = Math.min(...candles.map((c) => c.l));
@@ -427,19 +487,31 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
         {/* OHLC legend, top-left (crosshair or keyboard cursor; latest candle otherwise) */}
         <div className="pointer-events-none absolute left-2 top-1 z-10 max-w-[calc(100%-5rem)] rounded bg-bg/80 px-1.5 py-0.5 font-mono text-[11px] leading-snug text-fg" aria-hidden>
           {lc && !legendOutside ? candleText(lc, intervalMs, unit, solUsd) : ''}
+          {notes.length > 0 && <span className="block text-fg-2">{notes.join(' · ')}</span>}
           {clipped > 0 && <span className="block text-subtle">↕ {clipped} candle{clipped === 1 ? '' : 's'} outside the fitted range, drawn clipped · scroll or Log to see all</span>}
           {flat && flatText && <span className="block text-subtle">{flatText}</span>}
         </div>
       </div>
-      <div className="mt-1 flex flex-nowrap items-center justify-between gap-2 text-xs text-subtle">
-        <span className="min-w-0 truncate" title="Drag to pan, scroll to zoom, double-click to reset">
-          <span aria-hidden>
-            {sigClash && signalLine && <span className="text-accent">{signalLine.label} line at {fmt(signalLine.p)} · </span>}
-            <span className="text-accent">▼</span> signal · <span className="text-muted">▼</span> Telegram call · <span className="text-subtle">●</span> page opened ·{' '}
-          </span>
-          {candles.length} candles · drag to pan, scroll to zoom, double-click to reset
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
+        <span role="group" aria-label="Time range" className="flex gap-0.5">
+          {CHART_RANGES.map((r) => {
+            const ok = rangeAvailable(candles, r.ms);
+            return (
+              <button
+                key={r.label}
+                type="button"
+                aria-pressed={range === r.label}
+                disabled={!ok}
+                onClick={() => applyRange(r.label, r.ms)}
+                title={ok ? (r.ms === null ? 'Show all the history' : `Show the last ${r.label}`) : `No data yet: this coin's history is shorter than ${r.label}`}
+                className={cn('tap h-7 rounded px-2 font-mono text-xs', range === r.label ? 'bg-raised text-fg' : 'text-muted hover:text-fg', 'disabled:cursor-not-allowed disabled:text-subtle disabled:opacity-60 disabled:hover:text-subtle')}
+              >
+                {r.label}
+              </button>
+            );
+          })}
         </span>
-        <span className="flex gap-1">
+        <span className="ml-auto flex flex-wrap gap-1">
           {scrolledBack && (
             <button type="button" onClick={toLatest} className="tap h-7 rounded border border-accent px-2 text-xs font-medium text-accent-fg">
               Jump to latest →
@@ -450,8 +522,24 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
               Auto scale
             </button>
           )}
+          <button
+            type="button"
+            aria-pressed={showVol && hasVol}
+            disabled={!hasVol}
+            onClick={() => setShowVol((v) => !v)}
+            className={cn('tap h-7 rounded border px-2 text-xs disabled:cursor-not-allowed disabled:opacity-60', showVol && hasVol ? 'border-accent text-accent-fg' : 'border-line-strong')}
+            title={hasVol ? 'Trade volume bars along the bottom' : 'No volume data yet: volume is known only for trade history from before you opened the page'}
+          >
+            Volume
+          </button>
+          <button type="button" aria-pressed={showMa} onClick={() => setShowMa((v) => !v)} className={cn('tap h-7 rounded border px-2 text-xs', showMa ? 'border-accent text-accent-fg' : 'border-line-strong')} title="20-candle moving average of the closes (blue line)">
+            MA 20
+          </button>
           <button type="button" aria-pressed={log} onClick={() => setLog((v) => !v)} className={cn('tap h-7 rounded border px-2 text-xs', log ? 'border-accent text-accent-fg' : 'border-line-strong')} title="Logarithmic price scale: equal heights for equal % moves">
-            Log
+            {log ? 'Log' : 'Linear'}
+          </button>
+          <button type="button" onClick={reset} className="tap h-7 rounded border border-line-strong px-2 text-xs" title="Fit all candles and the price scale">
+            Reset view
           </button>
           <button type="button" className="tap h-7 rounded border border-line-strong px-2 font-mono" onClick={() => zoom(-1)} aria-label="Zoom out">
             −
@@ -461,6 +549,14 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
           </button>
         </span>
       </div>
+      <p className="mt-1 truncate text-xs text-subtle" title="Drag to pan, scroll to zoom, double-click to reset">
+        <span aria-hidden>
+          {sigClash && signalLine && <span className="text-accent">{signalLine.label} line at {fmt(signalLine.p)} · </span>}
+          <span className="text-accent">▼</span> signal · <span className="text-info">▼</span> Telegram call (hover for channel and trust) · <span className="text-down">■</span> collapse · <span className="text-subtle">●</span> page opened
+          {showMa && <> · <span className="text-info">—</span> MA 20</>} ·{' '}
+        </span>
+        {candles.length} candles · creator sales have no time, so no marker
+      </p>
       <p className="mt-1 text-[11px] text-subtle">
         Chart: TradingView Lightweight Charts™ · Copyright © 2025 TradingView, Inc.{' '}
         <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">

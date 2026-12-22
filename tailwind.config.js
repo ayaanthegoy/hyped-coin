@@ -77,6 +77,7 @@ export default {
         accent: { DEFAULT: v('accent'), fg: v('accent-fg'), soft: v('accent-soft'), on: v('on-accent') },
         danger: { DEFAULT: v('danger'), soft: v('danger-soft'), line: v('danger-line'), dim: v('danger-dim') },
         warning: { DEFAULT: v('warning'), soft: v('warning-soft'), line: v('warn-line'), dim: v('warn-dim') },
+        info: v('info'),
         success: { DEFAULT: v('success'), soft: v('success-soft') },
         line: { DEFAULT: v('line'), strong: v('line-strong'), input: v('line-input') },
         focus: v('focus'),

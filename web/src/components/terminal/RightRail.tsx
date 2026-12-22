@@ -86,7 +86,7 @@ function RailView({ feed, loaded, onOpen }: { feed: FeedEvent[]; loaded: boolean
           <h2 id="rail-signals" className="text-sm font-semibold">
             Signals
           </h2>
-          <span className="ml-auto font-mono text-2xs text-subtle">tested odds shown</span>
+          <span className="ml-auto font-mono text-2xs text-subtle">fired · with tested odds</span>
         </div>
         <span className="sr-only" aria-live="polite">
           {say}
@@ -106,9 +106,9 @@ function RailView({ feed, loaded, onOpen }: { feed: FeedEvent[]; loaded: boolean
       <section aria-labelledby="rail-trades" className="flex min-h-0 flex-[2] flex-col">
         <div className="flex h-[38px] shrink-0 items-center gap-2 border-b border-line px-3">
           <h2 id="rail-trades" className="text-sm font-semibold">
-            Trades
+            Live trades
           </h2>
-          <span className="font-mono text-2xs text-subtle">all coins</span>
+          <span className="font-mono text-2xs text-subtle">all coins · next update</span>
         </div>
         <table className="w-full table-fixed font-mono text-2xs">
           <caption className="sr-only">Live trades, all coins</caption>

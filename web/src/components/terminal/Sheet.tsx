@@ -96,7 +96,7 @@ export function Seg<T extends string | number>({ value, options, onChange, label
   );
 }
 
-export const btnCls = 'tap inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded border border-line-strong px-3 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:text-subtle';
+export const btnCls = 'tap inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded border border-line-strong px-3 text-sm text-fg-2 hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:border-line disabled:text-subtle disabled:opacity-60 disabled:hover:bg-transparent';
 export const primaryCls = 'tap inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded bg-accent px-3 text-sm font-semibold text-accent-on hover:brightness-95 disabled:opacity-60';
 export const selectCls = 'tap h-8 rounded border border-line-input bg-bg px-2 text-sm text-fg';
 export const textCls = 'tap h-8 w-full min-w-0 rounded border border-line-input bg-bg px-2 text-sm text-fg placeholder:text-subtle';

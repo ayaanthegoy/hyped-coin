@@ -304,7 +304,7 @@ test('traps: red flag and collapsed only (no-trade coins are an activity filter,
 test('chart events: real timestamps only (tier reached and Telegram calls)', () => {
   const r = firing('a', 90, { telegram: { channels: 1, posts: 1, bestTrust: 70, first: iso(NOW - 3 * MIN), calls: [{ channel: 'TG4', url: null, at: iso(NOW - 3 * MIN), mcUsd: 8000, trust: 70, risk: 10 }] } });
   const e = chartEvents(r);
-  assert.deepEqual(e.map((x) => x.label), ['TG4 called', 'Signal 90 reached']);
+  assert.deepEqual(e.map((x) => x.label), ['TG4 called · trust 70', 'Signal 90 reached']);
   assert.deepEqual(chartEvents(row({ mint: 'b' })), []);
 });
 

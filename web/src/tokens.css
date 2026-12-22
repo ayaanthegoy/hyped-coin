@@ -33,6 +33,7 @@
   --c-up: 46 189 133; /* #2EBD85 price up, buys */
   --c-down: 246 70 93; /* #F6465D price down, sells, traps */
   --c-warning: 240 180 41; /* #F0B429 untested warnings */
+  --c-info: 96 165 250; /* #60A5FA Telegram call markers, MA line (7.6:1 on bg) */
   --c-success: 46 189 133;
   --c-danger: 246 70 93;
   --c-danger-soft: 44 25 32; /* down 12% over surface */

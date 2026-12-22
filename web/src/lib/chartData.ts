@@ -91,3 +91,45 @@ export function visibleRange(candles: Candle[], index: number[], from: number, t
   });
   return { min, max, big: clipped };
 }
+
+// ── Pop-up chart extras (round 2) ───────────────────────────
+/** Range buttons. `null` = All. */
+export const CHART_RANGES: { label: string; ms: number | null }[] = [
+  { label: '15m', ms: 15 * 60_000 },
+  { label: '1h', ms: 60 * 60_000 },
+  { label: '6h', ms: 6 * 60 * 60_000 },
+  { label: '24h', ms: 24 * 60 * 60_000 },
+  { label: 'All', ms: null },
+];
+
+/** A range is offered only when the candles reach back (nearly) that far: at least 90% of it. */
+export function rangeAvailable(candles: readonly Candle[], ms: number | null): boolean {
+  if (!candles.length) return false;
+  if (ms === null) return true;
+  return candles[candles.length - 1].t - candles[0].t >= ms * 0.9;
+}
+
+/** Simple moving average of the closes over `n` candles (only where `n` candles exist). */
+export function sma(candles: readonly Candle[], n: number): { t: number; v: number }[] {
+  const out: { t: number; v: number }[] = [];
+  let sum = 0;
+  for (let i = 0; i < candles.length; i++) {
+    sum += candles[i].c;
+    if (i >= n) sum -= candles[i - n].c;
+    if (i >= n - 1) out.push({ t: candles[i].t, v: sum / n });
+  }
+  return out;
+}
+
+/**
+ * Where a collapse shows on the chart: the first candle after the highest high that closes at or below 20% of it.
+ * Null when the drawn candles never fall 80% from their high (the board's flag may come from data before the chart).
+ */
+export function collapseAt(candles: readonly Candle[]): number | null {
+  if (candles.length < 2) return null;
+  let hiI = 0;
+  for (let i = 1; i < candles.length; i++) if (candles[i].h > candles[hiI].h) hiI = i;
+  const limit = candles[hiI].h * 0.2;
+  for (let i = hiI + 1; i < candles.length; i++) if (candles[i].c <= limit) return candles[i].t;
+  return null;
+}

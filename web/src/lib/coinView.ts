@@ -600,7 +600,7 @@ export function spanText(ms: number): string {
 export function chartEvents(r: BoardRow): { t: number; label: string; kind: 'signal' | 'telegram' }[] {
   const out: { t: number; label: string; kind: 'signal' | 'telegram' }[] = [];
   if (r.signalPeak && r.signalPeak >= 60 && r.signalPeakAt) out.push({ t: Date.parse(r.signalPeakAt), label: `Signal ${r.signalPeak} reached`, kind: 'signal' });
-  for (const c of r.telegram?.calls ?? []) out.push({ t: Date.parse(c.at), label: `${c.channel} called`, kind: 'telegram' });
+  for (const c of r.telegram?.calls ?? []) out.push({ t: Date.parse(c.at), label: `${c.channel} called${c.trust !== null && c.trust !== undefined ? ` · trust ${c.trust}` : ''}`, kind: 'telegram' });
   return out.sort((a, b) => a.t - b.t);
 }
 
@@ -617,10 +617,6 @@ export function stableOrder(prev: string[] | null, sorted: string[], rebuild: bo
   return { order: prev, pending: sorted.filter((m) => !have.has(m)) };
 }
 
-/**
- * Traps, hidden by default so the first screen shows live coins: red flags, collapsed coins and known-dead coins.
- * Returns why, or null. "Show traps" brings them back; nothing is removed from the data.
- */
 /**
  * Traps: red flags and collapsed coins (risk). Coins with no trades are not traps (round 2): they are quiet, and the
  * "no trades in 5 min" toggle hides them where that is known.

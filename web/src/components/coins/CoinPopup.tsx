@@ -46,6 +46,8 @@ const INTERVALS = [
   { ms: 300_000, label: '5m' },
 ];
 
+const INTERVAL_KEY = 'hc-pop-interval';
+
 function useWide(): boolean {
   const q = '(min-width: 1024px)';
   const [on, setOn] = useState(() => window.matchMedia(q).matches);
@@ -128,7 +130,22 @@ export function CoinPopup({
   const { show } = useToast();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [alerts, setAlerts] = useState(false);
-  const [interval, setIntervalMs] = useState(15_000);
+  const [interval, setIntervalState] = useState(() => {
+    try {
+      const v = Number(localStorage.getItem(INTERVAL_KEY));
+      return INTERVALS.some((r) => r.ms === v) ? v : 15_000;
+    } catch {
+      return 15_000;
+    }
+  });
+  const setIntervalMs = (ms: number) => {
+    setIntervalState(ms);
+    try {
+      localStorage.setItem(INTERVAL_KEY, String(ms));
+    } catch {
+      /* not remembered */
+    }
+  };
   const [unit, setUnit] = useState<Unit>(boardUnit);
   const [tab, setTab] = useState<Tab>('trades');
   const [readout, setReadout] = useState<Candle | null>(null);
@@ -324,7 +341,8 @@ export function CoinPopup({
         {rc && (
           <span className="num hidden whitespace-nowrap font-mono text-2xs text-subtle md:inline" aria-hidden>
             O <span className="text-fg-2">{candleMoney(rc, rc.o, unit, solUsd)}</span> H <span className="text-fg-2">{candleMoney(rc, rc.h, unit, solUsd)}</span> L{' '}
-            <span className="text-fg-2">{candleMoney(rc, rc.l, unit, solUsd)}</span> C <span className={rc.c >= rc.o ? 'text-up' : 'text-down'}>{candleMoney(rc, rc.c, unit, solUsd)}</span>
+            <span className="text-fg-2">{candleMoney(rc, rc.l, unit, solUsd)}</span> C <span className={rc.c >= rc.o ? 'text-up' : 'text-down'}>{candleMoney(rc, rc.c, unit, solUsd)}</span> Vol{' '}
+            <span className="text-fg-2">{rc.vol !== undefined ? `${rc.vol < 10 ? rc.vol.toFixed(2) : Math.round(rc.vol)} SOL` : '–'}</span>
           </span>
         )}
         <span className="ml-auto hidden font-mono text-2xs text-subtle lg:inline">{dex ? 'price from DexScreener · ~1 min' : 'live trade feed · board every 3 s'}</span>
@@ -355,6 +373,7 @@ export function CoinPopup({
                     signalLine={signalLine}
                     onReadout={onReadout}
                     legendOutside={wide}
+                    collapsed={Boolean(row.collapsed)}
                   />
                 </Suspense>
               )}</ChartBox>
@@ -378,6 +397,7 @@ export function CoinPopup({
                     signalLine={signalLine}
                     onReadout={onReadout}
                     legendOutside={wide}
+                    collapsed={Boolean(row.collapsed)}
                   />
                 </Suspense>
               );

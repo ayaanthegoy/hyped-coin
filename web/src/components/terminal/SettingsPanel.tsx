@@ -51,10 +51,10 @@ export function SettingsPanel({ settings: s, onChange, onClose, onResetAll, onRe
             <li key={k} className="flex items-center gap-2">
               <Toggle checked={!s.hiddenColumns.includes(k)} onChange={(v) => onChange(toggleColumn(s, k, v))} label={title(k)} />
               <span className="ml-auto flex gap-1">
-                <button type="button" className={`${btnCls} h-7 px-2 text-xs`} disabled={i === 0} onClick={() => onChange(moveColumn(s, k, -1))} aria-label={`Move ${title(k)} left`}>
+                <button type="button" className={`${btnCls} h-7 px-2 text-xs`} disabled={i === 0} onClick={() => onChange(moveColumn(s, k, -1))} aria-label={`Move left: ${title(k)}`}>
                   Move left
                 </button>
-                <button type="button" className={`${btnCls} h-7 px-2 text-xs`} disabled={i === s.columns.length - 1} onClick={() => onChange(moveColumn(s, k, 1))} aria-label={`Move ${title(k)} right`}>
+                <button type="button" className={`${btnCls} h-7 px-2 text-xs`} disabled={i === s.columns.length - 1} onClick={() => onChange(moveColumn(s, k, 1))} aria-label={`Move right: ${title(k)}`}>
                   Move right
                 </button>
               </span>

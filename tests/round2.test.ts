@@ -201,3 +201,30 @@ test('settings: columns move and hide (one always stays); hide and unhide coins'
   assert.deepEqual(s.hiddenCoins, [{ mint: 'm1', name: 'CAT', at: 5 }]);
   assert.deepEqual(unhideCoin(s, 'm1').hiddenCoins, []);
 });
+
+// ── Pop-up chart helpers ────────────────────────────────────
+import { collapseAt, rangeAvailable, sma } from '../web/src/lib/chartData';
+const cdl = (t: number, c: number, h = c) => ({ t, o: c, h, l: c, c, n: 1, r: 1 }) as Parameters<typeof sma>[0][number];
+
+test('chart: ranges longer than the data are not offered; All always is', () => {
+  const cs = [cdl(0, 1), cdl(14 * MIN, 1)];
+  assert.equal(rangeAvailable(cs, 15 * MIN), true, '14 of 15 minutes is enough');
+  assert.equal(rangeAvailable(cs, 60 * MIN), false);
+  assert.equal(rangeAvailable(cs, null), true);
+  assert.equal(rangeAvailable([], null), false);
+});
+
+test('chart: MA 20 only where 20 candles exist', () => {
+  const cs = Array.from({ length: 25 }, (_, i) => cdl(i * MIN, i + 1));
+  const m = sma(cs, 20);
+  assert.equal(m.length, 6);
+  assert.equal(m[0].t, 19 * MIN);
+  assert.equal(m[0].v, 10.5);
+  assert.equal(m[5].v, 15.5);
+});
+
+test('chart: collapse marker at the first close 80% below the high, else none', () => {
+  assert.equal(collapseAt([cdl(0, 10), cdl(1, 100), cdl(2, 30), cdl(3, 20), cdl(4, 5)]), 3);
+  assert.equal(collapseAt([cdl(0, 10), cdl(1, 100), cdl(2, 30)]), null, 'only a 70% fall on the chart');
+  assert.equal(collapseAt([cdl(0, 1, 100), cdl(1, 20)]), 1, 'uses the high, not the close');
+});
