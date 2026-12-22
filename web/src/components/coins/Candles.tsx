@@ -11,7 +11,8 @@
  * TileChart: the most recent candles that fit. PanChart (pop-up): pan, zoom, keyboard, hover and focus readout.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { buildCandles, candleMove, changeText, fillCandles, isFlat, layoutCandles, priceAt, realCount, MIN_CANDLES, rescaleFrom, spanText, StableRange, type Candle, type CandleBar, type History, type Range } from '../../lib/coinView';
+import { CARD_CANDLE_GAP, CARD_CANDLE_W, candleMove, changeText, chooseInterval, flatSpan, intervalLabel, layoutCandles, priceAt, realCount, MIN_CANDLES, rescaleFrom, slotsFor, spanText, spanWords, StableRange, windowCandles, withOlder, type Candle, type CandleBar, type History, type Range } from '../../lib/coinView';
+import { useOlderHistory } from '../../lib/olderHistory';
 import { cn } from '../../ui/cn';
 import { money, type Unit } from '../board/format';
 
@@ -21,6 +22,19 @@ const FLAT = 'rgb(var(--c-muted))';
 export const COLLECTING_TEXT = 'Chart builds from when you opened the page. Full history coming soon.';
 
 /** Width of an element in CSS pixels, kept up to date. */
+/** Whether the element is on screen (inside its scrolling column and the window); true until first measured. */
+function useOnScreen(ref: React.RefObject<HTMLElement>): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return setOn(true);
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '200px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return on;
+}
+
 function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number] {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
@@ -81,22 +95,32 @@ function Collecting({ height, n, className, compact = false }: { height: number;
   );
 }
 
+/**
+ * Candles as one wick path and one body path per colour (round 4): a card draws ~56 candles, and two SVG elements
+ * per candle made the board's DOM much heavier. Same shapes and colours as before.
+ */
 function Bars({ bars, flat }: { bars: CandleBar[]; flat: boolean }) {
+  const wick: Record<string, string> = {};
+  const body: Record<string, string> = {};
+  const r = (v: number) => Math.round(v * 100) / 100;
+  for (const b of bars) {
+    const col = b.filled ? FLAT : flat ? FLAT : b.up ? UP : DOWN;
+    const cx = b.x + b.w / 2;
+    if (b.filled) body[col] = (body[col] ?? '') + `M${r(b.x)} ${r(b.bodyTop + b.bodyH / 2 - 0.75)}h${r(b.w)}v1.5h${r(-b.w)}Z`;
+    else if (b.single) body[col] = (body[col] ?? '') + `M${r(cx - 0.75)} ${r(b.bodyTop)}h1.5v${r(Math.max(2, b.bodyH))}h-1.5Z`;
+    else {
+      wick[col] = (wick[col] ?? '') + `M${r(cx)} ${r(b.wickTop)}V${r(b.wickBottom)}`;
+      body[col] = (body[col] ?? '') + `M${r(b.x)} ${r(b.bodyTop)}h${r(b.w)}v${r(b.bodyH)}h${r(-b.w)}Z`;
+    }
+  }
   return (
     <>
-      {bars.map((b) => {
-        const col = flat ? FLAT : b.up ? UP : DOWN;
-        const cx = b.x + b.w / 2;
-        if (b.filled) return <rect key={b.i} x={b.x} y={b.bodyTop + b.bodyH / 2 - 0.75} width={b.w} height={1.5} fill={FLAT} />;
-        return b.single ? (
-          <rect key={b.i} x={cx - 0.75} y={b.bodyTop} width={1.5} height={Math.max(2, b.bodyH)} fill={col} />
-        ) : (
-          <g key={b.i}>
-            <line x1={cx} x2={cx} y1={b.wickTop} y2={b.wickBottom} stroke={col} strokeWidth={1} />
-            <rect x={b.x} y={b.bodyTop} width={b.w} height={b.bodyH} fill={col} />
-          </g>
-        );
-      })}
+      {Object.entries(wick).map(([col, d]) => (
+        <path key={`w${col}`} d={d} stroke={col} strokeWidth={1} fill="none" />
+      ))}
+      {Object.entries(body).map(([col, d]) => (
+        <path key={`b${col}`} d={d} fill={col} />
+      ))}
     </>
   );
 }
@@ -175,9 +199,13 @@ function useSteadyLayout(
 
 // ── Tile ────────────────────────────────────────────────────────────────────
 export function TileChart({
-  history,
+  mint,
+  olderOk = false,
+  rate = null,
+  history: boardHistory,
   ver,
-  intervalMs,
+  size,
+  now,
   height,
   flatText,
   openedAt,
@@ -186,9 +214,16 @@ export function TileChart({
   compact = false,
   signalAt = null,
 }: {
+  mint: string;
+  /** Fetch the recorder's older snapshots for this coin while the card is on screen (recorder rows only). */
+  olderOk?: boolean;
+  /** SOL price in USD, to convert the older SOL history (the card's `solUsd` is set only in SOL mode). */
+  rate?: number | null;
   history: History | undefined;
   ver: number;
-  intervalMs: number;
+  /** Candle size in ms, or 0 = per coin (the smallest size whose history fills the chart; round 4). */
+  size: number;
+  now: number;
   height: number;
   flatText: string | null;
   openedAt: number;
@@ -201,11 +236,26 @@ export function TileChart({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  // Empty slots filled with flat dashes at the previous close: candles side by side, 1 px apart, 3–10 px wide.
-  const candles = useMemo(() => (history ? fillCandles(buildCandles(history.runs, intervalMs), intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const visible = useOnScreen(ref);
+  const older = useOlderHistory(mint, olderOk && visible, rate);
+  const history = useMemo(() => withOlder(boardHistory, older), [boardHistory, older, ver]); // eslint-disable-line react-hooks/exhaustive-deps
+  // One candle shape on every card (4 px + 1 px gap); as many as fit, newest on the right.
+  const slots = slotsFor(width);
+  // Per-coin candle size, re-chosen at most once a minute (or when older history arrives), so it doesn't flicker.
+  const pick = useRef<{ ms: number; at: number; older: unknown; slots: number } | null>(null);
+  if (size) pick.current = null;
+  // Staggered per coin (60–75 s), so the cards on screen don't all re-choose in the same tick.
+  else if (history && width && (!pick.current || now - pick.current.at > 60_000 + (mint.charCodeAt(0) % 16) * 1000 || pick.current.older !== older || pick.current.slots !== slots)) {
+    pick.current = { ms: chooseInterval(history.runs, now, slots), at: now, older, slots };
+  }
+  const intervalMs = size || pick.current?.ms || 15_000;
+  // The newest `slots` slots; empty slots inside the span are flat dashes at the previous close.
+  const candles = useMemo(() => (history ? windowCandles(history.runs, intervalMs, now, slots) : []), [history, ver, intervalMs, slots, Math.floor(now / intervalMs)]); // eslint-disable-line react-hooks/exhaustive-deps
   const real = realCount(candles);
-  const L = useSteadyLayout(candles, intervalMs, width, height, 3, 1, 0, { tick: ver, reset: String(intervalMs), even: { min: 3, max: 10 } });
-  const flat = isFlat(history);
+  const L = useSteadyLayout(candles, intervalMs, width, height, CARD_CANDLE_W, CARD_CANDLE_GAP, 0, { tick: ver, reset: `${intervalMs}|${mint}` });
+  // Nothing moved over the whole span: a note instead of a line of dashes.
+  const still = flatSpan(candles, now);
+  const flat = still !== null;
   const shownFrom = L?.firstVisible != null ? candles[L.firstVisible].t : null;
   const atStart = L && L.firstVisible === 0 && history;
   // Where the server's history ends and this page's own record begins.
@@ -230,6 +280,10 @@ export function TileChart({
       <div ref={ref} className="relative" style={{ height }} aria-hidden onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {real < MIN_CANDLES ? (
           <Collecting height={height} n={real} compact={compact} />
+        ) : still !== null ? (
+          <p className="grid h-full place-items-center border border-dashed border-line px-2 text-center font-mono text-2xs text-subtle">
+            {flatText && /No trades yet/.test(flatText) ? flatText : `No price change in the last ${spanWords(still)}`}
+          </p>
         ) : L ? (
           <svg width={width} height={height} className="absolute inset-0">
             <line x1={0} x2={width} y1={L.y(candles[candles.length - 1].c)} y2={L.y(candles[candles.length - 1].c)} stroke={compact ? 'rgb(var(--c-muted))' : 'rgb(var(--c-line-strong))'} strokeOpacity={compact ? 0.55 : 0.45} strokeWidth={0.75} strokeDasharray={compact ? '2 2' : undefined} />
@@ -249,7 +303,9 @@ export function TileChart({
             <ClipMarks bars={L.bars} height={height} />
           </svg>
         ) : null}
-        {L && flat && flatText && !hc && <span className={cn('absolute inset-x-0 top-0.5 text-center text-subtle', compact ? 'font-mono text-2xs' : 'text-xs')}>{flatText}</span>}
+        {real >= MIN_CANDLES && still === null && L && (
+          <span className="pointer-events-none absolute left-0 top-0 rounded-chip bg-surface/80 px-0.5 font-mono text-[10px] leading-[12px] text-subtle">{intervalLabel(intervalMs)} candles</span>
+        )}
         {hc && bar && (
           <span
             role="tooltip"

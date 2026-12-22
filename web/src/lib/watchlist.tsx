@@ -92,3 +92,16 @@ export function StarButton({ id, name }: { id: string; name: string }) {
     </button>
   );
 }
+
+/**
+ * Coins in the watchlist, as bare addresses. The old app saved pump.fun coins as `pumpfun:<mint>` and the terminal
+ * board saves the bare mint; both mean the same coin (round 4: the pop-up's Watch and the cards now agree).
+ */
+export const watchedMints = (ids: ReadonlySet<string>): Set<string> => new Set([...ids].map((id) => (id.startsWith('pumpfun:') ? id.slice(8) : id)));
+
+/** Watch or unwatch a coin, whichever form it was saved in (both forms removed when unwatching). */
+export function toggleCoin(ids: ReadonlySet<string>, toggle: (id: string) => void, mint: string): void {
+  const forms = [mint, `pumpfun:${mint}`].filter((f) => ids.has(f));
+  if (forms.length) forms.forEach(toggle);
+  else toggle(mint);
+}

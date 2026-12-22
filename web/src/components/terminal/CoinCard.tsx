@@ -38,6 +38,8 @@ function Age({ t }: { t: number | null }) {
 
 export interface CardProps {
   row: BoardRow;
+  /** SOL price in USD (always, whatever the unit): converts the recorder's SOL history for the card chart. */
+  rate?: number | null;
   history: History | undefined;
   ver: number;
   openedAt: number;
@@ -97,6 +99,61 @@ function Actions({ row, watched, onAction, density }: { row: BoardRow; watched: 
   );
 }
 
+// ── Compact: names first (round 4) ──────────────────────────────────────────
+/** One ResizeObserver for every compact name row (cheap with hundreds of cards). */
+const rowWatch = new Map<Element, () => void>();
+let rowObserver: ResizeObserver | null = null;
+function watchRow(el: Element, f: () => void): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => undefined;
+  rowObserver ??= new ResizeObserver((entries) => entries.forEach((e) => rowWatch.get(e.target)?.()));
+  rowWatch.set(el, f);
+  rowObserver.observe(el);
+  return () => {
+    rowWatch.delete(el);
+    rowObserver?.unobserve(el);
+  };
+}
+let addrWidth = 52; // the compact address button plus its gap, measured when one is on screen
+
+/**
+ * Whether the compact address fits without cutting the name below 6 characters: the row's width, minus the age and
+ * star and the address, must leave room for the whole name or for 6 of its characters and an ellipsis.
+ */
+export function addressFits(rowW: number, othersW: number, nameW: number, nameLen: number, addrW: number): boolean {
+  const left = rowW - othersW - addrW;
+  if (left >= nameW) return true;
+  const perChar = nameLen > 0 ? nameW / nameLen : 8;
+  return left >= perChar * 6 + 8;
+}
+
+function useAddressFits(on: boolean, name: string) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [fits, setFits] = useState(true);
+  const checkRef = useRef<() => void>(() => undefined);
+  // Also after every render: the age text grows ("9m" → "10m") without the row changing size.
+  useEffect(() => checkRef.current());
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el) {
+      checkRef.current = () => undefined;
+      return setFits(true);
+    }
+    const check = () => {
+      const btn = el.querySelector<HTMLElement>('[data-card]');
+      const addr = el.querySelector<HTMLElement>('[data-addr]');
+      if (!btn) return;
+      if (addr) addrWidth = addr.offsetWidth + 6;
+      let others = 0;
+      for (const c of Array.from(el.children) as HTMLElement[]) if (c !== btn && !c.hasAttribute('data-addr') && c.offsetParent !== null) others += c.offsetWidth + 6;
+      setFits(addressFits(el.clientWidth, others, btn.scrollWidth, name.length, addrWidth));
+    };
+    checkRef.current = check;
+    check();
+    return watchRow(el, check);
+  }, [on, name]);
+  return [ref, fits] as const;
+}
+
 /** Shortened address (3Z6g…6XLL) that copies the full address; its own button, so it never opens the pop-up. */
 function CopyAddress({ mint, name, head = false }: { mint: string; name: string; head?: boolean }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -112,6 +169,7 @@ function CopyAddress({ mint, name, head = false }: { mint: string; name: string;
     <>
       <button
         type="button"
+        data-addr=""
         onClick={(e) => {
           e.stopPropagation();
           navigator.clipboard.writeText(mint).then(
@@ -129,7 +187,7 @@ function CopyAddress({ mint, name, head = false }: { mint: string; name: string;
           <path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" />
         </svg>
       </button>
-      <span className="sr-only" aria-live="polite">
+      <span className="sr-only" aria-live="polite" data-addr="">
         {state === 'copied' ? 'Address copied' : state === 'failed' ? 'Could not copy the address' : ''}
       </span>
     </>
@@ -154,7 +212,7 @@ function CardLinks({ row, name, now }: { row: BoardRow; name: string; now: numbe
   );
 }
 
-function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit, solUsd, safetyLocked, onOpen, onAction, onMenu, watched, density, candleMs, now }: CardProps) {
+function CardView({ row, rate, history, ver, openedAt, state, tier, quiet, gone, unit, solUsd, safetyLocked, onOpen, onAction, onMenu, watched, density, candleMs, now }: CardProps) {
   const status = cardStatus(row, state);
   const name = displayName(row);
   const ch1m = changeOver(history, 60_000);
@@ -165,6 +223,8 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
   const sigText = status === 'trap' ? '✕' : tier ? String(tier) : '–';
   const sigLabel = status === 'trap' ? 'trap' : tier ? 'signal' : 'no sig';
   const graduated = row.stage === 'graduated';
+  // Compact: the address hides when it would cut the name below 6 characters (copy stays in the card's menu).
+  const [nameRow, addrFits] = useAddressFits(density === 'compact', name);
   return (
     <article
       onContextMenu={(e) => {
@@ -182,7 +242,7 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
       <div className="flex items-start gap-2.5">
         <CoinLogo image={row.image} size={34} />
         <div className="min-w-0 flex-1">
-          <h3 className="flex min-w-0 items-baseline gap-1.5 leading-tight">
+          <h3 ref={nameRow} className="flex min-w-0 items-baseline gap-1.5 leading-tight">
             <button
               type="button"
               data-card={row.mint}
@@ -195,7 +255,7 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
             <span className="num shrink-0 font-mono text-2xs text-subtle" aria-hidden>
               <Age t={row.createdAt} />
             </span>
-            {density === 'compact' && <CopyAddress mint={row.mint} name={name} head />}
+            {density === 'compact' && addrFits && <CopyAddress mint={row.mint} name={name} head />}
             {watched && (
               <span className="shrink-0 text-accent" title="On your watchlist">
                 <IconStar filled />
@@ -230,7 +290,7 @@ function CardView({ row, history, ver, openedAt, state, tier, quiet, gone, unit,
         {mv === 'hidden' || mv === 'mayhem-not-sent' ? (
           <div className="grid h-[46px] place-items-center border border-dashed border-line font-mono text-2xs text-subtle">{mv === 'hidden' ? 'Chart paused: market cap unreliable' : 'Chart starts when the board sends the market cap'}</div>
         ) : (
-          <TileChart history={history} ver={ver} intervalMs={candleMs} height={46} flatText={flatText(row, history, now)} openedAt={openedAt} unit={unit} solUsd={solUsd} compact signalAt={tier && row.signalPeak === tier && row.signalPeakAt ? Date.parse(row.signalPeakAt) : null} />
+          <TileChart mint={row.mint} olderOk={row.source === 'recorder'} rate={rate ?? null} history={history} ver={ver} size={candleMs} now={now} height={46} flatText={flatText(row, history, now)} openedAt={openedAt} unit={unit} solUsd={solUsd} compact signalAt={tier && row.signalPeak === tier && row.signalPeakAt ? Date.parse(row.signalPeakAt) : null} />
         )}
       </div>
       )}
@@ -286,6 +346,6 @@ export function cardKey(r: BoardRow): string {
 
 export const CoinCard = memo(CardView, (a, b) =>
   a.watched === b.watched && a.density === b.density && a.candleMs === b.candleMs && a.onAction === b.onAction && a.onMenu === b.onMenu &&
-  a.ver === b.ver && a.state === b.state && a.tier === b.tier && a.quiet === b.quiet && a.gone === b.gone && a.unit === b.unit && a.solUsd === b.solUsd &&
+  a.ver === b.ver && a.state === b.state && a.tier === b.tier && a.quiet === b.quiet && a.gone === b.gone && a.unit === b.unit && a.solUsd === b.solUsd && a.rate === b.rate &&
   a.safetyLocked === b.safetyLocked && a.onOpen === b.onOpen && a.history === b.history && (a.row === b.row || cardKey(a.row) === cardKey(b.row)),
 );

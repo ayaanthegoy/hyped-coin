@@ -39,7 +39,7 @@ export function holdOrder(prev: readonly string[] | null, sorted: readonly strin
 
 // ── Columns ────────────────────────────────────────────────────────────────
 export const STAGES: { key: ColumnKey; title: string; hint: string }[] = [
-  { key: 'new', title: 'New', hint: 'Newest coins on the bonding curve' },
+  { key: 'new', title: 'On the curve', hint: 'Coins on the bonding curve under 70%, any age' },
   { key: 'stretch', title: 'Final stretch', hint: 'Bonding curve 70% or more: close to graduating' },
   { key: 'graduated', title: 'Graduated', hint: 'Moved to PumpSwap; trades like any Solana token' },
 ];

@@ -6,7 +6,8 @@
 import type { ColumnKey } from './boardFilters';
 
 export type Density = 'comfortable' | 'compact';
-export type CardCandle = 15_000 | 30_000 | 60_000;
+/** 0 = per coin (round 4 default): the smallest size whose history fills the chart. */
+export type CardCandle = 0 | 15_000 | 30_000 | 60_000 | 300_000;
 export interface HiddenCoin {
   mint: string;
   name: string;
@@ -29,14 +30,14 @@ export interface Settings {
 
 export const SETTINGS_KEY = 'hc-terminal-settings-v1';
 const COLS: ColumnKey[] = ['new', 'stretch', 'graduated'];
-export const CANDLES: CardCandle[] = [15_000, 30_000, 60_000];
+export const CANDLES: CardCandle[] = [0, 15_000, 30_000, 60_000, 300_000];
 
 export const defaultSettings = (): Settings => ({
   density: 'comfortable',
   columns: [...COLS],
   hiddenColumns: [],
   rail: true,
-  cardCandleMs: 30_000,
+  cardCandleMs: 0,
   unit: 'usd',
   sound: { on: true, volume: 0.5 },
   flash: true,
@@ -49,7 +50,7 @@ export function parseSettings(text: string | null, legacyUnit: string | null = n
   if (legacyUnit === 'sol') d.unit = 'sol';
   if (!text) return d;
   try {
-    const v = JSON.parse(text) as Partial<Settings>;
+    const v = JSON.parse(text) as Partial<Settings> & { cardCandleV?: number };
     const order = Array.isArray(v.columns) ? v.columns.filter((c): c is ColumnKey => COLS.includes(c as ColumnKey)) : [];
     const columns = order.length === 3 && new Set(order).size === 3 ? order : d.columns;
     const hiddenColumns = Array.isArray(v.hiddenColumns) ? [...new Set(v.hiddenColumns.filter((c): c is ColumnKey => COLS.includes(c as ColumnKey)))].slice(0, 2) : [];
@@ -59,7 +60,8 @@ export function parseSettings(text: string | null, legacyUnit: string | null = n
       columns,
       hiddenColumns,
       rail: typeof v.rail === 'boolean' ? v.rail : true,
-      cardCandleMs: CANDLES.includes(v.cardCandleMs as CardCandle) ? (v.cardCandleMs as CardCandle) : d.cardCandleMs,
+      // Round 4: saved fixed sizes from before "Auto" existed were the old default, not a choice; v2 marks a choice.
+      cardCandleMs: v.cardCandleV === 2 && CANDLES.includes(v.cardCandleMs as CardCandle) ? (v.cardCandleMs as CardCandle) : d.cardCandleMs,
       unit: v.unit === 'sol' ? 'sol' : v.unit === 'usd' ? 'usd' : d.unit,
       sound: { on: typeof v.sound?.on === 'boolean' ? v.sound.on : true, volume: vol },
       flash: typeof v.flash === 'boolean' ? v.flash : true,
@@ -82,7 +84,7 @@ export function loadSettings(): Settings {
 }
 export function saveSettings(s: Settings): void {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...s, cardCandleV: 2 }));
   } catch {
     /* storage blocked: settings last for this visit only */
   }

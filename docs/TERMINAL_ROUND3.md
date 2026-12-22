@@ -16,7 +16,7 @@ The last frontend changes before 26 Dec. No server, data, score, signal or wordi
 
 ## 2. New defaults to "age < 1h"
 - Shown as the chip "Filter: age < 1h": removable, and editable in the panel. Exactly 1 h old counts as not under 1 h.
-- **How the stages work:** a coin is in **New** while its bonding curve is under the final-stretch threshold (75%), whatever its age.
+- **How the stages work:** a coin is in **New** while its bonding curve is under the final-stretch threshold (70%; corrected in round 4), whatever its age.
   - So New includes called coins and DexScreener-called coins that are hours old: 360 of 520 were older than 1 h.
   - The default chip hides them. Removing the chip shows them all again.
 - Saved board setups move to `hc-board-setup-v4` so the new defaults take effect.

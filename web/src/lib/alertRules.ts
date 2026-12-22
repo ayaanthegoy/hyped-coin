@@ -43,7 +43,7 @@ export interface FiredAlert {
 export const RATE_MS = 10 * 60_000;
 export const HISTORY_CAP = 50;
 
-export const SCOPE_TEXT: Record<Scope, string> = { any: 'any coin', new: 'any new coin', watched: 'a watched coin', coin: 'this coin' };
+export const SCOPE_TEXT: Record<Scope, string> = { any: 'any coin', new: 'any coin on the curve', watched: 'a watched coin', coin: 'this coin' };
 export const MOVE_MINS = [1, 5, 15, 30, 60] as const;
 
 export function conditionText(c: Condition): string {

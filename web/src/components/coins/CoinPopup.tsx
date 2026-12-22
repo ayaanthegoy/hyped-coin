@@ -11,21 +11,20 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { BoardRow, PumpSignal, TelegramActivity } from '../../../../shared/types';
+import type { BoardRow, LaunchDetail, PumpSignal, TelegramActivity } from '../../../../shared/types';
 import { useFlash } from '../../hooks/useLive';
 import { usePlan } from '../../lib/plan';
-import { conditionText, drawdownWarn, safetyChip, signalView } from '../../lib/display';
-import { activeTier, chartEvents, flatText, mcView, displayName, realWarnings, redFlag, fromWire, changeOver, type Candle, type History, type Run, type WireRun } from '../../lib/coinView';
+import { drawdownWarn } from '../../lib/display';
+import { activeTier, AUTO_INTERVALS, chartEvents, chooseInterval, flatText, intervalLabel, mcView, displayName, fromWire, changeOver, withOlder, type Candle, type History, type Run, type WireRun } from '../../lib/coinView';
 import { signalLineFor, signedPct } from '../../lib/terminal';
-import { useWatchlist } from '../../lib/watchlist';
+import { toggleCoin, useWatchlist, watchedMints } from '../../lib/watchlist';
 import { cn } from '../../ui/cn';
 import { useFocusTrap } from '../../ui/Dialog';
 import { IconClose, IconCopy, IconExternal, IconStar } from '../../ui/icons';
 import { useToast } from '../../ui/Toast';
 import { AlertsModal } from '../AlertsModal';
-import { TIER_RESULTS } from '../Signals';
 import { age, money, sol, type Unit } from '../board/format';
-import { oddsSentence } from '../terminal/RightRail';
+import { BuySection, BuyersSection, FactsSection, OwnerSection, PostsSection, SafetySection, SignalSection, TelegramSection, top10FromSafety, RAIL_FOOTER, type LaunchState } from './PopupRail';
 import { candleMoney } from './Candles';
 import { CoinLogo } from './CoinLogo';
 import { STAGE_LABEL } from './labels';
@@ -33,23 +32,16 @@ import { STAGE_LABEL } from './labels';
 const ProChart = lazy(() => import('./ProChart'));
 
 type Detail = { signal: PumpSignal | null; telegram: TelegramActivity | null };
-const ODDS_LABEL = 'First estimate from Study I days 5–8 · all coins: 1.9%';
 const ago = (t: number, now: number) => `${age(t, now)} ago`;
 /**
  * Candle sizes the data supports. The board refreshes every 3 s, so 1-second candles would only repeat values
  * (measured 20 Dec, docs/LIVE_DATA_PLAN.md); 1s comes with the live trade stream (Part B). Not shown until then.
  */
-const INTERVALS = [
-  { ms: 15_000, label: '15s' },
-  { ms: 30_000, label: '30s' },
-  { ms: 60_000, label: '1m' },
-  { ms: 300_000, label: '5m' },
-];
+const INTERVALS = AUTO_INTERVALS.map((ms) => ({ ms, label: intervalLabel(ms) }));
 
-const INTERVAL_KEY = 'hc-pop-interval';
-
+/** Side-by-side layout from 900 px; below that everything stacks under the chart (round 4). */
 function useWide(): boolean {
-  const q = '(min-width: 1024px)';
+  const q = '(min-width: 900px)';
   const [on, setOn] = useState(() => window.matchMedia(q).matches);
   useEffect(() => {
     const m = window.matchMedia(q);
@@ -69,36 +61,6 @@ function Stat({ label, children, className }: { label: string; children: ReactNo
       <dt className="label-caps order-1 font-mono text-subtle">{label}</dt>
       <dd className={cn('num order-2 whitespace-nowrap font-mono text-sm', className)}>{children}</dd>
     </div>
-  );
-}
-
-function RailSection({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <section className={cn('border-b border-line px-4 py-3', className)}>
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h3 className="label-caps font-mono text-subtle">{title}</h3>
-        {aside && <span className="font-mono text-2xs text-subtle">{aside}</span>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-type Mark = '✓' | '!' | '✕' | '?' | '·';
-const MARK_TONE: Record<Mark, string> = { '✓': 'text-up', '!': 'text-warning', '✕': 'text-down', '?': 'text-subtle', '·': 'text-subtle' };
-const MARK_WORD: Record<Mark, string> = { '✓': 'Passed: ', '!': 'Warning: ', '✕': 'Failed: ', '?': 'Unknown: ', '·': '' };
-function Check({ mark, label, value, valueTone }: { mark: Mark; label: ReactNode; value?: ReactNode; valueTone?: string }) {
-  return (
-    <li className="flex items-baseline gap-2 py-1 text-sm">
-      <span aria-hidden className={cn('w-3 shrink-0 font-mono', MARK_TONE[mark])}>
-        {mark}
-      </span>
-      <span className="min-w-0 flex-1 text-fg-2">
-        <span className="sr-only">{MARK_WORD[mark]}</span>
-        {label}
-      </span>
-      {value !== undefined && <span className={cn('num shrink-0 text-right font-mono text-xs', valueTone ?? 'text-fg')}>{value}</span>}
-    </li>
   );
 }
 
@@ -130,22 +92,10 @@ export function CoinPopup({
   const { show } = useToast();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [alerts, setAlerts] = useState(false);
-  const [interval, setIntervalState] = useState(() => {
-    try {
-      const v = Number(localStorage.getItem(INTERVAL_KEY));
-      return INTERVALS.some((r) => r.ms === v) ? v : 15_000;
-    } catch {
-      return 15_000;
-    }
-  });
-  const setIntervalMs = (ms: number) => {
-    setIntervalState(ms);
-    try {
-      localStorage.setItem(INTERVAL_KEY, String(ms));
-    } catch {
-      /* not remembered */
-    }
-  };
+  // Candle size: opens at the size that fills the chart with real candles (chosen once the history is in); the
+  // reader's choice wins for the rest of this opening.
+  const [chosen, setChosen] = useState<number | null>(null);
+  const setIntervalMs = (ms: number) => setChosen(ms);
   const [unit, setUnit] = useState<Unit>(boardUnit);
   const [tab, setTab] = useState<Tab>('trades');
   const [readout, setReadout] = useState<Candle | null>(null);
@@ -171,6 +121,31 @@ export function CoinPopup({
     };
   }, [row.mint, frozen]);
 
+  // The coin's detail record, as the old pop-up loaded it: safety breakdown, owner, where to buy, links, posts,
+  // signal with wallets and Telegram calls. Refreshed every 30 s (never while frozen). 404: no record for this coin.
+  const [launchState, setLaunchState] = useState<LaunchState>({ launch: null, status: 'loading' });
+  useEffect(() => {
+    if (frozen) return;
+    let stop = false;
+    const load = () =>
+      fetch(`/api/launches/${encodeURIComponent(`pumpfun:${row.mint}`)}`)
+        .then(async (r) => {
+          if (stop) return;
+          if (r.ok) {
+            const d = (await r.json()) as LaunchDetail;
+            if (!stop) setLaunchState({ launch: d.launch, status: 'ok' });
+          } else setLaunchState((s) => (s.launch ? s : { launch: null, status: r.status === 403 ? 'locked' : 'none' }));
+        })
+        .catch(() => !stop && setLaunchState((s) => (s.launch ? s : { launch: null, status: 'none' })));
+    void load();
+    const t = window.setInterval(load, 30_000);
+    return () => {
+      stop = true;
+      window.clearInterval(t);
+    };
+  }, [row.mint, frozen]);
+  const launch = launchState.launch;
+
   // Older history from the recorder's snapshots (24 h), once per opening; none on servers without it (404) and
   // none for DexScreener rows.
   const [older, setOlder] = useState<Run[] | null>(null);
@@ -185,32 +160,29 @@ export function CoinPopup({
       stop = true;
     };
   }, [row.mint]); // eslint-disable-line react-hooks/exhaustive-deps
-  const chartHistory = useMemo<History | undefined>(() => {
-    if (!older?.length) return history;
-    const first = history?.runs[0]?.t0 ?? Infinity;
-    const pre = older.filter((r) => r.t1 < first);
-    if (!pre.length) return history;
-    const runs = [...pre, ...(history?.runs ?? [])];
-    return { runs, start: runs[0].t0, ver: (history?.ver ?? 0) + pre.length * 1e6, seededUntil: history?.seededUntil ?? (history?.runs[0]?.t0 ?? pre[pre.length - 1].t1 + 1) };
-  }, [older, history, ver]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chartHistory = useMemo<History | undefined>(() => withOlder(history, older), [older, history, ver]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Auto size: about one candle per 8 px of chart (the chart's bar spacing), re-chosen when older history arrives.
+  const autoMs = useMemo(() => {
+    if (!chartHistory?.runs.length) return 15_000;
+    const w = Math.max(320, window.innerWidth - (wide ? 372 + 24 : 0) - 80);
+    return chooseInterval(chartHistory.runs, Date.now(), Math.floor(w / 8));
+  }, [older, chartHistory?.runs.length ? 1 : 0, wide]); // eslint-disable-line react-hooks/exhaustive-deps
+  const interval = chosen ?? autoMs;
 
   const name = displayName(row);
   const tier = activeTier(row, now);
-  const flagged = redFlag(row);
-  const warns = row.warnings ?? [];
-  const real = realWarnings(row);
   const safetyLocked = info ? !info.safety : false;
-  const watchId = `pumpfun:${row.mint}`;
-  const watching = ids.has(watchId);
+  const watching = watchedMints(ids).has(row.mint);
+  const toggleWatch = () => toggleCoin(ids, toggle, row.mint);
   const m = (v: number | null) => money(v, unit, solUsd);
   const mv = mcView(row);
   const dex = row.source === 'dexscreener';
   const ch1 = changeOver(history, 60_000);
-  const w = detail?.signal?.wallets ?? null;
-  const calls = detail?.telegram?.calls ?? [];
+  const signal = detail?.signal ?? launch?.signal ?? null;
+  const telegram = detail?.telegram ?? launch?.telegram ?? null;
+  const w = signal?.wallets ?? null;
   const events = chartEvents(row);
-  const sv = signalView(row, now);
-  const why = detail?.signal?.why ?? null;
+  const top10 = top10FromSafety(launch?.safety ?? null);
   const mcRef = useFlash<HTMLSpanElement>(mv === 'ok' || mv === 'curve-unknown' ? row.mcUsd : null);
   const onReadout = useCallback((c: Candle | null) => setReadout(c), []);
   const copy = () =>
@@ -254,6 +226,7 @@ export function CoinPopup({
             </button>
           </div>
           <p className="num truncate font-mono text-2xs text-subtle">{[stageText, created].filter(Boolean).join(' · ')}</p>
+          {launch?.description && <p className="line-clamp-1 max-w-[40rem] text-2xs text-muted" title={launch.description}>{launch.description}</p>}
         </div>
       </div>
       <dl className="order-last flex w-full flex-wrap gap-x-5 gap-y-1 pb-1 xl:order-none xl:w-auto xl:flex-nowrap xl:pb-0">
@@ -281,6 +254,11 @@ export function CoinPopup({
         )}
         {row.vol5mUsd !== null && <Stat label="Vol 5m">{m(row.vol5mUsd)}</Stat>}
         {(w?.buyers ?? row.buyers) !== null && <Stat label="Buyers">{w?.buyers ?? row.buyers}</Stat>}
+        {top10 !== null && (
+          <Stat label="Top 10 holders" className={top10 > 20 ? 'text-warning' : 'text-fg'}>
+            {top10}%
+          </Stat>
+        )}
         {top3 !== null && (
           <Stat label="Top 3 buyers" className={top3Warn ? 'text-warning' : 'text-fg'}>
             {top3Warn && <span aria-hidden>! </span>}
@@ -289,7 +267,7 @@ export function CoinPopup({
         )}
       </dl>
       <div className="ml-auto flex shrink-0 items-center gap-2">
-        <button type="button" aria-pressed={watching} onClick={() => toggle(watchId)} className={btn}>
+        <button type="button" aria-pressed={watching} onClick={toggleWatch} className={btn}>
           <IconStar className={cn('h-3.5 w-3.5', watching && 'fill-current')} />
           {watching ? 'Watching' : 'Watch'}
         </button>
@@ -297,7 +275,7 @@ export function CoinPopup({
           type="button"
           className={btn}
           onClick={() => {
-            if (!watching) toggle(watchId);
+            if (!watching) toggleWatch();
             setAlerts(true);
           }}
         >
@@ -487,174 +465,18 @@ export function CoinPopup({
     </section>
   );
 
-  // ── Right rail ────────────────────────────────────────────────────────────
-  const result = tier ? TIER_RESULTS[tier] : null;
-  const doubled = result ? Number.parseInt(result.doubled, 10) : null;
-  const panelEdge = flagged || row.collapsed ? 'before:bg-down' : real.length && tier ? 'before:bg-warning' : tier ? 'before:bg-accent' : 'before:bg-line-strong';
-  const signalPanel = (
-    <section aria-labelledby="pop-signal" className={cn('relative border-b border-line px-4 py-3 before:absolute before:inset-y-0 before:left-0 before:w-[2px]', panelEdge)}>
-      <h3 id="pop-signal" className="sr-only">
-        Signal
-      </h3>
-      {tier ? (
-        <div className="flex items-end gap-3">
-          <span className={cn('num font-mono text-signal font-semibold leading-none', flagged || row.collapsed ? 'text-down' : real.length ? 'text-warning' : 'text-accent')}>
-            <span className="sr-only">Signal </span>
-            {tier}
-          </span>
-          <span className="pb-0.5">
-            <span className="block text-sm font-semibold">{flagged || row.collapsed ? '✕ Signal with red flags' : real.length ? '! Signal with untested warnings' : row.signalPeak === tier ? 'Signal fired' : 'Signal now'}</span>
-            <span className="num block font-mono text-2xs text-subtle">
-              {row.signalPeak === tier && row.signalPeakAt ? `fired ${ago(Date.parse(row.signalPeakAt), now)}` : row.signalAt ? `checked ${ago(Date.parse(row.signalAt), now)}` : ''}
-              {detail?.signal?.version ? ` · ${detail.signal.version}` : ''}
-            </span>
-          </span>
-        </div>
-      ) : (
-        <p className="text-lg font-semibold text-muted">{sv ? sv.text : 'No signal'}</p>
-      )}
-      {result && doubled !== null && tier && (
-        <div className="mt-3 space-y-1.5">
-          <p className="text-sm text-fg">{oddsSentence(tier)}</p>
-          <div className="flex h-1 overflow-hidden bg-raised" aria-hidden>
-            <div className={flagged || row.collapsed ? 'bg-down' : real.length ? 'bg-warning' : 'bg-accent'} style={{ width: `${doubled}%` }} />
-          </div>
-          <p className="flex justify-between font-mono text-2xs text-subtle" aria-hidden>
-            <span>doubled {doubled}%</span>
-            <span>didn’t {100 - doubled}%</span>
-          </p>
-          <p className="text-2xs text-subtle">{ODDS_LABEL}</p>
-          {(flagged || row.collapsed) && <p className="text-sm font-semibold text-down">✕ This coin has {flagged ? 'red flags' : 'collapsed'}. The odds above were not measured on coins like this, so don't rely on them.</p>}
-          {!flagged && !row.collapsed && real.length > 0 && <p className="text-sm text-warning">! It also has untested warnings, which these odds don't account for.</p>}
-        </div>
-      )}
-      {why && why.conditions.length > 0 && (
-        <div className="mt-3">
-          <h4 className="text-xs text-muted">{tier && why.tier === tier ? 'Why:' : `What tier ${why.tier} needs:`}</h4>
-          <ul className="mt-1 space-y-0.5 text-xs">
-            {why.conditions.map((c) => (
-              <li key={c.text} className={c.met ? 'text-fg-2' : 'text-subtle'}>
-                <span aria-hidden className={c.met ? 'text-up' : 'text-subtle'}>
-                  {c.met ? '✓ ' : '✕ '}
-                </span>
-                <span className="sr-only">{c.met ? 'Met: ' : 'Not met: '}</span>
-                {conditionText(c.text)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
-
-  const checks = (
-    <RailSection title="Checks">
-      <ul>
-        {safetyLocked ? (
-          <Check
-            mark="?"
-            label={
-              <a href={upgradeLink('pro')} className="text-fg underline">
-                Safety scores are in Pro
-              </a>
-            }
-          />
-        ) : row.safety ? (
-          <>
-            <Check mark={flagged ? '✕' : '✓'} label="Red flags" value={flagged ? `yes · safety ${row.safety.score} of 100` : 'none'} valueTone={flagged ? 'text-down' : undefined} />
-            <Check mark="·" label="Safety score" value={safetyChip(row.safety, row.collapsed)} />
-          </>
-        ) : (
-          <Check mark="?" label="Safety" value="not checked yet" valueTone="text-subtle" />
-        )}
-        {row.collapsed && <Check mark="✕" label={`Collapsed: ${Math.round(row.drawdownPct ?? 80)}% below the highest market cap the dashboard has seen${row.peakMcUsd != null ? ` (${m(row.peakMcUsd)})` : ''}.`} />}
-        {warns.map((x) => (
-          <Check key={x.key} mark={x.neutral ? '?' : '!'} label={x.text} value={x.neutral ? undefined : 'untested'} valueTone="text-warning" />
-        ))}
-        {top3Warn && <Check mark="!" label={`Top 3 buyers bought ${Math.round(top3! * 100)}% of the SOL${top3Partial ? ' (early trades missing)' : ''}`} value="untested" valueTone="text-warning" />}
-        {creatorSold !== null && <Check mark={creatorSold > 0 ? '!' : '✓'} label="Creator sold" value={creatorSold > 0 ? sol(creatorSold) : 'no'} valueTone={creatorSold > 0 ? 'text-warning' : undefined} />}
-      </ul>
-      {flagged && <p className="mt-2 text-xs text-down">✕ Red flags: safety {row.safety!.score} of 100. Only a red result is a tested warning, and this is one.</p>}
-      {row.safety && !safetyLocked && <p className="mt-2 text-2xs text-subtle">Score of 100 from on-chain checks (holders, mint and freeze authority, liquidity). The check-by-check breakdown isn't on the board yet.</p>}
-      {top3Warn && <p className="mt-1 text-2xs text-subtle">Top 3 buyers: the 3 biggest buying wallets’ share of all SOL bought on the bonding curve, from the trade feed. The curve and pools aren’t counted as buyers. It is not a holdings share. The 50% cut-off is untested: it has not yet been tested against outcomes, and it is not part of the safety score.</p>}
-      {warns.length > 0 && <p className="mt-1 text-2xs text-subtle">Untested warnings are new checks, not yet tested against outcomes, and not part of the safety score.</p>}
-    </RailSection>
-  );
-
-  const tg = (
-    <RailSection title="Telegram calls" aside={calls.length ? String(calls.length) : undefined}>
-      {calls.length === 0 ? (
-        <p className="text-xs text-subtle">No tracked channel has called this coin in the last 48 hours.</p>
-      ) : (
-        <>
-          <table className="w-full font-mono text-xs">
-            <caption className="sr-only">Telegram calls for this coin</caption>
-            <thead>
-              <tr className="label-caps text-subtle">
-                <th scope="col" className="py-1 text-left font-normal">Channel</th>
-                <th scope="col" className="py-1 text-right font-normal">Trust</th>
-                <th scope="col" className="py-1 text-right font-normal">Risk</th>
-                <th scope="col" className="py-1 text-right font-normal">When</th>
-              </tr>
-            </thead>
-            <tbody>
-              {calls.map((c) => (
-                <tr key={c.channel + c.at} className="border-t border-line">
-                  <td className="py-1.5 text-fg">{c.channel}</td>
-                  <td className="num py-1.5 text-right text-fg-2">{c.trust ?? '–'}</td>
-                  <td className={cn('num py-1.5 text-right', c.risk >= 40 ? 'text-down' : c.risk >= 20 ? 'text-warning' : 'text-fg-2')}>{c.risk}</td>
-                  <td className="num py-1.5 text-right text-subtle">{age(Date.parse(c.at), now)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {calls.some((c) => c.signals.length) && (
-            <ul className="mt-2 space-y-0.5 text-2xs text-warning">
-              {calls.flatMap((c) => c.signals.map((s) => <li key={c.channel + s}>! {c.channel}: risk signal: {s}</li>))}
-            </ul>
-          )}
-        </>
-      )}
-    </RailSection>
-  );
-
-  const link = 'inline-flex min-h-[26px] items-center gap-1 rounded border border-line-strong px-2 text-xs text-fg-2 hover:bg-surface-2 hover:text-fg';
-  const links = (
-    <RailSection title="Links">
-      <div className="flex flex-wrap gap-1.5">
-        {row.socials.web && (
-          <a className={link} href={row.socials.web} target="_blank" rel="noreferrer">
-            Website <IconExternal className="h-3 w-3" />
-          </a>
-        )}
-        {row.socials.x && (
-          <a className={link} href={row.socials.x} target="_blank" rel="noreferrer">
-            X <IconExternal className="h-3 w-3" />
-          </a>
-        )}
-        {row.socials.telegram && (
-          <a className={link} href={row.socials.telegram} target="_blank" rel="noreferrer">
-            Telegram group <IconExternal className="h-3 w-3" />
-          </a>
-        )}
-        <a className={link} href={`https://dexscreener.com/solana/${row.mint}`} target="_blank" rel="noreferrer">
-          DexScreener <IconExternal className="h-3 w-3" />
-        </a>
-        <a className={link} href={`https://solscan.io/token/${row.mint}`} target="_blank" rel="noreferrer">
-          Solscan <IconExternal className="h-3 w-3" />
-        </a>
-      </div>
-      {!row.socials.web && !row.socials.x && !row.socials.telegram && <p className="mt-2 text-2xs text-subtle">{row.socialsKnown ? 'No website, X or Telegram listed.' : 'Links not looked up for this coin.'}</p>}
-    </RailSection>
-  );
-
+  // ── Right rail (round 4: the old pop-up's sections, same data and wording) ──
   const rail = (
     <>
-      {signalPanel}
-      {checks}
-      {tg}
-      {links}
-      <p className="px-4 py-3 text-xs leading-relaxed text-subtle">Research data, not financial advice. Most new coins go to zero; a signal or a call is not a promise.</p>
+      <SignalSection row={row} signal={signal} tier={tier} now={now} />
+      <SafetySection row={row} launch={launch} state={launchState.status} locked={safetyLocked} upgradeHref={upgradeLink('pro')} wallets={w} now={now} unit={unit} solUsd={solUsd} />
+      <BuyersSection row={row} wallets={w} />
+      <OwnerSection row={row} launch={launch} />
+      <TelegramSection activity={telegram} now={now} />
+      <PostsSection launch={launch} now={now} />
+      <FactsSection row={row} launch={launch} unit={unit} solUsd={solUsd} />
+      <BuySection row={row} launch={launch} now={now} />
+      <p className="px-4 py-3 text-xs leading-relaxed text-subtle">{RAIL_FOOTER}</p>
     </>
   );
 
@@ -663,12 +485,12 @@ export function CoinPopup({
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="pop-title" tabIndex={-1} className="flex h-full w-full flex-col overflow-hidden border-line bg-bg text-fg lg:rounded lg:border">
         {header}
         {wide ? (
-          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_372px]">
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
             <div className="flex min-h-0 min-w-0 flex-col overflow-y-auto">
               {chart}
               {under}
             </div>
-            <aside aria-label="Signal, checks and calls" className="min-h-0 overflow-y-auto border-l border-line bg-bg-2">
+            <aside aria-label="Signal, safety, buyers, owner, calls, facts and where to buy" className="min-h-0 overflow-y-auto overscroll-contain border-l border-line bg-bg-2">
               {rail}
             </aside>
           </div>

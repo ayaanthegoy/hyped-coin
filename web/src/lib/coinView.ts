@@ -365,6 +365,20 @@ export function fillCandles(candles: readonly Candle[], intervalMs: number, maxF
   }
   return out;
 }
+/**
+ * Each candle opens at the previous candle's close (round 4). Prices only move on trades, so the price at the start
+ * of a slot is the last price before it: a coin sampled once a slot (recorder snapshots) then draws bodies for its
+ * moves instead of flat dashes. High and low widen to include the open. A new array; the input is not changed.
+ */
+export function chainOpens(candles: readonly Candle[]): Candle[] {
+  const out: Candle[] = [];
+  for (const c of candles) {
+    const prev = out[out.length - 1];
+    if (!prev || c.filled) out.push(c);
+    else out.push({ ...c, o: prev.c, h: Math.max(c.h, prev.c), l: Math.min(c.l, prev.c) });
+  }
+  return out;
+}
 export const realCount = (candles: readonly Candle[]) => candles.reduce((n, c) => n + (c.filled ? 0 : 1), 0);
 
 /**
@@ -665,3 +679,118 @@ export function trapReason(r: BoardRow): 'red-flag' | 'collapsed' | null {
 export const TIER_OPTIONS = [0, 80, 90, 95] as const;
 export type TierFilter = (typeof TIER_OPTIONS)[number];
 export const passesTier = (r: BoardRow, tier: TierFilter, now: number) => tier === 0 || (activeTier(r, now) ?? 0) >= tier;
+
+// ── Round 4: one candle shape, a candle size per coin ──────────────────────
+/** Card candles: the same 4 px candle and 1 px gap on every card (never stretched or squeezed). */
+export const CARD_CANDLE_W = 4;
+export const CARD_CANDLE_GAP = 1;
+/** Candle sizes to choose from, smallest first. */
+export const AUTO_INTERVALS = [15_000, 30_000, 60_000, 300_000, 900_000, 3_600_000] as const;
+/** A size "fills the chart" when at least this share of its slots hold a real candle (a few empty slots are fine). */
+export const FILL_SHARE = 0.9;
+
+export const intervalLabel = (ms: number) => (ms < 60_000 ? `${ms / 1000}s` : ms < 3_600_000 ? `${ms / 60_000}m` : `${ms / 3_600_000}h`);
+
+/** How many fixed-size candles fit across `widthPx`. */
+export const slotsFor = (widthPx: number, w = CARD_CANDLE_W, gap = CARD_CANDLE_GAP) => Math.max(1, Math.floor((widthPx + gap) / (w + gap)));
+
+/** Runs that end at or after `t` (runs are in time order): a binary search, so a card never walks 24 h of history. */
+export function runsFrom(runs: readonly Run[], t: number): Run[] {
+  let lo = 0;
+  let hi = runs.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (runs[mid].t1 < t) lo = mid + 1;
+    else hi = mid;
+  }
+  return runs.slice(Math.max(0, lo - 1)) as Run[];
+}
+
+/** A size fills the chart when at least this share of its slots also show a price move (not a repeated value). */
+export const MOVE_SHARE = 0.5;
+
+/**
+ * Among the newest `slots` slots ending at `now`: how many hold a sample (`real`) and how many show a price move
+ * (`moving`: the candle has a range, or opens away from the previous close). A repeated value (a coin priced only at
+ * each snapshot, carried forward between them) counts as real but not as moving.
+ */
+export function windowStats(runs: readonly Run[], intervalMs: number, now: number, slots: number): { real: number; moving: number } {
+  const start = Math.floor(now / intervalMs) * intervalMs - (slots - 1) * intervalMs;
+  let real = 0;
+  let moving = 0;
+  let prev: number | null = null;
+  for (const c of buildCandles(runsFrom(runs, start - intervalMs), intervalMs)) {
+    if (c.t >= start) {
+      real++;
+      if (c.h !== c.l || (prev !== null && c.o !== prev)) moving++;
+    }
+    prev = c.c;
+  }
+  return { real, moving };
+}
+export const realInWindow = (runs: readonly Run[], intervalMs: number, now: number, slots: number) => windowStats(runs, intervalMs, now, slots).real;
+
+/**
+ * The candle size for one chart: the smallest size at which the history fills the chart with real movement (≥ 90%
+ * of slots hold a sample and ≥ 50% show a price move). If none does (a young coin, or thin history), the size that
+ * shows the most moving candles, smaller on ties. So a busy coin shows 15 s candles and a coin priced every few
+ * minutes shows 5 m candles over a longer span, never a flat line of repeats.
+ */
+export function chooseInterval(runs: readonly Run[], now: number, slots: number, sizes: readonly number[] = AUTO_INTERVALS): number {
+  let best = sizes[0];
+  let bestN = -1;
+  for (const ms of sizes) {
+    const { real, moving } = windowStats(runs, ms, now, slots);
+    if (real >= Math.ceil(slots * FILL_SHARE) && moving >= Math.ceil(slots * MOVE_SHARE)) return ms;
+    if (moving > bestN) {
+      best = ms;
+      bestN = moving;
+    }
+  }
+  return best;
+}
+
+/**
+ * The candles drawn on a card: the newest `slots` slots ending at `now`, empty slots inside the span filled with
+ * flat dashes at the previous close (so the candles stay evenly spaced). Empty space is left only before the first
+ * real candle, on the left.
+ */
+export function windowCandles(runs: readonly Run[], intervalMs: number, now: number, slots: number): Candle[] {
+  const start = Math.floor(now / intervalMs) * intervalMs - (slots - 1) * intervalMs;
+  const all = buildCandles(runsFrom(runs, start - intervalMs), intervalMs);
+  const i = all.findIndex((c) => c.t >= start);
+  if (i < 0) return [];
+  // The candle just before the window gives the first one its open.
+  return chainOpens(fillCandles(all.slice(Math.max(0, i - 1)), intervalMs)).filter((c) => c.t >= start);
+}
+
+/**
+ * When nothing moved: the time span (ms) of the drawn candles if every real candle has the same price, else null.
+ * Such a chart shows a note ("No price change in the last 25 min") instead of a line of dashes.
+ */
+export function flatSpan(candles: readonly Candle[], now: number): number | null {
+  const real = candles.filter((c) => !c.filled);
+  if (real.length < 2) return null;
+  const p = real[0].o;
+  for (const c of real) if (c.h !== p || c.l !== p || c.o !== p || c.c !== p) return null;
+  return Math.max(0, now - real[0].t);
+}
+
+/** "25 min", "3 h 10 min", "1 h": a span in words. */
+export function spanWords(ms: number): string {
+  const m = Math.max(1, Math.round(ms / 60_000));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h} h ${r} min` : `${h} h`;
+}
+
+/** Older server history (snapshots) in front of the page's own history: only the part before the page's first run. */
+export function withOlder(history: History | undefined, older: readonly Run[] | null | undefined): History | undefined {
+  if (!older?.length) return history;
+  const first = history?.runs[0]?.t0 ?? Infinity;
+  const pre = older.filter((r) => r.t1 < first);
+  if (!pre.length) return history;
+  const runs = [...pre, ...(history?.runs ?? [])];
+  return { runs, start: runs[0].t0, ver: (history?.ver ?? 0) + pre.length * 1e6, seededUntil: history?.seededUntil ?? (history?.runs[0]?.t0 ?? pre[pre.length - 1].t1 + 1) };
+}

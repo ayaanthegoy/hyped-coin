@@ -207,6 +207,35 @@ limits.
 - **Memory:** 64×64 WebP at about 3 KB × 2,000 cached = 6 MB, LRU. Resizing needs an image library: a new server
   dependency, to be approved before building.
 
+### B6b. Fill in missing logos from each coin's own metadata (planned 22 Dec, round 4; not built)
+**Why:** on 22 Dec (local board, measured), 704 of 1,139 board rows had no image.
+- **209 recorder coins.** The recorder hadn't fetched their metadata: the 0.5 SOL / 40 SOL gate in B6, or no image
+  in the metadata it read.
+- **495 DexScreener rows.** DexScreener's token API sent no image for them.
+
+**Plan:**
+1. **Find the metadata.**
+   - Recorder coins: use the metadata URI the recorder already holds (`c.uri`, from PumpPortal's create event).
+   - DexScreener rows: read the coin's Metaplex metadata account (the mint's metadata PDA) with one
+     `getAccountInfo` on the existing free RPC client, and take its `uri`.
+   - Both are pump.fun coins, so both carry the standard token metadata JSON with an `image` field.
+2. **Read the image through the B6 proxy only** (`/api/img/:mint`), with the B6 limits: https only, 5 s,
+   2 MB, png/jpeg/gif/webp by header and magic bytes, no SVG, private addresses refused, re-encoded to WebP.
+   - The board's `image` field then points at `/api/img/:mint`, never at the creator's host.
+3. **Scope and rate.**
+   - Only coins on the board, newest first; at most 2 metadata reads a second (shares the existing metadata
+     queue and RPC limiter).
+   - "No image" results are cached for 1 h; found images use the B6 LRU (about 6 MB for 2,000 images).
+4. **Never invented.** A coin whose metadata has no image, or whose image fails the limits, keeps the plain square.
+   The card already does this (`CoinLogo`); nothing to change in the frontend.
+5. **Checks before shipping.**
+   - Measure the fill rate on 100 coins without logos (expect most pump.fun coins to have one).
+   - RPC calls per minute stay under the free tier.
+   - The proxy refuses an SVG, a private IP and a 3 MB file in tests.
+
+**Not part of Study III:** display only. It ships with B6 in the post-26 Dec deploy, after approval of the image
+library (a new dependency).
+
 ### B7. The board sends the SOL price's age
 **Decided 21 Dec:** yes, in the single post-26 Dec deploy. Not changed before then.
 - **Why:** the board's `solUsd` comes from DexScreener (SOL/USDC, highest-liquidity pair), refreshed every 5 min by

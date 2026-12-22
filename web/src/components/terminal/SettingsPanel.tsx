@@ -6,6 +6,7 @@
 import { STAGES } from '../../lib/terminal';
 import { CANDLES, moveColumn, SHORTCUTS, toggleColumn, unhideCoin, type Settings } from '../../lib/settings';
 import { since } from '../../lib/terminal';
+import { intervalLabel } from '../../lib/coinView';
 import { useSecond } from '../../hooks/useLive';
 import { playBlip } from '../../hooks/useAlerts';
 import { btnCls, Section, Seg, Sheet, Toggle } from './Sheet';
@@ -36,7 +37,7 @@ export function SettingsPanel({ settings: s, onChange, onClose, onResetAll, onRe
         </div>
         <div className="flex items-center justify-between gap-2 text-sm">
           Card candles
-          <Seg label="Card candle size" value={s.cardCandleMs} onChange={(v) => onChange({ ...s, cardCandleMs: v })} options={CANDLES.map((ms) => ({ value: ms, label: ms < 60_000 ? `${ms / 1000}s` : '1m' }))} />
+          <Seg label="Card candle size" value={s.cardCandleMs} onChange={(v) => onChange({ ...s, cardCandleMs: v })} options={CANDLES.map((ms) => ({ value: ms, label: ms === 0 ? 'Auto' : intervalLabel(ms), title: ms === 0 ? 'Per coin: the smallest candle size whose history fills the chart (a quiet coin shows a longer span)' : `${intervalLabel(ms)} candles on every card` }))} />
         </div>
         <div className="flex items-center justify-between gap-2 text-sm">
           Values in

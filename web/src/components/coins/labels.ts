@@ -2,7 +2,7 @@
 import type { BoardRow } from '../../../../shared/types';
 import type { CoinState } from '../../lib/coinView';
 
-export const STAGE_LABEL: Record<BoardRow['stage'], string> = { new: 'New', stretch: 'Final stretch', graduated: 'Graduated' };
+export const STAGE_LABEL: Record<BoardRow['stage'], string> = { new: 'On the curve', stretch: 'Final stretch', graduated: 'Graduated' };
 
 /** Tag styles: tinted fill plus text in the same hue, 2 px radius; the text always carries a word or symbol too. */
 export const BADGE: Record<CoinState, string> = {

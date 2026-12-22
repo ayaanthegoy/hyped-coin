@@ -13,7 +13,7 @@ import { Wordmark } from './Logo';
 
 export type Section = 'pulse' | 'signals' | 'callers' | 'record';
 export const SECTIONS: { key: Section; label: string; hint: string }[] = [
-  { key: 'pulse', label: 'Pulse', hint: 'The live board: New, Final stretch and Graduated coins' },
+  { key: 'pulse', label: 'Pulse', hint: 'The live board: coins on the curve, in the final stretch and graduated' },
   { key: 'signals', label: 'Signals', hint: 'Coins at a current signal, from the server’s list' },
   { key: 'callers', label: 'Callers', hint: 'Telegram channels and how much to trust their calls' },
   { key: 'record', label: 'Track record', hint: 'How the signal was tested and what it scored' },

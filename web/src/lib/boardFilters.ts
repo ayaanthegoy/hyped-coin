@@ -279,10 +279,9 @@ export const defaultColumn = (k: ColumnKey): ColumnSetup =>
   k === 'graduated'
     ? // Mayhem-mode coins often graduate with a few dollars of liquidity; a visible, removable default hides that dust.
       { filters: { ...emptyFilters(), ranges: { mcK: { min: 5, max: null } } }, sort: 'live', dir: 'desc' }
-    : k === 'new'
-      ? // "New" = still on the curve under 75%, at any age; a visible, removable default keeps it to coins under 1 hour.
-        { filters: { ...emptyFilters(), ranges: { ageMin: { min: null, max: 60 } } }, sort: 'live', dir: 'desc' }
-      : { filters: emptyFilters(), sort: 'live', dir: 'desc' };
+    : // "On the curve" (key 'new') = on the bonding curve under 70%, at any age. No default age filter (round 4):
+      // "Hide: no trades 5m" already clears dead coins, and an age cut hid high-signal coins aged 1–6 h.
+      { filters: emptyFilters(), sort: 'live', dir: 'desc' };
 
 export const defaultSetup = (): BoardSetup => ({ new: defaultColumn('new'), stretch: defaultColumn('stretch'), graduated: defaultColumn('graduated') });
 
@@ -325,15 +324,22 @@ export function normaliseColumn(c: Partial<ColumnSetup> | undefined, k: ColumnKe
 }
 
 /** Compact, URL-safe encoding of a setup for the page link. */
+/**
+ * Version of saved setups and #board= links. A setup from an older version is not reused (it falls back to the
+ * current defaults), so a column's defaults always match what its header shows (round 4: an old link had dropped
+ * a default range).
+ */
+export const SETUP_VERSION = 5;
+
 export function encodeSetup(s: BoardSetup): string {
-  return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(unescape(encodeURIComponent(JSON.stringify({ v: SETUP_VERSION, ...s })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export function decodeSetup(text: string): BoardSetup | null {
   try {
     const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
-    const parsed = JSON.parse(decodeURIComponent(escape(atob(b64)))) as Partial<Record<ColumnKey, Partial<ColumnSetup>>>;
-    if (!parsed || typeof parsed !== 'object') return null;
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(b64)))) as Partial<Record<ColumnKey, Partial<ColumnSetup>>> & { v?: unknown };
+    if (!parsed || typeof parsed !== 'object' || parsed.v !== SETUP_VERSION) return null;
     return { new: normaliseColumn(parsed.new, 'new'), stretch: normaliseColumn(parsed.stretch, 'stretch'), graduated: normaliseColumn(parsed.graduated, 'graduated') };
   } catch {
     return null;

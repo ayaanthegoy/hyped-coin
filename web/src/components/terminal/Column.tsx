@@ -1,5 +1,5 @@
 /**
- * One board column (New, Final stretch, Graduated). Header: the name, "N of M" shown, a "paused" chip while the order
+ * One board column (On the curve, Final stretch, Graduated). Header: the name, "N of M" shown, a "paused" chip while the order
  * is held, and "Filters · N"; under it the active filters as chips that read like settings (each opens the panel at
  * its field; ✕ removes it). Then the column's own scrolling list of cards.
  *
@@ -336,6 +336,7 @@ function ColumnView(p: ColumnProps) {
                 gone={!byMint.has(r.mint)}
                 unit={unit}
                 solUsd={unit === 'sol' ? solUsd : null}
+                rate={solUsd}
                 safetyLocked={safetyLocked}
                 onOpen={onOpen}
                 onAction={onAction}

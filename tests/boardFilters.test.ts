@@ -137,7 +137,8 @@ test('setup survives the link round trip; junk and old shapes fall back safely',
   s.new.filters.hideFlat = true;
   assert.deepEqual(decodeSetup(encodeSetup(s)), s);
   assert.equal(decodeSetup('%%%'), null);
-  const old = decodeSetup(btoa(JSON.stringify({ new: { sort: 'signal', filters: { hideMayhem: true, ranges: { tgChannels: { min: 1 } } } } })))!;
+  // Same version, old field shapes: unknown fields dropped, the rest filled from the defaults.
+  const old = decodeSetup(btoa(JSON.stringify({ v: 5, new: { sort: 'signal', filters: { hideMayhem: true, ranges: { tgChannels: { min: 1 } } } } })))!;
   assert.equal(old.new.sort, 'live');
   assert.deepEqual(old.new.filters.ranges, {});
   assert.equal(old.new.filters.hideNoTrades, true);

@@ -4,7 +4,7 @@
  */
 import { Wordmark } from './Logo';
 
-const COLS = ['New', 'Final stretch', 'Graduated'];
+const COLS = ['On the curve', 'Final stretch', 'Graduated'];
 
 export function BootSkeleton() {
   return (

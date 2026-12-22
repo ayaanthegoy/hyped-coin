@@ -1,6 +1,6 @@
 /**
  * Pump.fun screen as a trader terminal. Top bar (sections, search, scan control, Alerts, Settings); a "Paused" bar
- * while no automatic updates come; the columns (New, Final stretch, Graduated: shown and ordered per Settings), each
+ * while no automatic updates come; the columns (On the curve, Final stretch, Graduated: shown and ordered per Settings), each
  * with its own filters, sort, presets and scroll; a 372 px right rail with the signals feed and trades tape; a
  * status bar. Columns re-sort live and hold their order while the pointer or focus is inside. Filters and the view
  * are kept in this browser and travel in the link; a coin's pop-up has its own URL (/coin/<mint>).
@@ -20,7 +20,7 @@ import { gapMs, isPaused } from '../../lib/scan';
 import { defaultSettings, hideCoin, loadSettings, saveSettings, unhideCoin, visibleColumns, type Settings } from '../../lib/settings';
 import { columnLists, feedEvents, mergeFeed, STAGES, trapTotal, type FeedEvent, type FeedMemory } from '../../lib/terminal';
 import { usePlan } from '../../lib/plan';
-import { useWatchlist } from '../../lib/watchlist';
+import { toggleCoin, useWatchlist, watchedMints } from '../../lib/watchlist';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { cn } from '../../ui/cn';
@@ -40,8 +40,8 @@ import { CoinPopup } from './CoinPopup';
 import { CoinTable } from './CoinTable';
 import { decodeView, defaultView, encodeView as enc, type ViewSetup } from './viewSetup';
 
-/** v4 (round 3, 22 Dec): New defaults to age < 1h, and "Hide: no market cap"; older saved setups are not reused. */
-const SETUP_KEY = 'hc-board-setup-v4';
+/** v5 (round 4, 22 Dec): setups carry a version; older saved setups and links fall back to the current defaults. */
+const SETUP_KEY = 'hc-board-setup-v5';
 const VIEW_KEY = 'hc-board-view-v3';
 const PRESETS_KEY = 'hc-board-presets-v2';
 const TABLE_STEP = 100;
@@ -97,7 +97,9 @@ export function CoinsScreen({ nav }: { nav?: ReactNode; footerLinks?: ReactNode 
   const { data, now, frozen } = feed;
   const { info, upgradeLink } = usePlan();
   const { show } = useToast();
-  const { ids: watched, toggle: toggleWatch } = useWatchlist();
+  const { ids: watchIds, toggle: toggleWatchId } = useWatchlist();
+  const watched = useMemo(() => watchedMints(watchIds), [watchIds]);
+  const toggleWatch = useCallback((mint: string) => toggleCoin(watchIds, toggleWatchId, mint), [watchIds, toggleWatchId]);
   const [settings, setSettingsState] = useState<Settings>(loadSettings);
   const [setup, setSetup] = useState<BoardSetup>(() => load(SETUP_KEY, 'board', decodeSetup, defaultSetup));
   const [view, setView] = useState<ViewSetup>(() => load(VIEW_KEY, 'view', (s) => decodeView(s), defaultView));

@@ -157,7 +157,7 @@ test('alerts: watched coin moves ±X% in Y min (from the page history); Telegram
 });
 
 test('alerts: sentences, history cap 50 (newest first), storage survives junk', () => {
-  assert.equal(ruleSentence(newRule({ scope: 'new', cond: { kind: 'signal', min: 95 }, noRedFlags: true })), 'Notify me when any new coin reaches signal ≥ 95 and has no red flags.');
+  assert.equal(ruleSentence(newRule({ scope: 'new', cond: { kind: 'signal', min: 95 }, noRedFlags: true })), 'Notify me when any coin on the curve reaches signal ≥ 95 and has no red flags.');
   assert.equal(ruleSentence(newRule({ scope: 'coin', coinName: 'CAT', cond: { kind: 'mcap', dir: 'above', usd: 100_000 }, noRedFlags: false })), 'Notify me when CAT market cap crosses above $100K.');
   assert.equal(ruleSentence(newRule({ scope: 'watched', cond: { kind: 'risk' } })), 'Notify me when a watched coin gets a red flag or collapses.');
   const mk = (i: number): FiredAlert => ({ id: String(i), ruleId: 'r', mint: 'm', name: 'M', text: 't', at: i });
@@ -180,7 +180,9 @@ test('settings: defaults, junk, ranges; the old unit key is honoured', () => {
   assert.equal(parseSettings(null, 'sol').unit, 'sol');
   const s = parseSettings(JSON.stringify({ density: 'compact', cardCandleMs: 7, sound: { on: false, volume: 4 }, columns: ['graduated', 'new', 'stretch'], hiddenColumns: ['new', 'new', 'x'] }));
   assert.equal(s.density, 'compact');
-  assert.equal(s.cardCandleMs, 30_000, 'unknown candle size falls back');
+  assert.equal(s.cardCandleMs, 0, 'unknown candle size falls back to Auto');
+  assert.equal(parseSettings(JSON.stringify({ cardCandleMs: 30_000 })).cardCandleMs, 0, 'a size saved before Auto existed was the old default: Auto');
+  assert.equal(parseSettings(JSON.stringify({ cardCandleMs: 60_000, cardCandleV: 2 })).cardCandleMs, 60_000, 'a size chosen since Auto exists is kept');
   assert.deepEqual(s.sound, { on: false, volume: 1 });
   assert.deepEqual(s.columns, ['graduated', 'new', 'stretch']);
   assert.deepEqual(s.hiddenColumns, ['new']);
@@ -230,16 +232,27 @@ test('chart: collapse marker at the first close 80% below the high, else none', 
 });
 
 // ── Round 3 ─────────────────────────────────────────────────
-import { activeChips, defaultColumn, defaultSetup, emptyFilters, hiddenBy } from '../web/src/lib/boardFilters';
+import { activeChips, decodeSetup, defaultColumn, defaultSetup, emptyFilters, encodeSetup, hiddenBy } from '../web/src/lib/boardFilters';
 import { chipsThatFit, columnLists } from '../web/src/lib/terminal';
 
-test('round 3: New defaults to age < 1h (strict), shown as a chip; other columns unchanged', () => {
-  const f = defaultColumn('new').filters;
+test('round 4: "On the curve" has no default age filter; age max stays strict when set by hand', () => {
+  assert.ok(!activeChips(defaultColumn('new').filters).some((c) => c.text.includes('age')));
+  const f = { ...emptyFilters(), ranges: { ageMin: { min: null, max: 60 } } };
   assert.ok(activeChips(f).some((c) => c.text === 'Filter: age < 1h'));
   const ctx = { now: NOW, trades: 'yes' as const, flat: false };
   assert.equal(hiddenBy(row({ mint: 'a', mcUsd: 5_000, createdAt: NOW - 59 * MIN }), f, ctx), null);
   assert.equal(hiddenBy(row({ mint: 'a', mcUsd: 5_000, createdAt: NOW - 60 * MIN }), f, ctx), 'filter', 'exactly 1 h is not "under 1 h"');
-  assert.ok(!activeChips(defaultColumn('stretch').filters).some((c) => c.text.includes('age')));
+});
+
+test('round 4: setups from older versions (saved or #board= links) fall back to the defaults', () => {
+  const cur = defaultSetup();
+  cur.stretch.sort = 'mc';
+  assert.equal(decodeSetup(encodeSetup(cur))?.stretch.sort, 'mc', 'current version round-trips');
+  const old = btoa(JSON.stringify({ new: { filters: { ranges: {} } }, graduated: { filters: { ranges: {} } } }));
+  assert.equal(decodeSetup(old), null, 'no version: not reused');
+  const v4 = btoa(JSON.stringify({ v: 4, ...defaultSetup() }));
+  assert.equal(decodeSetup(v4), null);
+  for (const k of ['new', 'stretch', 'graduated'] as const) assert.deepEqual(defaultSetup()[k], defaultColumn(k), `${k}: defaults are the column defaults`);
 });
 
 test('round 3: no market cap hidden by default (counted), and always sorted after coins with one', () => {
@@ -276,4 +289,75 @@ test('round 3: "Hold order while hovering" is on by default and saved', () => {
   assert.equal(defaultSettings().holdOnHover, true);
   assert.equal(parseSettings(JSON.stringify({ holdOnHover: false })).holdOnHover, false);
   assert.equal(parseSettings(JSON.stringify({ holdOnHover: 'x' })).holdOnHover, true);
+});
+
+// ── Round 4 ─────────────────────────────────────────────────
+import { addressFits } from '../web/src/components/terminal/CoinCard';
+import { chooseInterval, flatSpan, slotsFor, spanWords, windowCandles, type Run } from '../web/src/lib/coinView';
+import { top10FromSafety, walletRows } from '../web/src/components/coins/PopupRail';
+
+test('round 4: compact address shows only when the name keeps 6+ characters', () => {
+  assert.equal(addressFits(200, 30, 60, 6, 52), true, 'whole name fits');
+  assert.equal(addressFits(145, 30, 120, 12, 52), false, '63 px left < 6 chars (60) + ellipsis');
+  assert.equal(addressFits(160, 30, 120, 12, 52), true, '78 px left: 6 chars + ellipsis fit');
+});
+
+test('round 4: one candle shape; the candle size per coin fills the chart with real candles', () => {
+  assert.equal(slotsFor(279), 56, '4 px + 1 px gap');
+  const now = 10_000_000;
+  // Busy coin: a new price every 3 s for 20 min → 15 s fills (56 slots = 14 min).
+  const busy: Run[] = Array.from({ length: 400 }, (_, i) => ({ t0: now - (400 - i) * 3000, t1: now - (400 - i) * 3000, p: 100 + (i % 7), v: 100, n: 1 }));
+  assert.equal(chooseInterval(busy, now, 56), 15_000);
+  // Snapshot coin: one point every 5 min for 10 h → 15s/30s/1m leave gaps; 5m fills.
+  const snaps: Run[] = Array.from({ length: 120 }, (_, i) => ({ t0: now - (120 - i) * 300_000, t1: now - (120 - i) * 300_000, p: 400 + (i % 5), v: 400, n: 1, src: 'snapshots' as const }));
+  assert.equal(chooseInterval(snaps, now, 56), 300_000);
+  // Young coin, 4 min of data: nothing fills; the size with the most real candles (15 s) wins.
+  const young: Run[] = Array.from({ length: 80 }, (_, i) => ({ t0: now - (80 - i) * 3000, t1: now - (80 - i) * 3000, p: 50 + i, v: 50, n: 1 }));
+  assert.equal(chooseInterval(young, now, 56), 15_000);
+  // Drawn window: the newest 56 slots, gaps inside filled, nothing before the first real candle.
+  const w = windowCandles(snaps, 300_000, now, 56);
+  assert.ok(w.length <= 56 && w.every((c) => c.t >= Math.floor(now / 300_000) * 300_000 - 55 * 300_000));
+});
+
+test('round 4: a chart where nothing moved says so, with the real span', () => {
+  const now = 10_000_000;
+  const still: Run[] = [{ t0: now - 25 * 60_000, t1: now, p: 7, v: 7, n: 500 }];
+  const c = windowCandles(still, 30_000, now, 56);
+  assert.equal(spanWords(flatSpan(c, now)!), '25 min');
+  const moved: Run[] = [...still.slice(0, 1).map((r) => ({ ...r, t1: now - 60_000 })), { t0: now - 30_000, t1: now, p: 8, v: 8, n: 5 }];
+  assert.equal(flatSpan(windowCandles(moved, 30_000, now, 56), now), null);
+  assert.equal(spanWords(190 * 60_000), '3 h 10 min');
+});
+
+test('round 4: pop-up reads top 10 holders from the safety check text; wallet notes unchanged', () => {
+  const mk = (reasoning: string) => ({ score: 67, grade: 'yellow' as const, headline: '', title: 'Safety score', factors: [{ key: 'holders', label: 'On-chain: Top Holders', maxPoints: 25, status: 'warn' as const, points: 12, reasoning }], unknownCount: 0, onChain: true, checkedAt: '' });
+  assert.equal(top10FromSafety(mk('CAUTION: Top 10 wallets hold 29% of supply (>20%). A few coordinated sellers could move the price sharply.') as never), 29);
+  assert.equal(top10FromSafety(mk('WARNING: Top 10 wallets control 61.5% of supply. That is extreme concentration and a strong sign of insider/dev bags ready to dump.') as never), 61.5);
+  assert.equal(top10FromSafety(mk('CAUTION: Holder distribution unavailable. Concentration risk cannot be ruled out.') as never), null);
+  assert.equal(top10FromSafety(null), null);
+  const rows = walletRows({ buyers: 576, sellers: 478, boughtSol: 751.5, soldSol: 687.1, top3Share: 0.09, snipers: 15, sniperSol: 57.1, creatorSoldSol: 10.9, botBuyers: 65, partial: false });
+  assert.deepEqual(rows.map((r) => r.label), ['Buyers', 'Bought / sold', 'Top 3 buyers', 'Snipers', 'Creator sold', 'Bot buyers']);
+  assert.equal(rows[1].note, 'totals since launch (not recent flow)');
+  assert.equal(rows[3].note, '57.1 SOL bought in the first moments');
+});
+
+test('round 4: candles open at the previous close (snapshot coins draw bodies, not dashes)', async () => {
+  const { chainOpens, fillCandles } = await import('../web/src/lib/coinView');
+  const one = (t: number, p: number) => ({ t, o: p, h: p, l: p, c: p, n: 1, r: 1 });
+  const c = chainOpens(fillCandles([one(0, 10), one(60_000, 12), one(180_000, 9)], 60_000));
+  assert.deepEqual(c.map((x) => [x.o, x.c]), [[10, 10], [10, 12], [12, 12], [12, 9]]);
+  assert.equal(c[1].l, 10, 'low includes the open');
+  assert.equal(c[2].filled, true, 'filled slots stay flat dashes');
+});
+
+test('round 4: watchlist: old `pumpfun:` stars and bare mints are the same coin on cards and in the pop-up', async () => {
+  const { toggleCoin, watchedMints } = await import('../web/src/lib/watchlist');
+  assert.deepEqual([...watchedMints(new Set(['pumpfun:AAA', 'BBB']))].sort(), ['AAA', 'BBB']);
+  const ids = new Set(['pumpfun:AAA', 'AAA']);
+  const flipped: string[] = [];
+  toggleCoin(ids, (id) => flipped.push(id), 'AAA');
+  assert.deepEqual(flipped, ['AAA', 'pumpfun:AAA'], 'unwatch removes both forms');
+  flipped.length = 0;
+  toggleCoin(new Set(), (id) => flipped.push(id), 'CCC');
+  assert.deepEqual(flipped, ['CCC'], 'new stars use the bare mint');
 });

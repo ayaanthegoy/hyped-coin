@@ -33,7 +33,7 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { axisMoney, CHART_RANGES, collapseAt, rangeAvailable, sma, toChartBars, visibleRange, type ChartBar } from '../../lib/chartData';
-import { buildCandles, fillCandles, isFlat, MIN_CANDLES, realCount, StableRange, type Candle, type History } from '../../lib/coinView';
+import { buildCandles, chainOpens, fillCandles, isFlat, MIN_CANDLES, realCount, StableRange, type Candle, type History } from '../../lib/coinView';
 import { cn } from '../../ui/cn';
 import { type Unit } from '../board/format';
 import { candleText, COLLECTING_TEXT } from './Candles';
@@ -130,7 +130,7 @@ export default function ProChart({ history, ver, intervalMs, height, flatText, o
   const [clipped, setClipped] = useState(0);
 
   // Empty slots filled with flat grey bars at the previous close, so the candles sit side by side with no blank gaps.
-  const candles = useMemo(() => (history ? fillCandles(buildCandles(history.runs, intervalMs), intervalMs) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const candles = useMemo(() => (history ? chainOpens(fillCandles(buildCandles(history.runs, intervalMs), intervalMs)) : []), [history, ver, intervalMs]); // eslint-disable-line react-hooks/exhaustive-deps
   const data = useMemo(() => toChartBars(candles, intervalMs), [candles, intervalMs]);
   const flat = isFlat(history);
 
