@@ -33,3 +33,9 @@ No Study III coin was fetched. The rule-grid re-test was **not run**: it waits f
 - The minute-data results therefore flattered crashed graduated coins. The big losses were not caused by minute
   data; if anything they were understated.
 - Around graduation the price moves 20–30% within seconds.
+
+## Correction (25 Dec 2026)
+The pool prices in this table used the vault ratio (WSOL ÷ tokens), and PumpSwap does not trade at that ratio. On the
+prices swaps actually execute at, the post-graduation snapshots match real trades (median ratio 1.01), so the "× too high"
+pool findings and "minute data flattered dead graduated coins" are withdrawn. Curve results, transaction counts and costs
+stand. Details: `../HELIUS.md`.

@@ -1,0 +1,25 @@
+{
+ "label": "EXPLORATORY SENSITIVITY CHECK — original results unchanged",
+ "days1_4": {
+  "signals": 98,
+  "recordedDoubled": 58,
+  "real": 56,
+  "false": 2,
+  "unknown": 0,
+  "originalPct": 59.2,
+  "correctedPct_realOnly": 57.1,
+  "correctedPct_realPlusUnknown": 57.1
+ },
+ "days5_8": {
+  "signals": 103,
+  "recordedDoubled": 45,
+  "real": 44,
+  "false": 0,
+  "unknown": 1,
+  "originalPct": 43.7,
+  "correctedPct_realOnly": 42.7,
+  "correctedPct_realPlusUnknown": 43.7
+ },
+ "credits": 37920,
+ "minutes": 7.8
+}

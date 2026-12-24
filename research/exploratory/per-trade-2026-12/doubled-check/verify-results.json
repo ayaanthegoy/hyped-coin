@@ -1,0 +1,2726 @@
+[
+ {
+  "mint": "8e8DXn3NVWjgRsZwASp6u46ANii6BVuRLNUggvugpump",
+  "day": 1,
+  "entryT": 1796854143921,
+  "entrySource": "amm",
+  "recordedEntryMc": 223.0297,
+  "recordedMax": 3.8700029637308395,
+  "crossT": 1796854448947,
+  "crossMcRecorded": 511.3358,
+  "pool": "9LqfFvdP8C6DXAS8fEqbuF54i4JTDr7BL7tAZmQj6WSr",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 269.4894319513165,
+  "checks": [
+   {
+    "t": "2026-12-09T22:14:08.947Z",
+    "recordedMult": 2.293,
+    "recordedMc": 511.34,
+    "realMcAtSnapshot": 462.56,
+    "realMaxMultInWindow": 2.865,
+    "tradesInWindow": 1353,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 670
+ },
+ {
+  "mint": "6xGKtCmEKgAWhBSSdj6cUprhRdA2tZgusnT1DhHSpump",
+  "day": 1,
+  "entryT": 1796857259160,
+  "entrySource": "curve",
+  "recordedEntryMc": 336.9428,
+  "recordedMax": 2.051602823980806,
+  "crossT": 1796858219243,
+  "crossMcRecorded": 691.2728,
+  "pool": "HKpoq6U2BLarawSrDnHyrGtd9WRz2mGUmt4y2PedPBqZ",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-09T23:16:59.243Z",
+    "recordedMult": 2.052,
+    "recordedMc": 691.27,
+    "realMcAtSnapshot": 720.39,
+    "realMaxMultInWindow": 2.312,
+    "tradesInWindow": 1865,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 300
+ },
+ {
+  "mint": "H3tpNauqgCykJBwZ7ERwh1mCFhSw3uKGS2AkAYJkpump",
+  "day": 2,
+  "entryT": 1796870765198,
+  "entrySource": "amm",
+  "recordedEntryMc": 411.5541,
+  "recordedMax": 2.863954216468746,
+  "crossT": 1796870945207,
+  "crossMcRecorded": 1163.6975,
+  "pool": "EY26mcE1QEs6TDB4apEr3HFoRvqctXuFBZFu6oVASx7M",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 504.20093940091107,
+  "checks": [
+   {
+    "t": "2026-12-10T02:49:05.207Z",
+    "recordedMult": 2.828,
+    "recordedMc": 1163.7,
+    "realMcAtSnapshot": 621.66,
+    "realMaxMultInWindow": 1.256,
+    "tradesInWindow": 448,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-10T02:51:10.217Z",
+    "recordedMult": 2.696,
+    "recordedMc": 1109.43,
+    "realMcAtSnapshot": 696.25,
+    "realMaxMultInWindow": 2.79,
+    "tradesInWindow": 735,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 1310
+ },
+ {
+  "mint": "35okTutEFZt1wRTqcjAhb9LR3UEhP1emSXdF355Ypump",
+  "day": 2,
+  "entryT": 1796871430212,
+  "entrySource": "curve",
+  "recordedEntryMc": 320.8042,
+  "recordedMax": 2.1840627398269725,
+  "crossT": 1796873730413,
+  "crossMcRecorded": 642.3801,
+  "pool": "6wJuBkBJryqHx8UwyiLPqR8cRdV9c9HmjR5nYbJvsNtq",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T03:35:30.413Z",
+    "recordedMult": 2.002,
+    "recordedMc": 642.38,
+    "realMcAtSnapshot": 650.69,
+    "realMaxMultInWindow": 2.12,
+    "tradesInWindow": 1869,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 300
+ },
+ {
+  "mint": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+  "day": 2,
+  "entryT": 1796873160337,
+  "entrySource": "curve",
+  "recordedEntryMc": 321.555,
+  "recordedMax": 2.363924056537762,
+  "crossT": 1796874850509,
+  "crossMcRecorded": 651.2976,
+  "pool": "2ZhvXhKB4Gvptbj3NZarnB7XQGQ13ZdLhcpeyrt3Vz1b",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T03:54:10.509Z",
+    "recordedMult": 2.025,
+    "recordedMc": 651.3,
+    "realMcAtSnapshot": 668.6,
+    "realMaxMultInWindow": 2.147,
+    "tradesInWindow": 1986,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 310
+ },
+ {
+  "mint": "HtSgYxr7cyuQQLR8wUU3eQbZMb58Tc5tQqVtv86FCft1",
+  "day": 2,
+  "entryT": 1796889007296,
+  "entrySource": "curve",
+  "recordedEntryMc": 291.3933,
+  "recordedMax": 3.381413711296725,
+  "crossT": 1796891892510,
+  "crossMcRecorded": 587.7205,
+  "pool": "95PeD4cWyNCF14faMhEdZiqMWdjj6XB39dHBX4B6iHw9",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T08:38:12.510Z",
+    "recordedMult": 2.017,
+    "recordedMc": 587.72,
+    "realMcAtSnapshot": 604.46,
+    "realMaxMultInWindow": 2.092,
+    "tradesInWindow": 1227,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 230
+ },
+ {
+  "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+  "day": 2,
+  "entryT": 1796874690457,
+  "entrySource": "curve",
+  "recordedEntryMc": 335.8859,
+  "recordedMax": 2.7747321337394633,
+  "crossT": 1796877160679,
+  "crossMcRecorded": 680.2779,
+  "pool": "8rUkQa3DwHpZYuCxroZ8NiacfKdb6drrT5ApowvSftZv",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T04:32:40.679Z",
+    "recordedMult": 2.025,
+    "recordedMc": 680.28,
+    "realMcAtSnapshot": 712.8,
+    "realMaxMultInWindow": 2.161,
+    "tradesInWindow": 1853,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 300
+ },
+ {
+  "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+  "day": 2,
+  "entryT": 1796875945557,
+  "entrySource": "curve",
+  "recordedEntryMc": 330.7786,
+  "recordedMax": 4.150110073626286,
+  "crossT": 1796877990725,
+  "crossMcRecorded": 675.761,
+  "pool": "2Eu4hU5dhikiZMYYvzkuYHvgHesUBLevy4KKEWA8aqY8",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T04:46:30.725Z",
+    "recordedMult": 2.043,
+    "recordedMc": 675.76,
+    "realMcAtSnapshot": 685.15,
+    "realMaxMultInWindow": 2.084,
+    "tradesInWindow": 1819,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 300
+ },
+ {
+  "mint": "JDC7S7ums8wPLiTBZwQ3VYcs5fxLqGUTyJbHScYjpump",
+  "day": 2,
+  "entryT": 1796881641736,
+  "entrySource": "curve",
+  "recordedEntryMc": 319.2715,
+  "recordedMax": 2.0271944097735,
+  "crossT": 1796882561808,
+  "crossMcRecorded": 647.2254,
+  "pool": "8bXirv6vyjezaCSqTExzf9nC7BZmuPmRC4B28vsncZVf",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T06:02:41.808Z",
+    "recordedMult": 2.027,
+    "recordedMc": 647.23,
+    "realMcAtSnapshot": 658.21,
+    "realMaxMultInWindow": 2.323,
+    "tradesInWindow": 2148,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 330
+ },
+ {
+  "mint": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+  "day": 2,
+  "entryT": 1796883136845,
+  "entrySource": "curve",
+  "recordedEntryMc": 333.3336,
+  "recordedMax": 2.5662855469715624,
+  "crossT": 1796884311938,
+  "crossMcRecorded": 685.0864,
+  "pool": "FVh6xJK3F4kPvV8MrMzCgAEX6KBLFfq5jxgBw12iENL3",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T06:31:51.938Z",
+    "recordedMult": 2.055,
+    "recordedMc": 685.09,
+    "realMcAtSnapshot": 732.01,
+    "realMaxMultInWindow": 2.196,
+    "tradesInWindow": 1839,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 300
+ },
+ {
+  "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+  "day": 2,
+  "entryT": 1796885016986,
+  "entrySource": "curve",
+  "recordedEntryMc": 319.4832,
+  "recordedMax": 6.0074683113227865,
+  "crossT": 1796886432101,
+  "crossMcRecorded": 645.9872,
+  "pool": "E4mTPviiffTop8imikPQUTXG8EuRNvPHNPKSodKhn9bF",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T07:07:12.101Z",
+    "recordedMult": 2.022,
+    "recordedMc": 645.99,
+    "realMcAtSnapshot": 666.21,
+    "realMaxMultInWindow": 2.135,
+    "tradesInWindow": 1917,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 310
+ },
+ {
+  "mint": "95nhiZKPBFQMUucPucoGPhHCpinL26dUbAVwqEbLHHMw",
+  "day": 2,
+  "entryT": 1796917692773,
+  "entrySource": "curve",
+  "recordedEntryMc": 317.9028,
+  "recordedMax": 2.4232712011344346,
+  "crossT": 1796920348065,
+  "crossMcRecorded": 646.8908,
+  "pool": "DotHvGQ22XYDXzgP33zpVCM1kgQ1LNzTrvaVqbyoSLSR",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T16:32:28.065Z",
+    "recordedMult": 2.035,
+    "recordedMc": 646.89,
+    "realMcAtSnapshot": 679.36,
+    "realMaxMultInWindow": 2.168,
+    "tradesInWindow": 1256,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 240
+ },
+ {
+  "mint": "2A1HpuLtwfcUM5NJRLFz17J2xa1mxShDa6HPDtp3URSo",
+  "day": 2,
+  "entryT": 1796945125049,
+  "entrySource": "amm",
+  "recordedEntryMc": 194.1956,
+  "recordedMax": 3.7117267332524526,
+  "crossT": 1796945725100,
+  "crossMcRecorded": 592.2503,
+  "pool": "5gSqy1oJzRQJNqKmHfzkVcVcZioUAG4T1s5ZaXu9UMC1",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 443.3973708431948,
+  "checks": [
+   {
+    "t": "2026-12-10T23:35:25.100Z",
+    "recordedMult": 3.05,
+    "recordedMc": 592.25,
+    "realMcAtSnapshot": 595.92,
+    "realMaxMultInWindow": 1.392,
+    "tradesInWindow": 1239,
+    "windowTruncated": false
+   },
+   {
+    "t": "2026-12-10T23:40:25.123Z",
+    "recordedMult": 3.368,
+    "recordedMc": 654,
+    "realMcAtSnapshot": 653.63,
+    "realMaxMultInWindow": 1.511,
+    "tradesInWindow": 1209,
+    "windowTruncated": false
+   },
+   {
+    "t": "2026-12-10T23:45:25.146Z",
+    "recordedMult": 3.712,
+    "recordedMc": 720.8,
+    "realMcAtSnapshot": 727.15,
+    "realMaxMultInWindow": 1.651,
+    "tradesInWindow": 1174,
+    "windowTruncated": false
+   },
+   {
+    "t": "2026-12-10T23:50:25.177Z",
+    "recordedMult": 3.322,
+    "recordedMc": 645.03,
+    "realMcAtSnapshot": 661.75,
+    "realMaxMultInWindow": 1.494,
+    "tradesInWindow": 1160,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "false",
+  "credits": 640
+ },
+ {
+  "mint": "6wEE8UB1LpAg9Ps1GozqHzDj2pJ5LbwqG2tdXh71pump",
+  "day": 2,
+  "entryT": 1796900951380,
+  "entrySource": "curve",
+  "recordedEntryMc": 328.8628,
+  "recordedMax": 2.75691443361791,
+  "crossT": 1796901646432,
+  "crossMcRecorded": 696.2759,
+  "pool": "5ovNAG1uvWUfd1uSzoJvuXjcrWhGvjbVya21FfsJzFKn",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T11:20:46.432Z",
+    "recordedMult": 2.117,
+    "recordedMc": 696.28,
+    "realMcAtSnapshot": 747.74,
+    "realMaxMultInWindow": 2.363,
+    "tradesInWindow": 1912,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 310
+ },
+ {
+  "mint": "6o51YeHtwfvWNiEwLCU7yTV4bKs8uK2oSjWHEniLVdpk",
+  "day": 2,
+  "entryT": 1796947515251,
+  "entrySource": "amm",
+  "recordedEntryMc": 457.5789,
+  "recordedMax": 2.6318549653404038,
+  "crossT": 1796949315386,
+  "crossMcRecorded": 986.4492,
+  "pool": "6qjiaVEwkaEafJHwyy7XTxvBZ6LXiSrHywrPD8EzruiA",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 462.4977132508163,
+  "checks": [
+   {
+    "t": "2026-12-11T00:35:15.386Z",
+    "recordedMult": 2.156,
+    "recordedMc": 986.45,
+    "realMcAtSnapshot": 997.83,
+    "realMaxMultInWindow": 2.177,
+    "tradesInWindow": 1264,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 250
+ },
+ {
+  "mint": "yD5xQkvWtYitHKVFZS8gjmBoQNCTjQDsVST6dkmpump",
+  "day": 2,
+  "entryT": 1796902611501,
+  "entrySource": "curve",
+  "recordedEntryMc": 333.1114,
+  "recordedMax": 3.0892182014785443,
+  "crossT": 1796903346594,
+  "crossMcRecorded": 671.1686,
+  "pool": "6AjUZ2FxgvcuD4Qqt3LfXjmk1K8bxh7Ysu5nWDh3fCYc",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T11:49:06.594Z",
+    "recordedMult": 2.015,
+    "recordedMc": 671.17,
+    "realMcAtSnapshot": 698.07,
+    "realMaxMultInWindow": 2.131,
+    "tradesInWindow": 1874,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 300
+ },
+ {
+  "mint": "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+  "day": 2,
+  "entryT": 1796907471878,
+  "entrySource": "curve",
+  "recordedEntryMc": 331.4788,
+  "recordedMax": 2.5342091258928177,
+  "crossT": 1796908907020,
+  "crossMcRecorded": 677.8018,
+  "pool": "ADsZWKmXLyDr311J1GfcVy3dviGkR3DKniDspS41EShy",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T13:21:47.020Z",
+    "recordedMult": 2.045,
+    "recordedMc": 677.8,
+    "realMcAtSnapshot": 667.17,
+    "realMaxMultInWindow": 2.073,
+    "tradesInWindow": 1312,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 250
+ },
+ {
+  "mint": "7Rka5CVTq5X5nV3B1SBB7V5jHo6menjmB6Xfec11pump",
+  "day": 2,
+  "entryT": 1796908026916,
+  "entrySource": "curve",
+  "recordedEntryMc": 329.4772,
+  "recordedMax": 3.491790630732567,
+  "crossT": 1796908671998,
+  "crossMcRecorded": 660.5915,
+  "pool": "DGQcAQ3d7VYDfvshdvdNwFm4EgxpM4og5NKmjEKoNEBo",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T13:17:51.998Z",
+    "recordedMult": 2.005,
+    "recordedMc": 660.59,
+    "realMcAtSnapshot": 682.17,
+    "realMaxMultInWindow": 2.1,
+    "tradesInWindow": 2040,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 320
+ },
+ {
+  "mint": "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+  "day": 2,
+  "entryT": 1796914012441,
+  "entrySource": "curve",
+  "recordedEntryMc": 343.1071,
+  "recordedMax": 3.3716620845211307,
+  "crossT": 1796915162573,
+  "crossMcRecorded": 707.7442,
+  "pool": "D9wqoneu4tGkke1TqZ8V9qHmPhXXautDbshJzXJrnswA",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T15:06:02.573Z",
+    "recordedMult": 2.063,
+    "recordedMc": 707.74,
+    "realMcAtSnapshot": 714.95,
+    "realMaxMultInWindow": 2.136,
+    "tradesInWindow": 722,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "8ki1fsyKaYMJ3Jw7XeRQEpqJjssdGJ6u1Ce3WhiLi8ar",
+  "day": 2,
+  "entryT": 1796916532656,
+  "entrySource": "curve",
+  "recordedEntryMc": 339.7868,
+  "recordedMax": 2.5465274107175437,
+  "crossT": 1796928938791,
+  "crossMcRecorded": 698.7633,
+  "pool": "9R2E7TTxpB1NdBkN3vUDAu2KX2Ywf53YALzPmnVk6jzy",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T18:55:38.791Z",
+    "recordedMult": 2.056,
+    "recordedMc": 698.76,
+    "realMcAtSnapshot": 698.57,
+    "realMaxMultInWindow": 2.085,
+    "tradesInWindow": 393,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 150
+ },
+ {
+  "mint": "4yNUMgVTynWHa2RTMEA2KjzhNJr37AP3yRqNtSPb9cdv",
+  "day": 2,
+  "entryT": 1796918352828,
+  "entrySource": "curve",
+  "recordedEntryMc": 326.1118,
+  "recordedMax": 2.6279640908424655,
+  "crossT": 1796924818439,
+  "crossMcRecorded": 757.996,
+  "pool": "Au4UsfbpeDQAcDG8sUtPtUPm53LRdwQDk7caQG5s9VZz",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T17:46:58.439Z",
+    "recordedMult": 2.324,
+    "recordedMc": 758,
+    "realMcAtSnapshot": 783.33,
+    "realMaxMultInWindow": 2.424,
+    "tradesInWindow": 1620,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 280
+ },
+ {
+  "mint": "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+  "day": 2,
+  "entryT": 1796926993592,
+  "entrySource": "curve",
+  "recordedEntryMc": 338.1706,
+  "recordedMax": 2.1735804354370254,
+  "crossT": 1796928063703,
+  "crossMcRecorded": 681.9476,
+  "pool": "R6beuGeLAJ6RN5gqxMS38XMEVanxa9GNQeChQPSMnkw",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T18:41:03.703Z",
+    "recordedMult": 2.017,
+    "recordedMc": 681.95,
+    "realMcAtSnapshot": 714.03,
+    "realMaxMultInWindow": 2.184,
+    "tradesInWindow": 1980,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 310
+ },
+ {
+  "mint": "FKTx9uZhS5qxSnsMzYwu7RXRmAx58cPsgS5Bjc2fpump",
+  "day": 2,
+  "entryT": 1796927348619,
+  "entrySource": "curve",
+  "recordedEntryMc": 357.3584,
+  "recordedMax": 6.167339287393272,
+  "crossT": 1796927838692,
+  "crossMcRecorded": 948.8435,
+  "pool": "HkuWuqAYu8UXCpsvRLkebTB56AhERF3Vy8SoQtkBsUKJ",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T18:37:18.692Z",
+    "recordedMult": 2.655,
+    "recordedMc": 948.84,
+    "realMcAtSnapshot": 869.25,
+    "realMaxMultInWindow": 2.559,
+    "tradesInWindow": 778,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 700
+ },
+ {
+  "mint": "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+  "day": 2,
+  "entryT": 1796937604436,
+  "entrySource": "curve",
+  "recordedEntryMc": 328.4184,
+  "recordedMax": 11.125745390635847,
+  "crossT": 1796942264825,
+  "crossMcRecorded": 1350.7148,
+  "pool": "4X17xUYwHYn7MYv1YiPW6ZedvdTVqKUXxZ4WZruRSa32",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T22:37:44.825Z",
+    "recordedMult": 4.113,
+    "recordedMc": 1350.71,
+    "realMcAtSnapshot": 1369.55,
+    "realMaxMultInWindow": 4.182,
+    "tradesInWindow": 957,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 200
+ },
+ {
+  "mint": "8k8BzUcdg6djdx1fXWaAugCeiQfr7iQP82bJp7JL5bdi",
+  "day": 2,
+  "entryT": 1796933699116,
+  "entrySource": "curve",
+  "recordedEntryMc": 327.3807,
+  "recordedMax": 3.0198017170835056,
+  "crossT": 1796935554307,
+  "crossMcRecorded": 684.9271,
+  "pool": "4soyPZxu6Vg63YX76Qr4gb2ZQfmAsbHXBxGWQnzg439T",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T20:45:54.307Z",
+    "recordedMult": 2.092,
+    "recordedMc": 684.93,
+    "realMcAtSnapshot": 701.39,
+    "realMaxMultInWindow": 2.144,
+    "tradesInWindow": 1293,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 200
+ },
+ {
+  "mint": "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+  "day": 2,
+  "entryT": 1796940484661,
+  "entrySource": "curve",
+  "recordedEntryMc": 339.5391,
+  "recordedMax": 2.7423009603312254,
+  "crossT": 1796944204981,
+  "crossMcRecorded": 786.5769,
+  "pool": "DYiYFWHsELVS89K25EnXWJ8JHShmx4p3dN4g6hE9qn8M",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T23:10:04.981Z",
+    "recordedMult": 2.317,
+    "recordedMc": 786.58,
+    "realMcAtSnapshot": 746.73,
+    "realMaxMultInWindow": 2.372,
+    "tradesInWindow": 1250,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 210
+ },
+ {
+  "mint": "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+  "day": 2,
+  "entryT": 1796939164557,
+  "entrySource": "curve",
+  "recordedEntryMc": 328.2226,
+  "recordedMax": 2.238421424971955,
+  "crossT": 1796941824793,
+  "crossMcRecorded": 669.1576,
+  "pool": "CM9W2WfSjJxQeygAynwVWjAx5ReKjWokud79fQcXSZuo",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T22:30:24.793Z",
+    "recordedMult": 2.039,
+    "recordedMc": 669.16,
+    "realMcAtSnapshot": 593.66,
+    "realMaxMultInWindow": 2.062,
+    "tradesInWindow": 1842,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 290
+ },
+ {
+  "mint": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+  "day": 2,
+  "entryT": 1796940419654,
+  "entrySource": "curve",
+  "recordedEntryMc": 375.4537,
+  "recordedMax": 2.4820671630083813,
+  "crossT": 1796942119813,
+  "crossMcRecorded": 789.9592,
+  "pool": "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-10T22:35:19.813Z",
+    "recordedMult": 2.104,
+    "recordedMc": 789.96,
+    "realMcAtSnapshot": 790,
+    "realMaxMultInWindow": 2.395,
+    "tradesInWindow": 305,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 700
+ },
+ {
+  "mint": "DvYoq2gQxY2ABDzrKgYhCnRh7TgtkKLDVxgF5dTCpump",
+  "day": 2,
+  "entryT": 1796946500160,
+  "entrySource": "amm",
+  "recordedEntryMc": 529.0005,
+  "recordedMax": 3.5713378342742588,
+  "crossT": 1796946805188,
+  "crossMcRecorded": 1525.2202,
+  "pool": "3SFMAwVLThQ6S7L8GzY5o3RKFD5UbrmSM4nci8NoyxND",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 509.2664274013165,
+  "checks": [
+   {
+    "t": "2026-12-10T23:53:25.188Z",
+    "recordedMult": 2.883,
+    "recordedMc": 1525.22,
+    "realMcAtSnapshot": 850.47,
+    "realMaxMultInWindow": 2.582,
+    "tradesInWindow": 619,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "3UWLCwcaLWnUiFe9si4K5AyGevRVhLUtErrRHSBApump",
+  "day": 3,
+  "entryT": 1796956521174,
+  "entrySource": "amm",
+  "recordedEntryMc": 445.6788,
+  "recordedMax": 2.093673739922114,
+  "crossT": 1796957006205,
+  "crossMcRecorded": 933.106,
+  "pool": "DjfbFUqwcHKDC7J2Hc8ztN4rPvFJvj83iSBuZ3WgFwDx",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 381.4228075878797,
+  "checks": [
+   {
+    "t": "2026-12-11T02:43:26.205Z",
+    "recordedMult": 2.094,
+    "recordedMc": 933.11,
+    "realMcAtSnapshot": 869.99,
+    "realMaxMultInWindow": 2.317,
+    "tradesInWindow": 734,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "3b39rac2djbHRCq1HRJ5gJ7cqg6Lj5212tq4ubD1XHdD",
+  "day": 3,
+  "entryT": 1796965191814,
+  "entrySource": "curve",
+  "recordedEntryMc": 288.5115,
+  "recordedMax": 2.19767565590973,
+  "crossT": 1796967011988,
+  "crossMcRecorded": 634.0547,
+  "pool": "96SvugQ1vrtg6epa2YTdRiaMu7CCxCSJHjzW58FSivV1",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T05:30:11.988Z",
+    "recordedMult": 2.198,
+    "recordedMc": 634.05,
+    "realMcAtSnapshot": 641.99,
+    "realMaxMultInWindow": 2.249,
+    "tradesInWindow": 1247,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 160
+ },
+ {
+  "mint": "ARjzQgzTnX2K4MvBFpwDdgskJfSndXaF7VL2xmqPbVMY",
+  "day": 3,
+  "entryT": 1796970442240,
+  "entrySource": "curve",
+  "recordedEntryMc": 277.2283,
+  "recordedMax": 2.676874258508241,
+  "crossT": 1796972007408,
+  "crossMcRecorded": 561.1775,
+  "pool": "4GQE9VTVVSCtzVQkzMDrd39dWNzjTZsMxC8m9ccqD7YB",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T06:53:27.408Z",
+    "recordedMult": 2.024,
+    "recordedMc": 561.18,
+    "realMcAtSnapshot": 588.76,
+    "realMaxMultInWindow": 2.164,
+    "tradesInWindow": 1308,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "4h9BcfHfj4ef1n8wukvWfmJZYx5T8z2xDPeJcqQkSEnd",
+  "day": 3,
+  "entryT": 1796982028281,
+  "entrySource": "amm",
+  "recordedEntryMc": 327.9512,
+  "recordedMax": 2.0187591934409754,
+  "crossT": 1796982928347,
+  "crossMcRecorded": 662.0545,
+  "pool": "6yznZfN33iYP1MskJiMwSuwERhJhU8UBMZ3xeWJTikyb",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 465.7385889727543,
+  "checks": [
+   {
+    "t": "2026-12-11T09:55:28.347Z",
+    "recordedMult": 2.019,
+    "recordedMc": 662.05,
+    "realMcAtSnapshot": 627.66,
+    "realMaxMultInWindow": 1.521,
+    "tradesInWindow": 1364,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "false",
+  "credits": 170
+ },
+ {
+  "mint": "HmswxSQqe8vnsFDfhXP1fRgk9Y6JPV6DmRSfo9Jrpump",
+  "day": 3,
+  "entryT": 1796997914571,
+  "entrySource": "curve",
+  "recordedEntryMc": 318.4833,
+  "recordedMax": 2.7791227985894396,
+  "crossT": 1796998584669,
+  "crossMcRecorded": 643.24,
+  "pool": "D8w4AeZraeSdfpFyhJZCFTig9aEVofhmfwJ15Dk1jaRA",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T14:16:24.669Z",
+    "recordedMult": 2.02,
+    "recordedMc": 643.24,
+    "realMcAtSnapshot": 663.67,
+    "realMaxMultInWindow": 2.119,
+    "tradesInWindow": 255,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 140
+ },
+ {
+  "mint": "3RrPuMA5mhw1jc1PeX6YeKpVyeEhswCk3mEcutFjpump",
+  "day": 3,
+  "entryT": 1797000644844,
+  "entrySource": "amm",
+  "recordedEntryMc": 254.9333,
+  "recordedMax": 8.580937837465722,
+  "crossT": 1797000949865,
+  "crossMcRecorded": 584.4579,
+  "pool": "ECiS3qfj4hzwJDPLmdobqXuHynGf3i9MEpNNGRDYFW8u",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 350.73444081182305,
+  "checks": [
+   {
+    "t": "2026-12-11T14:55:49.865Z",
+    "recordedMult": 2.293,
+    "recordedMc": 584.46,
+    "realMcAtSnapshot": 627.54,
+    "realMaxMultInWindow": 2.011,
+    "tradesInWindow": 508,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 530
+ },
+ {
+  "mint": "g1WpBUrEejVMPnjgT1U7P19m7jhEXLobw17dkGspump",
+  "day": 3,
+  "entryT": 1797009310554,
+  "entrySource": "curve",
+  "recordedEntryMc": 370.5037,
+  "recordedMax": 2.0920209433805925,
+  "crossT": 1797010665708,
+  "crossMcRecorded": 775.1015,
+  "pool": "G91suRWVLc4ii42UajuXqXE4usL53c43DF97UJuo46pn",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T17:37:45.708Z",
+    "recordedMult": 2.092,
+    "recordedMc": 775.1,
+    "realMcAtSnapshot": 798.53,
+    "realMaxMultInWindow": 2.185,
+    "tradesInWindow": 1504,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 190
+ },
+ {
+  "mint": "EXxLSrcNov22pfaNDSSwVsdnwPLXjJtj91NJjJizoVr",
+  "day": 3,
+  "entryT": 1797012215998,
+  "entrySource": "curve",
+  "recordedEntryMc": 339.5246,
+  "recordedMax": 3.9867965384540622,
+  "crossT": 1797013256120,
+  "crossMcRecorded": 694.0699,
+  "pool": "7BcGfTZ2h2WfoBVjE3wRmb97aL5uSEKmgVBuLhjzkSfL",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T18:20:56.120Z",
+    "recordedMult": 2.044,
+    "recordedMc": 694.07,
+    "realMcAtSnapshot": 710.12,
+    "realMaxMultInWindow": 2.113,
+    "tradesInWindow": 1411,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d",
+  "day": 3,
+  "entryT": 1797021076799,
+  "entrySource": "curve",
+  "recordedEntryMc": 315.6869,
+  "recordedMax": 2.671600246953548,
+  "crossT": 1797021811916,
+  "crossMcRecorded": 632.9441,
+  "pool": "7bUQK2UAY43G83Cf1NXkKF1FAHX13wafkeMAQGr8kP6A",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T20:43:31.916Z",
+    "recordedMult": 2.005,
+    "recordedMc": 632.94,
+    "realMcAtSnapshot": 643.82,
+    "realMaxMultInWindow": 2.084,
+    "tradesInWindow": 1436,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump",
+  "day": 3,
+  "entryT": 1797024382078,
+  "entrySource": "curve",
+  "recordedEntryMc": 334.3253,
+  "recordedMax": 3.572493915357288,
+  "crossT": 1797025497265,
+  "crossMcRecorded": 677.9053,
+  "pool": "4xsZgdfsVJQy5s3BYFg72EJYbdw4uTGcvhuRu4mbvtj8",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-11T21:44:57.265Z",
+    "recordedMult": 2.028,
+    "recordedMc": 677.91,
+    "realMcAtSnapshot": 692.99,
+    "realMaxMultInWindow": 2.169,
+    "tradesInWindow": 1963,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 230
+ },
+ {
+  "mint": "7VQZKqG6GqttfzFUwwvvbQ6FEQaR7DUXxShCCy4spump",
+  "day": 4,
+  "entryT": 1797037210384,
+  "entrySource": "amm",
+  "recordedEntryMc": 510.1739,
+  "recordedMax": 3.46412272364384,
+  "crossT": 1797037695423,
+  "crossMcRecorded": 1070.5086,
+  "pool": "GYfRcyb4XSkTKJBnUt4cfJM2CWbd1CUwx8XqL7SojxfR",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 465.44189566987234,
+  "checks": [
+   {
+    "t": "2026-12-12T01:08:15.423Z",
+    "recordedMult": 2.098,
+    "recordedMc": 1070.51,
+    "realMcAtSnapshot": 820.73,
+    "realMaxMultInWindow": 2.163,
+    "tradesInWindow": 439,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "9ExMkWwRumZ4kXpk68E2RJYbdUVx1dKTxLA6AQb5pump",
+  "day": 4,
+  "entryT": 1797043260867,
+  "entrySource": "curve",
+  "recordedEntryMc": 326.7445,
+  "recordedMax": 4.601807528512339,
+  "crossT": 1797046021096,
+  "crossMcRecorded": 655.0775,
+  "pool": "8DDj1ukdNkNcJ3QS4YBRGxfjLqkKGRt94CUVzWnJC6zT",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T03:27:01.096Z",
+    "recordedMult": 2.005,
+    "recordedMc": 655.08,
+    "realMcAtSnapshot": 654.17,
+    "realMaxMultInWindow": 2.044,
+    "tradesInWindow": 1939,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 310
+ },
+ {
+  "mint": "8RMbtppnnun2Wqm4nqeYdTB8zHTPBprAQyFAobphpump",
+  "day": 4,
+  "entryT": 1797050466426,
+  "entrySource": "amm",
+  "recordedEntryMc": 270.9867,
+  "recordedMax": 3.669409236689476,
+  "crossT": 1797052336596,
+  "crossMcRecorded": 759.8207,
+  "pool": "B2tiAJCe3j83fYatYS8JrLEzvgPJUDia2b6rjFgVKR99",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 281.0407300116044,
+  "checks": [
+   {
+    "t": "2026-12-12T05:12:16.596Z",
+    "recordedMult": 2.804,
+    "recordedMc": 759.82,
+    "realMcAtSnapshot": 754.83,
+    "realMaxMultInWindow": 2.914,
+    "tradesInWindow": 446,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "DMTKgX4W4GJeMoig1McALavSBTLgQSE2EcbZyQ6Wpump",
+  "day": 4,
+  "entryT": 1797061797251,
+  "entrySource": "amm",
+  "recordedEntryMc": 564.1477,
+  "recordedMax": 2.5176598256094995,
+  "crossT": 1797062042267,
+  "crossMcRecorded": 1131.4543,
+  "pool": "3XziqZaUFp46otRoHqgYtcUPChugtp3FSG7R3KMQLQHi",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 493.00033730606987,
+  "checks": [
+   {
+    "t": "2026-12-12T07:54:02.267Z",
+    "recordedMult": 2.006,
+    "recordedMc": 1131.45,
+    "realMcAtSnapshot": 582.81,
+    "realMaxMultInWindow": 1.425,
+    "tradesInWindow": 564,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-12T07:58:02.285Z",
+    "recordedMult": 2.518,
+    "recordedMc": 1420.33,
+    "realMcAtSnapshot": 1330.58,
+    "realMaxMultInWindow": 3.528,
+    "tradesInWindow": 2295,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 1110
+ },
+ {
+  "mint": "1mdcKCeSEzqcCkW4fryAvjtqBiqTS5S8d43JAApW3P3",
+  "day": 4,
+  "entryT": 1797077963480,
+  "entrySource": "curve",
+  "recordedEntryMc": 328.6876,
+  "recordedMax": 2.1250610001715917,
+  "crossT": 1797079088597,
+  "crossMcRecorded": 698.4812,
+  "pool": "3SNWV8qPWUVMq5h5TBt225mkN3q8T7dcUXf7tZFhQ83j",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T12:38:08.597Z",
+    "recordedMult": 2.125,
+    "recordedMc": 698.48,
+    "realMcAtSnapshot": 701.13,
+    "realMaxMultInWindow": 2.209,
+    "tradesInWindow": 1531,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 190
+ },
+ {
+  "mint": "86LrvCxQaJwKnLUXr3EH9yRkrRbvPtHdZTv1wBLMqSGt",
+  "day": 4,
+  "entryT": 1797085444031,
+  "entrySource": "curve",
+  "recordedEntryMc": 321.7173,
+  "recordedMax": 3.638470172415347,
+  "crossT": 1797086729170,
+  "crossMcRecorded": 687.7386,
+  "pool": "B7TyuiizA3J9t25bgcPU747B3Up5noj1WkmHTyGHuZ9F",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T14:45:29.170Z",
+    "recordedMult": 2.138,
+    "recordedMc": 687.74,
+    "realMcAtSnapshot": 701.23,
+    "realMaxMultInWindow": 2.27,
+    "tradesInWindow": 1487,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 210
+ },
+ {
+  "mint": "AWjVb28aY89UUNJ9XeNCUyknBgbCXRy8kmBdxmpipump",
+  "day": 4,
+  "entryT": 1797088184246,
+  "entrySource": "curve",
+  "recordedEntryMc": 324.5923,
+  "recordedMax": 4.316048778729502,
+  "crossT": 1797092184578,
+  "crossMcRecorded": 690.2597,
+  "pool": "6Hmboctt4TWAk59eSucc23r3QfB4ZHSWsCuZEVmdHtRL",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T16:16:24.578Z",
+    "recordedMult": 2.127,
+    "recordedMc": 690.26,
+    "realMcAtSnapshot": 690.47,
+    "realMaxMultInWindow": 2.157,
+    "tradesInWindow": 603,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+  "day": 4,
+  "entryT": 1797089674354,
+  "entrySource": "curve",
+  "recordedEntryMc": 352.9271,
+  "recordedMax": 2.115636628640872,
+  "crossT": 1797090704472,
+  "crossMcRecorded": 710.1424,
+  "pool": "6K44PgYiJeqhfa8RkuVm216mpugTR2Sv1f5QYn7XVz2f",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T15:51:44.472Z",
+    "recordedMult": 2.012,
+    "recordedMc": 710.14,
+    "realMcAtSnapshot": 713.71,
+    "realMaxMultInWindow": 2.128,
+    "tradesInWindow": 1262,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 240
+ },
+ {
+  "mint": "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84",
+  "day": 4,
+  "entryT": 1797092954604,
+  "entrySource": "curve",
+  "recordedEntryMc": 347.7838,
+  "recordedMax": 5.363320833230301,
+  "crossT": 1797093989719,
+  "crossMcRecorded": 698.205,
+  "pool": "DqyMb3CXBRcTMkBB2EF2XUacHFwyVovZesfxumb5MXH6",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T16:46:29.719Z",
+    "recordedMult": 2.008,
+    "recordedMc": 698.21,
+    "realMcAtSnapshot": 704.88,
+    "realMaxMultInWindow": 2.119,
+    "tradesInWindow": 1237,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 240
+ },
+ {
+  "mint": "GU3yjJy9ugMWkJAGaiPeN1PwnrH6W3XBdxXXw1LGg2fd",
+  "day": 4,
+  "entryT": 1797091444487,
+  "entrySource": "curve",
+  "recordedEntryMc": 322.631,
+  "recordedMax": 2.9108709330473514,
+  "crossT": 1797092029565,
+  "crossMcRecorded": 649.4838,
+  "pool": "8qArTzXaczGdet6C9NMeTEKFqUeM6MfUWaCU8LyYxwug",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T16:13:49.565Z",
+    "recordedMult": 2.013,
+    "recordedMc": 649.48,
+    "realMcAtSnapshot": 650.52,
+    "realMaxMultInWindow": 2.079,
+    "tradesInWindow": 1273,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 240
+ },
+ {
+  "mint": "5YdaGokuUeXsa7nkjZXbvfoxxpQHUiUW3q9gsrFfpump",
+  "day": 4,
+  "entryT": 1797095069799,
+  "entrySource": "amm",
+  "recordedEntryMc": 696.2656,
+  "recordedMax": 3.6633281897023204,
+  "crossT": 1797096214894,
+  "crossMcRecorded": 1395.0337,
+  "pool": "2TXWAtfcEZAysfhwgfzUXtbJAqHqXg2RNeU6bheP4DJB",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 726.8096842862059,
+  "checks": [
+   {
+    "t": "2026-12-12T17:23:34.894Z",
+    "recordedMult": 2.004,
+    "recordedMc": 1395.03,
+    "realMcAtSnapshot": 1417.15,
+    "realMaxMultInWindow": 2.027,
+    "tradesInWindow": 876,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "U7gVWCsPjTPGM2JB7HPQQay4B9dUu5bSJ4s4MwjpLqV",
+  "day": 4,
+  "entryT": 1797101170454,
+  "entrySource": "curve",
+  "recordedEntryMc": 330.3773,
+  "recordedMax": 2.087355578001273,
+  "crossT": 1797101930523,
+  "crossMcRecorded": 689.6149,
+  "pool": "6dwgtHHFQ7YZe1AB7jNtufxrLeBbTLLM7rZPaADMeQJk",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T18:58:50.523Z",
+    "recordedMult": 2.087,
+    "recordedMc": 689.61,
+    "realMcAtSnapshot": 701.47,
+    "realMaxMultInWindow": 2.186,
+    "tradesInWindow": 1479,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "7rBnpL5RwqKp1HFMwwMQHQsdmyeKrJVLzaYGqSNypump",
+  "day": 4,
+  "entryT": 1797101900516,
+  "entrySource": "curve",
+  "recordedEntryMc": 210.8463,
+  "recordedMax": 3.0227146504349376,
+  "crossT": 1797102660598,
+  "crossMcRecorded": 487.7022,
+  "pool": "4AR1Xmy39kLFeSKdA2pEZXDbqJyxv4J44917YNEASNjr",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T19:11:00.598Z",
+    "recordedMult": 2.313,
+    "recordedMc": 487.7,
+    "realMcAtSnapshot": 430.17,
+    "realMaxMultInWindow": 2.616,
+    "tradesInWindow": 565,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 540
+ },
+ {
+  "mint": "BNiw3Dd6D5b6bcyimAwQXMMmw8cjy8z2FGZB1K6DdpA",
+  "day": 4,
+  "entryT": 1797102520556,
+  "entrySource": "curve",
+  "recordedEntryMc": 313.6512,
+  "recordedMax": 2.511971897445315,
+  "crossT": 1797103780686,
+  "crossMcRecorded": 635.3432,
+  "pool": "HmZaVxBZzsMmLy9ZAJeZMiRJpt6gifV7y5Um1TxdfWcE",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T19:29:40.686Z",
+    "recordedMult": 2.026,
+    "recordedMc": 635.34,
+    "realMcAtSnapshot": 662.52,
+    "realMaxMultInWindow": 2.138,
+    "tradesInWindow": 1463,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 240
+ },
+ {
+  "mint": "H4a58Ka9aGyaKVH9DUymUTHvBvWNfZik9tkFnXfFeVoh",
+  "day": 4,
+  "entryT": 1797105740802,
+  "entrySource": "curve",
+  "recordedEntryMc": 313.8252,
+  "recordedMax": 2.7808939498803795,
+  "crossT": 1797106385887,
+  "crossMcRecorded": 647.0997,
+  "pool": "A9KHj1Fj91Hz2wpvtKXbu8yKW8fsEheRuLbi2cSjFkzm",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T20:13:05.887Z",
+    "recordedMult": 2.062,
+    "recordedMc": 647.1,
+    "realMcAtSnapshot": 646.47,
+    "realMaxMultInWindow": 2.125,
+    "tradesInWindow": 1306,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "69AfuCfRYidxyRSuivN4exSSTSjRsyGXUgUdpqhAkUyS",
+  "day": 4,
+  "entryT": 1797111926257,
+  "entrySource": "curve",
+  "recordedEntryMc": 315.3221,
+  "recordedMax": 2.9650595375332083,
+  "crossT": 1797112396318,
+  "crossMcRecorded": 641.726,
+  "pool": "9oYdCmMuahvkFntTT26QcXV4MXphMrrcGrY7daqNqLA9",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T21:53:16.318Z",
+    "recordedMult": 2.035,
+    "recordedMc": 641.73,
+    "realMcAtSnapshot": 680.05,
+    "realMaxMultInWindow": 2.212,
+    "tradesInWindow": 1225,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 160
+ },
+ {
+  "mint": "9ydgW9SJ74KJgaLgQrAGgLgLuajMhbnjA4tuUMZQdPUn",
+  "day": 4,
+  "entryT": 1797114856491,
+  "entrySource": "curve",
+  "recordedEntryMc": 314.1661,
+  "recordedMax": 2.0384942869392977,
+  "crossT": 1797118826858,
+  "crossMcRecorded": 640.4258,
+  "pool": "H7DY5tyf8rwLr16wbZhmwu4uZ1sTz6rJw1f2x91dWuoR",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-12T23:40:26.858Z",
+    "recordedMult": 2.038,
+    "recordedMc": 640.43,
+    "realMcAtSnapshot": 21.35,
+    "realMaxMultInWindow": 2.187,
+    "tradesInWindow": 1883,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "J9zeTTPACNSKqQA5gWkvFs46HJU7Mikuua9UjhTpump",
+  "day": 4,
+  "entryT": 1797116351639,
+  "entrySource": "amm",
+  "recordedEntryMc": 637.9729,
+  "recordedMax": 2.59860395324002,
+  "crossT": 1797116536662,
+  "crossMcRecorded": 1298.2307,
+  "pool": "EURFNBVhnETaePpVN19rk17z6ZDiAFxJWZ5d6co11qYV",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 430.5991460470822,
+  "checks": [
+   {
+    "t": "2026-12-12T23:02:16.662Z",
+    "recordedMult": 2.035,
+    "recordedMc": 1298.23,
+    "realMcAtSnapshot": 658.3,
+    "realMaxMultInWindow": 2.274,
+    "tradesInWindow": 894,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "5eQCktu499Fh2CXw8NZUUQ82Ktu1h1LwjuNXMgXHpump",
+  "day": 4,
+  "entryT": 1797119616923,
+  "entrySource": "amm",
+  "recordedEntryMc": 518.3762,
+  "recordedMax": 2.387979810801499,
+  "crossT": 1797119981959,
+  "crossMcRecorded": 1237.8719,
+  "pool": "5gm7St9WhPWD5MUn3aoNtUQEYVMyY8XE7QuaG4UnwMAZ",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 569.1918638919872,
+  "checks": [
+   {
+    "t": "2026-12-12T23:59:41.959Z",
+    "recordedMult": 2.388,
+    "recordedMc": 1237.87,
+    "realMcAtSnapshot": 1095.01,
+    "realMaxMultInWindow": 2.448,
+    "tradesInWindow": 1503,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 400
+ },
+ {
+  "mint": "G6ZV1R8CmvhY3oz38KLxckAccFtnbFMcmjNwbgJNpump",
+  "day": 5,
+  "entryT": 1797122252144,
+  "entrySource": "amm",
+  "recordedEntryMc": 713.0056,
+  "recordedMax": 7.720457595283965,
+  "crossT": 1797122497168,
+  "crossMcRecorded": 1478.8328,
+  "pool": "7p4LT2ZuskQmskyQBgtXbApJn6WF6XAPqL9yTeiLDuAE",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 863.2644294659698,
+  "checks": [
+   {
+    "t": "2026-12-13T00:41:37.168Z",
+    "recordedMult": 2.074,
+    "recordedMc": 1478.83,
+    "realMcAtSnapshot": 1582.6,
+    "realMaxMultInWindow": 2.331,
+    "tradesInWindow": 1409,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "DRijWD3oTsZFpgFSJaa4SnT2n2T76RsNVrcAgDkdU9u",
+  "day": 5,
+  "entryT": 1797147134107,
+  "entrySource": "curve",
+  "recordedEntryMc": 352.4367,
+  "recordedMax": 3.4610663418423795,
+  "crossT": 1797150954430,
+  "crossMcRecorded": 783.9082,
+  "pool": "6f87Yduk6X9MsuTLTEmoHKDikFW9B5Xbxa88Xde59RPX",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T08:35:54.430Z",
+    "recordedMult": 2.224,
+    "recordedMc": 783.91,
+    "realMcAtSnapshot": 792.52,
+    "realMaxMultInWindow": 2.323,
+    "tradesInWindow": 1475,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "BKFxDQDxkgx9C9NcnGR8uTDkZUGWUenCyt38JPwEXQX9",
+  "day": 5,
+  "entryT": 1797147869156,
+  "entrySource": "curve",
+  "recordedEntryMc": 315.1838,
+  "recordedMax": 3.1755877046980205,
+  "crossT": 1797148379230,
+  "crossMcRecorded": 630.9147,
+  "pool": "CwQ4cGPnder73XHtdBLWghja9Fwf9CpHkbWcNcE7BpSF",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T07:52:59.230Z",
+    "recordedMult": 2.002,
+    "recordedMc": 630.91,
+    "realMcAtSnapshot": 644.05,
+    "realMaxMultInWindow": 2.064,
+    "tradesInWindow": 1366,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 250
+ },
+ {
+  "mint": "5Vcf3U4R6rMVqdcAQNopATiTjfxyzar6P33CunuJDuCZ",
+  "day": 5,
+  "entryT": 1797151889455,
+  "entrySource": "curve",
+  "recordedEntryMc": 340.0858,
+  "recordedMax": 3.6811519328357725,
+  "crossT": 1797152869553,
+  "crossMcRecorded": 680.4491,
+  "pool": "3FG7Wgs6fotbKKik1FG5mTtJ4s4FiMZP4pRdTLyz39P6",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T09:07:49.553Z",
+    "recordedMult": 2.001,
+    "recordedMc": 680.45,
+    "realMcAtSnapshot": 688.12,
+    "realMaxMultInWindow": 2.111,
+    "tradesInWindow": 1481,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "C2bXBb1GMTBZM5fjtVzo6dQdvJ4mRC7nJthNZzqepump",
+  "day": 5,
+  "entryT": 1797156154756,
+  "entrySource": "curve",
+  "recordedEntryMc": 327.3573,
+  "recordedMax": 2.6661229182914203,
+  "crossT": 1797159025022,
+  "crossMcRecorded": 679.5897,
+  "pool": "85niRVzguPuZAL9t6AE7SSHMDpc5Bk5XbDCTbL9ker11",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T10:50:25.022Z",
+    "recordedMult": 2.076,
+    "recordedMc": 679.59,
+    "realMcAtSnapshot": 686.18,
+    "realMaxMultInWindow": 2.171,
+    "tradesInWindow": 1969,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 310
+ },
+ {
+  "mint": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+  "day": 5,
+  "entryT": 1797217899886,
+  "entrySource": "amm",
+  "recordedEntryMc": 1360.908,
+  "recordedMax": 6.2683504689516125,
+  "crossT": 1797219099994,
+  "crossMcRecorded": 4192.1053,
+  "pool": "54NzyRGco2qrCMkXEvMDeNwprTPGfTL1bn8xN532tcWs",
+  "poolHow": "migrate transaction",
+  "realEntryMc": null,
+  "verdict": "unknown",
+  "note": "no pool price at entry",
+  "credits": 110
+ },
+ {
+  "mint": "HNwUtpJo78WsVN9sbHU51uVXiwrkKmqRywx2Ei2MQkTP",
+  "day": 5,
+  "entryT": 1797163345290,
+  "entrySource": "curve",
+  "recordedEntryMc": 346.306,
+  "recordedMax": 3.6762701194897,
+  "crossT": 1797164310641,
+  "crossMcRecorded": 694.007,
+  "pool": "DDeVzRV27xtvWZgVFpekWgoswFWGs5Sy4NxanFJ5wquc",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T12:18:30.641Z",
+    "recordedMult": 2.004,
+    "recordedMc": 694.01,
+    "realMcAtSnapshot": 721.7,
+    "realMaxMultInWindow": 2.104,
+    "tradesInWindow": 1458,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "AfSKExZ36iqupR2TcnHy4jVxeB7yCxgBgJJraaPWCR6Q",
+  "day": 5,
+  "entryT": 1797162665245,
+  "entrySource": "curve",
+  "recordedEntryMc": 316.625,
+  "recordedMax": 2.0620159494670354,
+  "crossT": 1797170641137,
+  "crossMcRecorded": 652.8858,
+  "pool": "FEYdyRXaC2m1NH4VZDoGtJroJsUnK6fUPxm6apyEUVoB",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T14:04:01.137Z",
+    "recordedMult": 2.062,
+    "recordedMc": 652.89,
+    "realMcAtSnapshot": 684.21,
+    "realMaxMultInWindow": 2.186,
+    "tradesInWindow": 1301,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "7kNBzRw3NFHwHtTKPc1f7zFh7p6XfQdw67rPFAoJpump",
+  "day": 5,
+  "entryT": 1797164130597,
+  "entrySource": "curve",
+  "recordedEntryMc": 260.8095,
+  "recordedMax": 2.15858356386558,
+  "crossT": 1797165495734,
+  "crossMcRecorded": 562.9791,
+  "pool": "BtKRTgkZN7jwT5zf1dZ15q78r9K4ahBtk8uKB41p4MCw",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T12:38:15.734Z",
+    "recordedMult": 2.159,
+    "recordedMc": 562.98,
+    "realMcAtSnapshot": 404.03,
+    "realMaxMultInWindow": 1.835,
+    "tradesInWindow": 210,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-13T12:44:15.763Z",
+    "recordedMult": 2.026,
+    "recordedMc": 528.29,
+    "realMcAtSnapshot": 532.37,
+    "realMaxMultInWindow": 2.044,
+    "tradesInWindow": 269,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 750
+ },
+ {
+  "mint": "AX4h11DC1Vjc8hGPJ54erzvy6q5ZhTEc4wFMKwgwuL4n",
+  "day": 5,
+  "entryT": 1797177056581,
+  "entrySource": "curve",
+  "recordedEntryMc": 346.1487,
+  "recordedMax": 4.018698900212538,
+  "crossT": 1797178626728,
+  "crossMcRecorded": 700.4687,
+  "pool": "7Duu1Qx3hjc7jaY9LXc1rz2hmCRAxcb5rFyESxRDTUMV",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T16:17:06.728Z",
+    "recordedMult": 2.024,
+    "recordedMc": 700.47,
+    "realMcAtSnapshot": 705.42,
+    "realMaxMultInWindow": 2.103,
+    "tradesInWindow": 1515,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 190
+ },
+ {
+  "mint": "FejxFX29D7jFeYWFgsvWroKn5c5fFCSyLQbmRyZkfgCg",
+  "day": 5,
+  "entryT": 1797187112402,
+  "entrySource": "curve",
+  "recordedEntryMc": 333.9634,
+  "recordedMax": 3.0094154030052396,
+  "crossT": 1797188922570,
+  "crossMcRecorded": 671.6485,
+  "pool": "3a3Yfwtof1fRLUdmz1kJEwPgZrLkXtDjzyUXsrkwquqY",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T19:08:42.570Z",
+    "recordedMult": 2.011,
+    "recordedMc": 671.65,
+    "realMcAtSnapshot": 662.18,
+    "realMaxMultInWindow": 2.049,
+    "tradesInWindow": 1427,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "6MecSwovJm8najJJSKmmPLQL81xr9AaWsYCxvUGJMPD5",
+  "day": 5,
+  "entryT": 1797197353217,
+  "entrySource": "curve",
+  "recordedEntryMc": 316.4458,
+  "recordedMax": 2.8023010575586715,
+  "crossT": 1797198468332,
+  "crossMcRecorded": 641.205,
+  "pool": "Ge7bFqrnRjyE5chnN61d1bPmfowWiA3G19oCX4g5UQqG",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-13T21:47:48.332Z",
+    "recordedMult": 2.026,
+    "recordedMc": 641.21,
+    "realMcAtSnapshot": 652.41,
+    "realMaxMultInWindow": 2.095,
+    "tradesInWindow": 1313,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "9LSfv54RLmdUhk1BpZNiFDuoYmJKiWfGkKExqXRbpump",
+  "day": 5,
+  "entryT": 1797197543253,
+  "entrySource": "amm",
+  "recordedEntryMc": 691.5284,
+  "recordedMax": 2.3016335988514713,
+  "crossT": 1797197968299,
+  "crossMcRecorded": 1591.645,
+  "pool": "Dqm6PzwTevvD75uwh537JbMfkMMvCuJcCH9vvTyxDSLc",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 619.8038624232291,
+  "checks": [
+   {
+    "t": "2026-12-13T21:39:28.299Z",
+    "recordedMult": 2.302,
+    "recordedMc": 1591.64,
+    "realMcAtSnapshot": 1174.53,
+    "realMaxMultInWindow": 2.596,
+    "tradesInWindow": 1444,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 460
+ },
+ {
+  "mint": "55VqTD6kz55nRNFBxKuQfYDoY7eDRzAP5hwKEr1t4aFN",
+  "day": 6,
+  "entryT": 1797213034447,
+  "entrySource": "curve",
+  "recordedEntryMc": 350.5516,
+  "recordedMax": 2.359504563664807,
+  "crossT": 1797213959565,
+  "crossMcRecorded": 705.094,
+  "pool": "DSWT5oxCRDUqt9N3PTC3CcPeZ1zFfGFEhtP5ro1KPhjm",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T02:05:59.565Z",
+    "recordedMult": 2.011,
+    "recordedMc": 705.09,
+    "realMcAtSnapshot": 729.2,
+    "realMaxMultInWindow": 2.16,
+    "tradesInWindow": 1425,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 220
+ },
+ {
+  "mint": "5YyuJQzrTc8tCVdtWikZ94Wa361GfqNwBQvA7stGpoWF",
+  "day": 6,
+  "entryT": 1797220245056,
+  "entrySource": "curve",
+  "recordedEntryMc": 310.1916,
+  "recordedMax": 2.396733502776993,
+  "crossT": 1797220570118,
+  "crossMcRecorded": 634.9437,
+  "pool": "474NMgtGtZL5z9i2VCMSbjniRoxHMqjZ4G2TjqvbxZS1",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T03:56:10.118Z",
+    "recordedMult": 2.047,
+    "recordedMc": 634.94,
+    "realMcAtSnapshot": 651.91,
+    "realMaxMultInWindow": 2.146,
+    "tradesInWindow": 1417,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 200
+ },
+ {
+  "mint": "BhLrJAtKL9GfWMZcWTzanRzMSQFcmjpzK2ncnWXhRkf8",
+  "day": 6,
+  "entryT": 1797221560160,
+  "entrySource": "curve",
+  "recordedEntryMc": 334.1838,
+  "recordedMax": 2.080455725262565,
+  "crossT": 1797221900227,
+  "crossMcRecorded": 671.6661,
+  "pool": "3BC9ELoMfQqegGwoui7Gb5ooBDVoAzSPyjanUTjdxUEJ",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T04:18:20.227Z",
+    "recordedMult": 2.01,
+    "recordedMc": 671.67,
+    "realMcAtSnapshot": 690.9,
+    "realMaxMultInWindow": 2.109,
+    "tradesInWindow": 1434,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "7QEVsYgf2QvYXFao1ZrpRCZF8tW5eNnTRjzJzrEZFgDi",
+  "day": 6,
+  "entryT": 1797222485236,
+  "entrySource": "curve",
+  "recordedEntryMc": 315.1215,
+  "recordedMax": 2.4000015866895783,
+  "crossT": 1797223070315,
+  "crossMcRecorded": 685.4228,
+  "pool": "ENn7W1fNKsPbz6h9CKk2EpEKZ3mVXi2TpNiRLPuEZaAE",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T04:37:50.315Z",
+    "recordedMult": 2.175,
+    "recordedMc": 685.42,
+    "realMcAtSnapshot": 671.49,
+    "realMaxMultInWindow": 2.24,
+    "tradesInWindow": 1442,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "7g9HmsDkJxZdGALQ7xESYwWZWNNFnXKauyVwbNmpHZSu",
+  "day": 6,
+  "entryT": 1797226740803,
+  "entrySource": "curve",
+  "recordedEntryMc": 344.1774,
+  "recordedMax": 2.6642699375380254,
+  "crossT": 1797227740913,
+  "crossMcRecorded": 707.7976,
+  "pool": "FcTGbRZhX4ioBA1UhPkVPq9fLKnHPMtFoyFqXZeJde1W",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T05:55:40.913Z",
+    "recordedMult": 2.056,
+    "recordedMc": 707.8,
+    "realMcAtSnapshot": 722.03,
+    "realMaxMultInWindow": 2.147,
+    "tradesInWindow": 1552,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 210
+ },
+ {
+  "mint": "7M6wqhapu8yKKKJxWwEqWvuigdtmKdnt2Yyfw9u55hgV",
+  "day": 6,
+  "entryT": 1797231906192,
+  "entrySource": "curve",
+  "recordedEntryMc": 313.1101,
+  "recordedMax": 6.840838094970428,
+  "crossT": 1797232166263,
+  "crossMcRecorded": 633.8116,
+  "pool": "FAvBARR6tDX1Zx7qHKLrcdZt97UU9ra4sGFoCeFFfRLH",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T07:09:26.263Z",
+    "recordedMult": 2.024,
+    "recordedMc": 633.81,
+    "realMcAtSnapshot": 632.27,
+    "realMaxMultInWindow": 2.04,
+    "tradesInWindow": 2178,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 270
+ },
+ {
+  "mint": "3ETLEY5s9sdVebX2gbUcekjmJNjP71iVasjgvU1nchT8",
+  "day": 6,
+  "entryT": 1797240861937,
+  "entrySource": "curve",
+  "recordedEntryMc": 312.8762,
+  "recordedMax": 2.50390410008815,
+  "crossT": 1797241176988,
+  "crossMcRecorded": 645.1032,
+  "pool": "Ey2ScNzQJveqCW5duuEwjfYjftQdgrkHgPdBbpe7Xvhx",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T09:39:36.988Z",
+    "recordedMult": 2.062,
+    "recordedMc": 645.1,
+    "realMcAtSnapshot": 672.61,
+    "realMaxMultInWindow": 2.182,
+    "tradesInWindow": 1582,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "EN3WyZaQtLT8mhSLDksJYS7RyCBgb4vkhNZQYDrhHDwV",
+  "day": 6,
+  "entryT": 1797242647080,
+  "entrySource": "curve",
+  "recordedEntryMc": 337.3885,
+  "recordedMax": 2.3868350581006763,
+  "crossT": 1797243692213,
+  "crossMcRecorded": 678.0624,
+  "pool": "H5NGp1dKa9cMWcjNk9mSz5TRmVQf7oNY7Svj78bCdWTF",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T10:21:32.213Z",
+    "recordedMult": 2.01,
+    "recordedMc": 678.06,
+    "realMcAtSnapshot": 700.78,
+    "realMaxMultInWindow": 2.09,
+    "tradesInWindow": 1420,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 180
+ },
+ {
+  "mint": "9ov2PioMcjkXNGq4FFR9JwPJrZRpfwRQ8prkUfa37PxX",
+  "day": 6,
+  "entryT": 1797246122373,
+  "entrySource": "curve",
+  "recordedEntryMc": 350.6596,
+  "recordedMax": 2.1323428761111916,
+  "crossT": 1797246932483,
+  "crossMcRecorded": 715.7895,
+  "pool": "A6deQ3QvjDhfdiUoSC3hQQCmH93tD99QTPewQAC3o73c",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T11:15:32.483Z",
+    "recordedMult": 2.041,
+    "recordedMc": 715.79,
+    "realMcAtSnapshot": 721.6,
+    "realMaxMultInWindow": 2.077,
+    "tradesInWindow": 1470,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 190
+ },
+ {
+  "mint": "2axkjnJsmEwhJ9RCrF8BWgfW8Wtve4Dbm5z9poLYEmc4",
+  "day": 6,
+  "entryT": 1797249082620,
+  "entrySource": "curve",
+  "recordedEntryMc": 312.2084,
+  "recordedMax": 2.788792357925027,
+  "crossT": 1797249762705,
+  "crossMcRecorded": 684.135,
+  "pool": "9b2k3ughDPGJP7Y3e2bgzRWts2ofTCypFLGf6H7q9iFh",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T12:02:42.705Z",
+    "recordedMult": 2.191,
+    "recordedMc": 684.13,
+    "realMcAtSnapshot": 695.13,
+    "realMaxMultInWindow": 2.253,
+    "tradesInWindow": 1429,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "5Sig9zMJpaLF2KLBw8Fr42FuhxA2gsJSTV6FiCigpump",
+  "day": 6,
+  "entryT": 1797288296321,
+  "entrySource": "amm",
+  "recordedEntryMc": 18006.1824,
+  "recordedMax": 11.071638600084379,
+  "crossT": 1797290636499,
+  "crossMcRecorded": 199357.9441,
+  "pool": "6oHF4kL9exJamNHARF5UQr4bjV5AiYJtRFZrfHVnDzE4",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 9090.909090909092,
+  "checks": [
+   {
+    "t": "2026-12-14T23:23:56.499Z",
+    "recordedMult": 11.072,
+    "recordedMc": 199357.94,
+    "realMcAtSnapshot": 38.91,
+    "realMaxMultInWindow": 11,
+    "tradesInWindow": 22,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 130
+ },
+ {
+  "mint": "AUu8b5nrfqYRBKX8pXAzFWoZCnRwuEvNQgftZLadtFZ3",
+  "day": 6,
+  "entryT": 1797258378449,
+  "entrySource": "curve",
+  "recordedEntryMc": 334.2345,
+  "recordedMax": 3.057367506944974,
+  "crossT": 1797259273554,
+  "crossMcRecorded": 704.9618,
+  "pool": "AyJTHLht6Kw9PrRZkBjMJ3JF7MnGLkyyA2iK4gr5FUK7",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-14T14:41:13.554Z",
+    "recordedMult": 2.109,
+    "recordedMc": 704.96,
+    "realMcAtSnapshot": 734.42,
+    "realMaxMultInWindow": 2.244,
+    "tradesInWindow": 1428,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 210
+ },
+ {
+  "mint": "2mQGg1PANyFh9njExUknKQQmaQKpWc4vQtFtEhLVpump",
+  "day": 8,
+  "entryT": 1797410859004,
+  "entrySource": "amm",
+  "recordedEntryMc": 564.9712,
+  "recordedMax": 4.188195079678398,
+  "crossT": 1797411584070,
+  "crossMcRecorded": 1934.1797,
+  "pool": "4jwsRw7NjXPvkuS9912EpkTRPsaRjCZyMEV2pxXuwFUU",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 457.74094060069876,
+  "checks": [
+   {
+    "t": "2026-12-16T08:59:44.070Z",
+    "recordedMult": 3.424,
+    "recordedMc": 1934.18,
+    "realMcAtSnapshot": 1697.99,
+    "realMaxMultInWindow": 4.371,
+    "tradesInWindow": 667,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 710
+ },
+ {
+  "mint": "FptSzY4aHUqBSFvCnDiaaiqXX6Xbm9rFo2MM6FPrK8x4",
+  "day": 8,
+  "entryT": 1797411168992,
+  "entrySource": "curve",
+  "recordedEntryMc": 346.9233,
+  "recordedMax": 2.5957991290870344,
+  "crossT": 1797412379130,
+  "crossMcRecorded": 716.2123,
+  "pool": "GJ2146WwBnt9MqwCu6rGVcny6TMH2wh2x8dFQWnfAQWD",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T09:12:59.130Z",
+    "recordedMult": 2.064,
+    "recordedMc": 716.21,
+    "realMcAtSnapshot": 716.62,
+    "realMaxMultInWindow": 2.111,
+    "tradesInWindow": 1344,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 250
+ },
+ {
+  "mint": "FdzKH53MZumzz6sSUbXSq2cVhggp4j5hEP9MqRcVZfKR",
+  "day": 8,
+  "entryT": 1797411974064,
+  "entrySource": "curve",
+  "recordedEntryMc": 349.2432,
+  "recordedMax": 2.0470331276314044,
+  "crossT": 1797416324453,
+  "crossMcRecorded": 714.9124,
+  "pool": "6ud9iH8Tasb2JZArJbxXqfjCQXvLRXFVoaUTaY97bmTg",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T10:18:44.453Z",
+    "recordedMult": 2.047,
+    "recordedMc": 714.91,
+    "realMcAtSnapshot": 664.4,
+    "realMaxMultInWindow": 2.104,
+    "tradesInWindow": 1370,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 250
+ },
+ {
+  "mint": "4z1FC5N4n8aTGwyyFwatn6LMGKBcxNxV4f8U656Bswmi",
+  "day": 8,
+  "entryT": 1797417434520,
+  "entrySource": "curve",
+  "recordedEntryMc": 350.1535,
+  "recordedMax": 7.68337486273877,
+  "crossT": 1797418054573,
+  "crossMcRecorded": 724.4273,
+  "pool": "9sjQg3ACLJ9wn4PDnB4TMEJ5yTWHtSgfkCkGahHJGHTF",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T10:47:34.573Z",
+    "recordedMult": 2.069,
+    "recordedMc": 724.43,
+    "realMcAtSnapshot": 742.06,
+    "realMaxMultInWindow": 2.169,
+    "tradesInWindow": 1382,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 250
+ },
+ {
+  "mint": "HTRGk6DS8uKXdhnAPiUFgYZkTV1jNPZYZMp1LehXoqck",
+  "day": 8,
+  "entryT": 1797428100345,
+  "entrySource": "curve",
+  "recordedEntryMc": 326.6248,
+  "recordedMax": 2.7017415701440917,
+  "crossT": 1797430230559,
+  "crossMcRecorded": 882.4558,
+  "pool": "2nRkHh9w7MMTDZi1QbKCHV8vcHG7gjzK7f39gPxseRfD",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T14:10:30.559Z",
+    "recordedMult": 2.702,
+    "recordedMc": 882.46,
+    "realMcAtSnapshot": 851.63,
+    "realMaxMultInWindow": 2.803,
+    "tradesInWindow": 1463,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "3Y3DD4wFkrRqovEfegvcJBFZ8GfemxCD1nDKNhKb1wyE",
+  "day": 8,
+  "entryT": 1797429840486,
+  "entrySource": "curve",
+  "recordedEntryMc": 318.3043,
+  "recordedMax": 2.6055337612467064,
+  "crossT": 1797430330571,
+  "crossMcRecorded": 645.0173,
+  "pool": "FjeXqhLqsmng8KvLJE9Wyr22bBkpYV7YgGDTwxAXi4ab",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T14:12:10.571Z",
+    "recordedMult": 2.026,
+    "recordedMc": 645.02,
+    "realMcAtSnapshot": 655.47,
+    "realMaxMultInWindow": 2.175,
+    "tradesInWindow": 1441,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "CkCG6MkmKBXbSqn24pN3TTrGbHJjstf6MVkoSrw4pump",
+  "day": 8,
+  "entryT": 1797509808209,
+  "entrySource": "amm",
+  "recordedEntryMc": 335.1272,
+  "recordedMax": 6.021841557474296,
+  "crossT": 1797510708274,
+  "crossMcRecorded": 868.3287,
+  "pool": "AWQfovTi1DGvfGeYo4nhXLA86FSDmSfNMyqCsZm8KW12",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 462.0286302332084,
+  "checks": [
+   {
+    "t": "2026-12-17T12:31:48.274Z",
+    "recordedMult": 2.591,
+    "recordedMc": 868.33,
+    "realMcAtSnapshot": 851.64,
+    "realMaxMultInWindow": 1.924,
+    "tradesInWindow": 206,
+    "windowTruncated": false
+   },
+   {
+    "t": "2026-12-17T12:36:48.294Z",
+    "recordedMult": 2.969,
+    "recordedMc": 995.07,
+    "realMcAtSnapshot": 996.12,
+    "realMaxMultInWindow": 2.226,
+    "tradesInWindow": 199,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 110
+ },
+ {
+  "mint": "4cVHGR6mrj2FQqBETNy3SbpzsWFG1hGiDSzdW96Upump",
+  "day": 8,
+  "entryT": 1797435771194,
+  "entrySource": "curve",
+  "recordedEntryMc": 331.1223,
+  "recordedMax": 5.520422816584688,
+  "crossT": 1797436426289,
+  "crossMcRecorded": 756.315,
+  "pool": "2MAyGUzgJez9pokn1uhkQwZv3se1LWMwarLJJ7Jz4Wzr",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T15:53:46.289Z",
+    "recordedMult": 2.284,
+    "recordedMc": 756.32,
+    "realMcAtSnapshot": 772.17,
+    "realMaxMultInWindow": 2.383,
+    "tradesInWindow": 230,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 100
+ },
+ {
+  "mint": "3n2ygbBbdY5i6fqFfdZpv93UsV3JQJNziNnQNcsadwuR",
+  "day": 8,
+  "entryT": 1797432595728,
+  "entrySource": "curve",
+  "recordedEntryMc": 374.1259,
+  "recordedMax": 2.4407743489557925,
+  "crossT": 1797436716308,
+  "crossMcRecorded": 843.5487,
+  "pool": "DkbjfYv7WWnuJdVG85qfpdRQgrus4wWwbhBWgYavK7bR",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T15:58:36.308Z",
+    "recordedMult": 2.255,
+    "recordedMc": 843.55,
+    "realMcAtSnapshot": 810.17,
+    "realMaxMultInWindow": 2.314,
+    "tradesInWindow": 2110,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 330
+ },
+ {
+  "mint": "6AAWxgux3XP8s1uK6cFkQs2ML9BdkZd4XshATwo6pump",
+  "day": 8,
+  "entryT": 1797432405713,
+  "entrySource": "curve",
+  "recordedEntryMc": 320.4642,
+  "recordedMax": 2.0701510496336253,
+  "crossT": 1797432800786,
+  "crossMcRecorded": 655.7311,
+  "pool": "8Ud55Gdv1fNKPgSF9eHGBPsJjNrNM7iXgFWe8oFcRxuE",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T14:53:20.786Z",
+    "recordedMult": 2.046,
+    "recordedMc": 655.73,
+    "realMcAtSnapshot": 628.42,
+    "realMaxMultInWindow": 2.09,
+    "tradesInWindow": 1442,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "9KAumc9STacAtzAGRYmxqNPXKJgqZty1YuBZ7u7QaVrV",
+  "day": 8,
+  "entryT": 1797435406166,
+  "entrySource": "curve",
+  "recordedEntryMc": 324.0983,
+  "recordedMax": 3.69621438927634,
+  "crossT": 1797435941265,
+  "crossMcRecorded": 773.7918,
+  "pool": "5ZkKwkKy5bp4AW3DHhuUdKxtVEc6oWX4oRNezgqSerym",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T15:45:41.265Z",
+    "recordedMult": 2.388,
+    "recordedMc": 773.79,
+    "realMcAtSnapshot": 815.81,
+    "realMaxMultInWindow": 2.652,
+    "tradesInWindow": 1462,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "9wYFEa4zrXjgo6T4o7B8rumEC6td1U7FNdMgX7nWpump",
+  "day": 8,
+  "entryT": 1797437406322,
+  "entrySource": "curve",
+  "recordedEntryMc": 270.5726,
+  "recordedMax": 7.724090687674952,
+  "crossT": 1797437536366,
+  "crossMcRecorded": 547.9544,
+  "pool": "EAdWRsrumxjuqZiMxt78HhZiQ6sy3rwsopRHP22Wsjb",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T16:12:16.366Z",
+    "recordedMult": 2.025,
+    "recordedMc": 547.95,
+    "realMcAtSnapshot": 528.15,
+    "realMaxMultInWindow": 2.219,
+    "tradesInWindow": 1000,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "6dvHmN7PLNzPoFfMnBueSvtE9PSE5SDTsWiUhDPZpump",
+  "day": 8,
+  "entryT": 1797440016571,
+  "entrySource": "curve",
+  "recordedEntryMc": 338.7448,
+  "recordedMax": 6.89868626765636,
+  "crossT": 1797441106707,
+  "crossMcRecorded": 707.6006,
+  "pool": "2Qa3rFBLpFic2gJQjUfWGz5qVzZqMwFZccT1dQC27PFJ",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T17:11:46.707Z",
+    "recordedMult": 2.089,
+    "recordedMc": 707.6,
+    "realMcAtSnapshot": 706.23,
+    "realMaxMultInWindow": 2.19,
+    "tradesInWindow": 902,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 170
+ },
+ {
+  "mint": "JD7HhXVhd2cMY9xrzNSm1gwi4wg3EFeTgjh3JRf1pump",
+  "day": 8,
+  "entryT": 1797451247519,
+  "entrySource": "curve",
+  "recordedEntryMc": 244.516,
+  "recordedMax": 9.133436666721197,
+  "crossT": 1797451337558,
+  "crossMcRecorded": 773.5354,
+  "pool": "wo6qnyEWFpZ9zr2RjQnmoxKeBEoiSKcZYvN8UehTfaj",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T20:02:17.558Z",
+    "recordedMult": 3.164,
+    "recordedMc": 773.54,
+    "realMcAtSnapshot": 672.45,
+    "realMaxMultInWindow": 3.573,
+    "tradesInWindow": 728,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 390
+ },
+ {
+  "mint": "9PvekbhqVcfystBpz2sGJKZ18xvdvkg8QoXFELU3ZCzG",
+  "day": 8,
+  "entryT": 1797453097706,
+  "entrySource": "curve",
+  "recordedEntryMc": 354.0026,
+  "recordedMax": 3.163440889982164,
+  "crossT": 1797455107897,
+  "crossMcRecorded": 713.9147,
+  "pool": "B2obb62FDCSjAzaPUuNFVeKJrzzzZfrbUsd6Zus4xhvJ",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-16T21:05:07.897Z",
+    "recordedMult": 2.017,
+    "recordedMc": 713.91,
+    "realMcAtSnapshot": 726.28,
+    "realMaxMultInWindow": 2.117,
+    "tradesInWindow": 1462,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 200
+ },
+ {
+  "mint": "F18rVSctsEyWGH7jyvwhuE88tYe2QmoJ3qvtbji6pump",
+  "day": 8,
+  "entryT": 1797454367827,
+  "entrySource": "amm",
+  "recordedEntryMc": 418.6526,
+  "recordedMax": 4.408036639447599,
+  "crossT": 1797454487851,
+  "crossMcRecorded": 873.9421,
+  "pool": "DqUs5ehhWDBHtTpLQSqUGLPkMbcmzZfBwrhJp7YUAiRf",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 570.5403248201998,
+  "checks": [
+   {
+    "t": "2026-12-16T20:54:47.851Z",
+    "recordedMult": 2.088,
+    "recordedMc": 873.94,
+    "realMcAtSnapshot": 675.73,
+    "realMaxMultInWindow": 1.645,
+    "tradesInWindow": 986,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T20:55:47.856Z",
+    "recordedMult": 2.095,
+    "recordedMc": 877.05,
+    "realMcAtSnapshot": 1004.71,
+    "realMaxMultInWindow": 1.774,
+    "tradesInWindow": 866,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T20:55:52.857Z",
+    "recordedMult": 2.181,
+    "recordedMc": 913.21,
+    "realMcAtSnapshot": 922.5,
+    "realMaxMultInWindow": 1.778,
+    "tradesInWindow": 826,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T20:56:52.866Z",
+    "recordedMult": 2.694,
+    "recordedMc": 1128.05,
+    "realMcAtSnapshot": 914.15,
+    "realMaxMultInWindow": 1.997,
+    "tradesInWindow": 719,
+    "windowTruncated": false
+   },
+   {
+    "t": "2026-12-16T20:57:52.869Z",
+    "recordedMult": 2.119,
+    "recordedMc": 887.07,
+    "realMcAtSnapshot": 1178.92,
+    "realMaxMultInWindow": 2.309,
+    "tradesInWindow": 536,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 2560
+ },
+ {
+  "mint": "21vTacMRGBPBQN8zrRjmgWcC4wkM2DVUSbxagEQ9pump",
+  "day": 8,
+  "entryT": 1797459053289,
+  "entrySource": "amm",
+  "recordedEntryMc": 729.1144,
+  "recordedMax": 2.847101497378189,
+  "crossT": 1797459298328,
+  "crossMcRecorded": 1577.9336,
+  "pool": "6Z6L4a4XdXhijQoKYu1Su3T2641UGLqbmVqR7nNGN4nt",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 1016.9213056056743,
+  "checks": [
+   {
+    "t": "2026-12-16T22:14:58.328Z",
+    "recordedMult": 2.164,
+    "recordedMc": 1577.93,
+    "realMcAtSnapshot": 1055.67,
+    "realMaxMultInWindow": 1.148,
+    "tradesInWindow": 606,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T22:15:58.332Z",
+    "recordedMult": 2.615,
+    "recordedMc": 1906.64,
+    "realMcAtSnapshot": 889.8,
+    "realMaxMultInWindow": 1.018,
+    "tradesInWindow": 699,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T22:16:58.337Z",
+    "recordedMult": 2.311,
+    "recordedMc": 1684.72,
+    "realMcAtSnapshot": 1630,
+    "realMaxMultInWindow": 1.767,
+    "tradesInWindow": 1145,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T22:17:58.340Z",
+    "recordedMult": 2.847,
+    "recordedMc": 2075.86,
+    "realMcAtSnapshot": 1900.82,
+    "realMaxMultInWindow": 2.29,
+    "tradesInWindow": 767,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 2510
+ },
+ {
+  "mint": "FggbkfxxsbWyuwsfkyZvxhrnyXHF58J8ixiYEtxhpump",
+  "day": 8,
+  "entryT": 1797464018710,
+  "entrySource": "amm",
+  "recordedEntryMc": 398.6354,
+  "recordedMax": 5.677106699505362,
+  "crossT": 1797464323731,
+  "crossMcRecorded": 932.1949,
+  "pool": "8Pw19m1yFdQzHm1Sw9MgZCNYSkYbxRjKsY5zvhabGBWm",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 452.8620723810949,
+  "checks": [
+   {
+    "t": "2026-12-16T23:38:43.731Z",
+    "recordedMult": 2.338,
+    "recordedMc": 932.19,
+    "realMcAtSnapshot": 831.09,
+    "realMaxMultInWindow": 1.922,
+    "tradesInWindow": 904,
+    "windowTruncated": true
+   },
+   {
+    "t": "2026-12-16T23:41:43.743Z",
+    "recordedMult": 2.721,
+    "recordedMc": 1084.7,
+    "realMcAtSnapshot": 840.59,
+    "realMaxMultInWindow": 2.223,
+    "tradesInWindow": 898,
+    "windowTruncated": true
+   }
+  ],
+  "verdict": "real",
+  "credits": 1310
+ },
+ {
+  "mint": "6qtjxwwx4AaWrW1m1kpKwRQ4FD8hBHEkodu65vemgHDb",
+  "day": 8,
+  "entryT": 1797464228692,
+  "entrySource": "curve",
+  "recordedEntryMc": 355.6227,
+  "recordedMax": 3.5197435371814008,
+  "crossT": 1797467508968,
+  "crossMcRecorded": 716.2387,
+  "pool": "6R83foGMbHac4DBe2aZHCezs7BjkmfNzVLdcEirKVzJP",
+  "poolHow": "migrate transaction",
+  "checks": [
+   {
+    "t": "2026-12-17T00:31:48.968Z",
+    "recordedMult": 2.014,
+    "recordedMc": 716.24,
+    "realMcAtSnapshot": 732.04,
+    "realMaxMultInWindow": 2.077,
+    "tradesInWindow": 2250,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 260
+ },
+ {
+  "mint": "2mQVkc3w3Mwsaddk1Q4V53ztADqTcNburKV3pLS1pump",
+  "day": 8,
+  "entryT": 1797464528744,
+  "entrySource": "amm",
+  "recordedEntryMc": 381.1933,
+  "recordedMax": 4.85080640189636,
+  "crossT": 1797465433811,
+  "crossMcRecorded": 877.6505,
+  "pool": "8MHRVpP4q5viX8tyQBKQzCA3D6X6cKoiYcqBiv6fXUwa",
+  "poolHow": "migrate transaction",
+  "realEntryMc": 391.57147331701816,
+  "checks": [
+   {
+    "t": "2026-12-16T23:57:13.811Z",
+    "recordedMult": 2.302,
+    "recordedMc": 877.65,
+    "realMcAtSnapshot": 902.97,
+    "realMaxMultInWindow": 2.632,
+    "tradesInWindow": 1294,
+    "windowTruncated": false
+   }
+  ],
+  "verdict": "real",
+  "credits": 230
+ }
+]

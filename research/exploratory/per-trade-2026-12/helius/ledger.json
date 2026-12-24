@@ -1,0 +1,48 @@
+{
+ "note": "Reconciled by hand on 2026-12-24 23:20 UTC: two runs shared this file at once, so its running total was overwritten. Costs per Helius billing docs: getTransactionsForAddress 10 credits per 100 full transactions returned (min 10). Failed calls are free per the docs but counted here. Check against the Helius dashboard.",
+ "runs": [
+  {
+   "what": "probe: 1 signatures call + 1 full call (2 txs)",
+   "credits": 20
+  },
+  {
+   "what": "step 1 test v1 (limit 100, 444 calls)",
+   "credits": 4440
+  },
+  {
+   "what": "doubled check v1, vault-ratio price, stopped after 10 coins",
+   "credits": 4100
+  },
+  {
+   "what": "doubled check v2, vault-ratio price (superseded)",
+   "credits": 70350
+  },
+  {
+   "what": "SOL/USD on-chain check (3 calls)",
+   "credits": 30
+  },
+  {
+   "what": "step 1 test v2, vault-ratio price (superseded)",
+   "credits": 12750
+  },
+  {
+   "what": "swap decode checks (6 calls)",
+   "credits": 60
+  },
+  {
+   "what": "doubled check v3, executed price (final)",
+   "credits": 37920
+  },
+  {
+   "what": "step 1 test v3, executed price (final)",
+   "credits": 12750
+  }
+ ],
+ "credits": 142420,
+ "budget": 900000,
+ "left": 757580,
+ "requests": {
+  "getTransactionsForAddress": "see runs"
+ },
+ "log": []
+}
