@@ -1,0 +1,30 @@
+{
+ "model": "old-TP100-SL50",
+ "rule": "highest average trade, tier 95, high cost (5% each way), at least 30 trades, Study I days 1–4; tie → smaller worst drawdown",
+ "designResult": {
+  "model": "old-TP100-SL50",
+  "tier": 95,
+  "cost": "high",
+  "signals": 98,
+  "trades": 98,
+  "skipped": {},
+  "missedWinners": {},
+  "winRate": 0.5816326530612245,
+  "median": 0.8049999999999999,
+  "mean": 0.15672203482489522,
+  "worst10": -0.9480364512271195,
+  "ci": [
+   0.004421041422183239,
+   0.30856306792980803
+  ],
+  "totalStakes": 15.358759412839735,
+  "worstDrawdownStakes": -4.240320239680553,
+  "exits": {
+   "take-profit": 57,
+   "stop": 35,
+   "24 h": 6
+  }
+ },
+ "eligibleModels": 14,
+ "chosenAt": "2026-12-24T10:08:08.999Z"
+}
