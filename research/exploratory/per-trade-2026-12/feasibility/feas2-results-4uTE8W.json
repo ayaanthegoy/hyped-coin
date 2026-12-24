@@ -1,0 +1,96 @@
+{
+ "requests": 142,
+ "limited": 26,
+ "results": [
+  {
+   "mint": "4uTE8WRWq5r8LMxCAV6r8RfDEfpHVRwYy9DeXvvZRc8q",
+   "signal": "2026-12-16T08:43:53.953Z",
+   "sigs": {
+    "total": 10369,
+    "failed": 5763,
+    "ok": 4606,
+    "requests": 0,
+    "seconds": 0.025
+   },
+   "timing": {
+    "all": {
+     "pre2min": 2073,
+     "m0_5": 291,
+     "m5_60": 7999,
+     "h1_6": 4,
+     "h6_24": 2
+    },
+    "ok": {
+     "pre2min": 998,
+     "m0_5": 289,
+     "m5_60": 3313,
+     "h1_6": 4,
+     "h6_24": 2
+    }
+   },
+   "snapshots": {
+    "rows": 54,
+    "checked": 54,
+    "found": 52,
+    "curve": {
+     "n": 10,
+     "median": 7.852827710319588e-8,
+     "p90": 1.3754167027535402e-7,
+     "max": 0.002696425059849572,
+     "within2pct": 10,
+     "within10pct": 10
+    },
+    "pool": {
+     "n": 42,
+     "median": 0.9517048172004263,
+     "p90": 0.9528912574177526,
+     "max": 0.9534714353781377,
+     "within2pct": 0,
+     "within10pct": 0
+    },
+    "poolEventVsBalances": {
+     "n": 42,
+     "max": 0
+    },
+    "worst": [
+     {
+      "t": "2026-12-16T18:03:16.919Z",
+      "venue": "pool",
+      "snapMc": 19.8608,
+      "tradeMc": 0.9240945162418824,
+      "diff": -0.9534714353781377,
+      "ageSec": 25636.918999910355
+     },
+     {
+      "t": "2026-12-16T17:38:16.811Z",
+      "venue": "pool",
+      "snapMc": 19.7561,
+      "tradeMc": 0.9240945162418824,
+      "diff": -0.953224851248886,
+      "ageSec": 24136.81100010872
+     },
+     {
+      "t": "2026-12-16T16:33:16.505Z",
+      "venue": "pool",
+      "snapMc": 19.7413,
+      "tradeMc": 0.9240945162418824,
+      "diff": -0.9531897840445218,
+      "ageSec": 20236.50500011444
+     }
+    ]
+   },
+   "graduation": null,
+   "block": {
+    "fetched": 40,
+    "withTrade": 2,
+    "multiTradeTx": 0,
+    "trades": 2,
+    "errors": 0,
+    "errorKinds": []
+   },
+   "txRequestsTotal": 142,
+   "walks": 121,
+   "seconds": 144.675
+  }
+ ]
+}
