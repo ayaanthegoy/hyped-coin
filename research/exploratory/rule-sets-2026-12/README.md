@@ -77,3 +77,48 @@ Data is the recorder's ~1-minute curve snapshots. Exact trades are not used.
   3. rerun the same 28 models, keeping the old-TP100-SL50 lock as the declared winner;
   4. report the same tables;
   5. compare each model's minute-resolution result with its trade-resolution result.
+
+## Follow-up: can risk flags remove the big losers? (EXPLORATORY)
+Code: `flags.ts`. Results: `flags-days1-4.*` and `flags-days5-8.*`. The lock is `flag-filter.json` (commit fede3ec),
+committed before days 5–8 were run.
+
+**Flags available at signal time (tier 95)**
+
+| Flag | Days 1–4 (98 signals) | Days 5–8 (103) |
+|---|---|---|
+| Safety grade red / yellow / green / not checked yet | 0 / 12 / 5 / 81 | 0 / 8 / 4 / 91 |
+| Serial creator (10+ coins) | 9 | 5 |
+| Creator unknown | 0 | 0 |
+| Relaunch spam (more than 2 in 24 h) | 24 | 23 |
+| Impersonation name | 13 | 42 |
+
+- **Dropped: safety grade.** It was known for only 17% of design signals. The grade is checked from 5 minutes of
+  coin age, so most pf-hype-1 signals come before it exists.
+- **Not recorded for Study I.** Wallet data starts on 18 Dec, so these flags have no data: creator sold, bot buyers,
+  top-3 share of 50% or more, sniper share, sellers per buyer. Red flags (`findRedFlags`) apply to X-launch post
+  text only, and the safety factors behind the grade were not written to research rows.
+- **Cut-offs.** The serial (10), relaunch (2 per 24 h) and impersonation word list come from
+  `server/launch/untestedWarnings.json`. They were added on 19 Dec, after the Study I signals, as untested
+  warnings, and were not set using returns. No percentage flag had data, so no percentage cut-off was needed.
+
+**Rule (fixed in advance)**
+- Take the single available flag whose skip gives the highest average for old-TP100-SL50 at high cost on days 1–4,
+  with at least 30 trades.
+- It must beat the unfiltered average. A tie goes to the smaller drawdown.
+- Chosen: **skip serial creator (10+ coins)**. Days 1–4 average +18.4% versus +15.7%; it removed 4 of 57 winners
+  and 4 of 27 worst trades.
+
+**Unseen days 5–8**
+- **High cost:** −10.8% average (range −26.9% to +5.8%) versus −12.4% unfiltered. Median −62.9%, worst drawdown
+  −18.5 versus −20.5 stakes.
+- **Low cost:** −3.6% versus −5.3%.
+- It removed 5 trades: 3 of the 44 worst (≤ −75%), 1 of the 44 winners (+100%), and 1 other.
+
+**Verdict.** No: the filter does not make the locked rule profitable after costs on the unseen days. It cuts very
+few of the big losers (3 of 44), because only 5% of signals carry the flag.
+
+The other candidates' unseen rows are background only. The impersonation flag fired on 42 of 103 signals on days
+5–8 versus 13 of 98 on days 1–4, so the flag behaves differently between periods. Switching to it now would be
+choosing after seeing the results.
+
+The Study III week test of this lock runs once, after 19:00 NZ on 26 Dec and after the pre-registered analysis.
