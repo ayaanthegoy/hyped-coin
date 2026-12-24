@@ -1,0 +1,1221 @@
+{
+  "mode": "design",
+  "label": "days1-4",
+  "availability": {
+    "signals": 98,
+    "signalRowFound": 98,
+    "createEventFound": 98,
+    "grade": {
+      "red": 0,
+      "yellow": 12,
+      "green": 5,
+      "not checked yet": 81
+    },
+    "serial": 9,
+    "creatorUnknown": 0,
+    "relaunch": 24,
+    "impersonation": 13
+  },
+  "flagCompare": [
+    {
+      "flag": "red grade",
+      "worst": "0/27",
+      "winners": "0/57",
+      "other": "0/14"
+    },
+    {
+      "flag": "red + yellow grade",
+      "worst": "4/27",
+      "winners": "6/57",
+      "other": "2/14"
+    },
+    {
+      "flag": "serial creator (10+ coins)",
+      "worst": "4/27",
+      "winners": "4/57",
+      "other": "1/14"
+    },
+    {
+      "flag": "creator unknown",
+      "worst": "0/27",
+      "winners": "0/57",
+      "other": "0/14"
+    },
+    {
+      "flag": "relaunch spam (>2 in 24 h)",
+      "worst": "9/27",
+      "winners": "14/57",
+      "other": "1/14"
+    },
+    {
+      "flag": "impersonation name",
+      "worst": "3/27",
+      "winners": "7/57",
+      "other": "3/14"
+    },
+    {
+      "flag": "grade not checked yet",
+      "worst": "23/27",
+      "winners": "48/57",
+      "other": "10/14"
+    }
+  ],
+  "chosen": "skip serial creator (10+ coins)",
+  "selection": {
+    "rule": "Single available flag whose skip gives the highest average trade at high cost (5% each way), tier 95, locked winner old-TP100-SL50, days 1-4, with at least 30 trades; must beat the unfiltered average; tie -> smaller worst drawdown.",
+    "dropped": [
+      {
+        "filter": "skip red grade",
+        "knownShare": 0.17346938775510204
+      },
+      {
+        "filter": "skip red + yellow grade",
+        "knownShare": 0.17346938775510204
+      }
+    ],
+    "unfilteredMeanHigh": 0.15672203482489522,
+    "chosen": "skip serial creator (10+ coins)",
+    "chosenMeanHigh": 0.18423467388291123,
+    "improving": [
+      {
+        "filter": "skip serial creator (10+ coins)",
+        "meanHigh": 0.18423467388291123,
+        "trades": 89
+      },
+      {
+        "filter": "skip relaunch spam (>2 in 24 h)",
+        "meanHigh": 0.17819307588168198,
+        "trades": 74
+      },
+      {
+        "filter": "skip impersonation name",
+        "meanHigh": 0.1643913520890549,
+        "trades": 85
+      }
+    ]
+  },
+  "rows": [
+    {
+      "filter": "unfiltered (locked winner)",
+      "removedTrades": 0,
+      "removedWinners": 0,
+      "removedWorst": 0,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 98,
+        "winRate": 0.5816326530612245,
+        "median": 0.9503125000000001,
+        "mean": 0.24984456706062552,
+        "worst10": -0.9438530976642058,
+        "ci": [
+          0.08528249991617845,
+          0.4139096445550441
+        ],
+        "totalStakes": 24.484767571941294,
+        "worstDrawdownStakes": -3.6156230290592672
+      },
+      "high": {
+        "trades": 98,
+        "winRate": 0.5816326530612245,
+        "median": 0.8049999999999999,
+        "mean": 0.15672203482489522,
+        "worst10": -0.9480364512271195,
+        "ci": [
+          0.004421041422183239,
+          0.30856306792980803
+        ],
+        "totalStakes": 15.358759412839735,
+        "worstDrawdownStakes": -4.240320239680553
+      }
+    },
+    {
+      "filter": "skip red grade",
+      "removedTrades": 0,
+      "removedWinners": 0,
+      "removedWorst": 0,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 98,
+        "winRate": 0.5816326530612245,
+        "median": 0.9503125000000001,
+        "mean": 0.24984456706062552,
+        "worst10": -0.9438530976642058,
+        "ci": [
+          0.08528249991617845,
+          0.4139096445550441
+        ],
+        "totalStakes": 24.484767571941294,
+        "worstDrawdownStakes": -3.6156230290592672
+      },
+      "high": {
+        "trades": 98,
+        "winRate": 0.5816326530612245,
+        "median": 0.8049999999999999,
+        "mean": 0.15672203482489522,
+        "worst10": -0.9480364512271195,
+        "ci": [
+          0.004421041422183239,
+          0.30856306792980803
+        ],
+        "totalStakes": 15.358759412839735,
+        "worstDrawdownStakes": -4.240320239680553
+      }
+    },
+    {
+      "filter": "skip red + yellow grade",
+      "removedTrades": 12,
+      "removedWinners": 6,
+      "removedWorst": 4,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 86,
+        "winRate": 0.5930232558139535,
+        "median": 0.9503125000000001,
+        "mean": 0.2682437006446051,
+        "worst10": -0.9446874432507713,
+        "ci": [
+          0.08770288628552128,
+          0.44866970793312416
+        ],
+        "totalStakes": 23.068958255436034,
+        "worstDrawdownStakes": -3.477256809088823
+      },
+      "high": {
+        "trades": 86,
+        "winRate": 0.5930232558139535,
+        "median": 0.8049999999999999,
+        "mean": 0.17375029881801585,
+        "worst10": -0.9488086319846908,
+        "ci": [
+          0.006661091361187366,
+          0.3407332531680379
+        ],
+        "totalStakes": 14.942525698349364,
+        "worstDrawdownStakes": -3.665219568866693
+      }
+    },
+    {
+      "filter": "skip serial creator (10+ coins)",
+      "removedTrades": 9,
+      "removedWinners": 4,
+      "removedWorst": 4,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 89,
+        "winRate": 0.5955056179775281,
+        "median": 0.9503125000000001,
+        "mean": 0.2795721259874047,
+        "worst10": -0.9440636063938803,
+        "ci": [
+          0.1049242564835072,
+          0.45485778861688253
+        ],
+        "totalStakes": 24.88191921287902,
+        "worstDrawdownStakes": -3.3671041421613523
+      },
+      "high": {
+        "trades": 89,
+        "winRate": 0.5955056179775281,
+        "median": 0.8049999999999999,
+        "mean": 0.18423467388291123,
+        "worst10": -0.9482312755217196,
+        "ci": [
+          0.02259934392705278,
+          0.3464602767266641
+        ],
+        "totalStakes": 16.396885975579096,
+        "worstDrawdownStakes": -3.5632740786931514
+      }
+    },
+    {
+      "filter": "skip creator unknown",
+      "removedTrades": 0,
+      "removedWinners": 0,
+      "removedWorst": 0,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 98,
+        "winRate": 0.5816326530612245,
+        "median": 0.9503125000000001,
+        "mean": 0.24984456706062552,
+        "worst10": -0.9438530976642058,
+        "ci": [
+          0.08528249991617845,
+          0.4139096445550441
+        ],
+        "totalStakes": 24.484767571941294,
+        "worstDrawdownStakes": -3.6156230290592672
+      },
+      "high": {
+        "trades": 98,
+        "winRate": 0.5816326530612245,
+        "median": 0.8049999999999999,
+        "mean": 0.15672203482489522,
+        "worst10": -0.9480364512271195,
+        "ci": [
+          0.004421041422183239,
+          0.30856306792980803
+        ],
+        "totalStakes": 15.358759412839735,
+        "worstDrawdownStakes": -4.240320239680553
+      }
+    },
+    {
+      "filter": "skip relaunch spam (>2 in 24 h)",
+      "removedTrades": 24,
+      "removedWinners": 14,
+      "removedWorst": 9,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 74,
+        "winRate": 0.581081081081081,
+        "median": 0.9503125000000001,
+        "mean": 0.27304414587561954,
+        "worst10": -0.9380754207761309,
+        "ci": [
+          0.0799891605567446,
+          0.45511917160096893
+        ],
+        "totalStakes": 20.20526679479585,
+        "worstDrawdownStakes": -2.782540073453487
+      },
+      "high": {
+        "trades": 74,
+        "winRate": 0.581081081081081,
+        "median": 0.8049999999999999,
+        "mean": 0.17819307588168198,
+        "worst10": -0.9426892533893497,
+        "ci": [
+          -0.0004779055638910337,
+          0.3467021847728242
+        ],
+        "totalStakes": 13.186287615244467,
+        "worstDrawdownStakes": -3.2729140242022523
+      }
+    },
+    {
+      "filter": "skip impersonation name",
+      "removedTrades": 13,
+      "removedWinners": 7,
+      "removedWorst": 3,
+      "totalWinners": 57,
+      "totalWorst": 27,
+      "low": {
+        "trades": 85,
+        "winRate": 0.5882352941176471,
+        "median": 0.9503125000000001,
+        "mean": 0.25813130685384245,
+        "worst10": -0.9443231799396392,
+        "ci": [
+          0.07335337822856193,
+          0.4387700233979774
+        ],
+        "totalStakes": 21.9411610825766,
+        "worstDrawdownStakes": -3.5177673012929205
+      },
+      "high": {
+        "trades": 85,
+        "winRate": 0.5882352941176471,
+        "median": 0.8049999999999999,
+        "mean": 0.1643913520890549,
+        "worst10": -0.9484715089458989,
+        "ci": [
+          -0.006619273730464174,
+          0.3315711673043929
+        ],
+        "totalStakes": 13.97326492756967,
+        "worstDrawdownStakes": -3.777219024558229
+      }
+    }
+  ],
+  "perSignal": [
+    {
+      "mint": "8e8DXn3NVWjgRsZwASp6u46ANii6BVuRLNUggvugpump",
+      "t": 1796854053908,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "5NTbeeaoSBGLV4uNqTnzfXKj1FXD1iK8C9Z2U7D8pump",
+      "t": 1796856264085,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "6xGKtCmEKgAWhBSSdj6cUprhRdA2tZgusnT1DhHSpump",
+      "t": 1796857199155,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "DD66NfqpCKwAL6Jv4U3gFhNSEipvPHrigbdeBPDupump",
+      "t": 1796857469177,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "7gWgxwfcHjx834ghhk3oEHew8zmmD1NHcScyntqYpump",
+      "t": 1796864094634,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GhJCiWDowges3xtxkGBADLXLTWYNj5zcQEVxcKkfpump",
+      "t": 1796869980102,
+      "grade": null,
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "H3tpNauqgCykJBwZ7ERwh1mCFhSw3uKGS2AkAYJkpump",
+      "t": 1796870700154,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "35okTutEFZt1wRTqcjAhb9LR3UEhP1emSXdF355Ypump",
+      "t": 1796871370207,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+      "t": 1796873100332,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "HFfjpKLH61MyURTRLRGNkWqMN8gWsPLUFGXnYhigTnRW",
+      "t": 1796893245804,
+      "grade": "yellow",
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "HtSgYxr7cyuQQLR8wUU3eQbZMb58Tc5tQqVtv86FCft1",
+      "t": 1796888707275,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+      "t": 1796874630451,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+      "t": 1796875885550,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "JDC7S7ums8wPLiTBZwQ3VYcs5fxLqGUTyJbHScYjpump",
+      "t": 1796881581730,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+      "t": 1796883076841,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+      "t": 1796884956982,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "AkRkohmmQf5PqW3uB1Y9Tgknq3yw5oXUJ1qMP4QFpump",
+      "t": 1796895000940,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": true
+    },
+    {
+      "mint": "95nhiZKPBFQMUucPucoGPhHCpinL26dUbAVwqEbLHHMw",
+      "t": 1796917392739,
+      "grade": "green",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "2A1HpuLtwfcUM5NJRLFz17J2xa1mxShDa6HPDtp3URSo",
+      "t": 1796944864999,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "EWFutp6qWkkuuc1c9NknBYjapp2mTF4dbAmDYheTpump",
+      "t": 1796898566209,
+      "grade": null,
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "6wEE8UB1LpAg9Ps1GozqHzDj2pJ5LbwqG2tdXh71pump",
+      "t": 1796900891374,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "6o51YeHtwfvWNiEwLCU7yTV4bKs8uK2oSjWHEniLVdpk",
+      "t": 1796947195193,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "yD5xQkvWtYitHKVFZS8gjmBoQNCTjQDsVST6dkmpump",
+      "t": 1796902551495,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "5DiCQSVHdXPLUW2DpPKc9pVrX93mxzC4Jxo8Hq7tpump",
+      "t": 1796905131694,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "6vmi7ky4GDkTCR21xX2UdER9GsCn56jSkbxWgr3Dpump",
+      "t": 1796906616817,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+      "t": 1796907411874,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "7Rka5CVTq5X5nV3B1SBB7V5jHo6menjmB6Xfec11pump",
+      "t": 1796907966912,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "83GbLBNNFALy5aNjAxuDQnF1yfzDmQj7ZcU2fVkCLpBS",
+      "t": 1796909212008,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GZ1TSdegAsWxKuA8954CDSVxkjeUy3Kvgvn3KJzBpump",
+      "t": 1796910052074,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "BaBU8t6tN259EchLca81jmn9cGX6W4UMfgwJhWtkNepz",
+      "t": 1796910262088,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+      "t": 1796913952436,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "8ki1fsyKaYMJ3Jw7XeRQEpqJjssdGJ6u1Ce3WhiLi8ar",
+      "t": 1796916472651,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "Dw1foDNBcXqEvuKQHgcWvYQzVS4c9B4exUz9PHiGpump",
+      "t": 1796917317733,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "4yNUMgVTynWHa2RTMEA2KjzhNJr37AP3yRqNtSPb9cdv",
+      "t": 1796918292824,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "ATW3yh9si383scZCxP2vhCHqAsP4QHej5VktcNXisSbf",
+      "t": 1796921543129,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+      "t": 1796926933588,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "FKTx9uZhS5qxSnsMzYwu7RXRmAx58cPsgS5Bjc2fpump",
+      "t": 1796927288615,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+      "t": 1796937294410,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "EuiFuPoTF7XCxXQWTEu9r5Bhc3PoRD7fjwTvjqb422rK",
+      "t": 1796936879374,
+      "grade": "green",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "HBEd1URbukUqNE7s4vfHKvxDm4CRikHLRU6FBE4Hpump",
+      "t": 1796928843745,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GM7s4PENYYLokvoHhzaeCetKvycE8LQKK56iyBPZ7MnM",
+      "t": 1796929638795,
+      "grade": null,
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "DarJJyTSYj7QDPWTUJnP45EuEuM5RrAQCEFUK9d1pump",
+      "t": 1796930093819,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "8k8BzUcdg6djdx1fXWaAugCeiQfr7iQP82bJp7JL5bdi",
+      "t": 1796933634112,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+      "t": 1796940174635,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "DDLfkTpoHxWjQkWLNNgErVaoPKGs9LJudMSDyes5PWFH",
+      "t": 1796950735465,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "7Ezx5iLbHJVZVRb9U1zRvw5DS1Y8JAD1PZpp8wVppump",
+      "t": 1796936489346,
+      "grade": "yellow",
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+      "t": 1796939104550,
+      "grade": "yellow",
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+      "t": 1796940359649,
+      "grade": "green",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "3kLqEBFKHDM9itGypeVAKhSEuVHZiz4t64EQckxEpump",
+      "t": 1796945155022,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "DvYoq2gQxY2ABDzrKgYhCnRh7TgtkKLDVxgF5dTCpump",
+      "t": 1796946415125,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GLvYzmAPQn6C8qpUtBDDxew3Ee7vKmKC9GSduTyg3TXv",
+      "t": 1796956181101,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "7Cdd2tJ6GW28iLYNUEEfq1akEcZfgZgcvd9PqUGepump",
+      "t": 1796955556052,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "3UWLCwcaLWnUiFe9si4K5AyGevRVhLUtErrRHSBApump",
+      "t": 1796956421130,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "4MXvVZRo7Xon2REJ5YUYHkbJd4SQYcsXhqZzZjLipump",
+      "t": 1796957276184,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "3b39rac2djbHRCq1HRJ5gJ7cqg6Lj5212tq4ubD1XHdD",
+      "t": 1796964891795,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "CCbqNpLVPMWHBgTEm2F8YPKZ8GUyaDesA68E7nKsspFq",
+      "t": 1796958786301,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "Con7iN54WYMP6E6agqU9SC37YN9Eao2y5vVhDjHSVxpc",
+      "t": 1796970862282,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "4jDFbtrsxabp9abbapS9qnEsBHS3oyhWSjJhG55kpump",
+      "t": 1796968387052,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "ARjzQgzTnX2K4MvBFpwDdgskJfSndXaF7VL2xmqPbVMY",
+      "t": 1796970382238,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": true
+    },
+    {
+      "mint": "4h9BcfHfj4ef1n8wukvWfmJZYx5T8z2xDPeJcqQkSEnd",
+      "t": 1796981928268,
+      "grade": "yellow",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "6XaRuN13XbBLYD8QmALK724mtqQ64WHsrMc7t6RBpump",
+      "t": 1796985473531,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "HmswxSQqe8vnsFDfhXP1fRgk9Y6JPV6DmRSfo9Jrpump",
+      "t": 1796997854567,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "411LXWDzKNkondTS2tnA5h1j57AeuDtSzFAyEvaHpump",
+      "t": 1796998044578,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "3RrPuMA5mhw1jc1PeX6YeKpVyeEhswCk3mEcutFjpump",
+      "t": 1797000534792,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "g1WpBUrEejVMPnjgT1U7P19m7jhEXLobw17dkGspump",
+      "t": 1797009250550,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "EXxLSrcNov22pfaNDSSwVsdnwPLXjJtj91NJjJizoVr",
+      "t": 1797012155991,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d",
+      "t": 1797021016795,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "7kXjSTjQH9JygCN3jFeiLRVs6PuFqjtJ9iCTtTP5pump",
+      "t": 1797022901953,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "9rwet8nRxs5EzxCj83SK7G2KHUVjGhi8fq4ogaMEgC8r",
+      "t": 1797023562006,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump",
+      "t": 1797024317075,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "8tMCq4vGxpy75j833vWkksUhnrWYtNYfMhHhJK1Qpump",
+      "t": 1797029417526,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "7VQZKqG6GqttfzFUwwvvbQ6FEQaR7DUXxShCCy4spump",
+      "t": 1797037130373,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "DsDwxEfECELV7aMUqG5JK6roFhmSaBhNpcFWkx4Mpump",
+      "t": 1797039960592,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "9ExMkWwRumZ4kXpk68E2RJYbdUVx1dKTxLA6AQb5pump",
+      "t": 1797043195859,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "8RMbtppnnun2Wqm4nqeYdTB8zHTPBprAQyFAobphpump",
+      "t": 1797050366415,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "DMTKgX4W4GJeMoig1McALavSBTLgQSE2EcbZyQ6Wpump",
+      "t": 1797061692209,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "BBDCDbeXyMAqBtkTQhXe2HvLnruubxWorXs1nq536HyM",
+      "t": 1797069012768,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "CcwepnZ7w2kab4y1WZx6NcC25qDXWApZ2tvgm6WBpump",
+      "t": 1797070362889,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "G6XCxUKbozgzRLf7VLny2QdX7W1bX4b4ye85PH6kk2k1",
+      "t": 1797070727920,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "1mdcKCeSEzqcCkW4fryAvjtqBiqTS5S8d43JAApW3P3",
+      "t": 1797077903477,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "A4AYKfoECzXuhtxKuG34iEvDYQgBMp6ErsoGsNhLpump",
+      "t": 1797079773611,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "86LrvCxQaJwKnLUXr3EH9yRkrRbvPtHdZTv1wBLMqSGt",
+      "t": 1797085384027,
+      "grade": null,
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "AWjVb28aY89UUNJ9XeNCUyknBgbCXRy8kmBdxmpipump",
+      "t": 1797088124242,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+      "t": 1797089614349,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84",
+      "t": 1797092884597,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "GU3yjJy9ugMWkJAGaiPeN1PwnrH6W3XBdxXXw1LGg2fd",
+      "t": 1797091384483,
+      "grade": null,
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "5YdaGokuUeXsa7nkjZXbvfoxxpQHUiUW3q9gsrFfpump",
+      "t": 1797095009786,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "U7gVWCsPjTPGM2JB7HPQQay4B9dUu5bSJ4s4MwjpLqV",
+      "t": 1797101110451,
+      "grade": null,
+      "serial": true,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "7rBnpL5RwqKp1HFMwwMQHQsdmyeKrJVLzaYGqSNypump",
+      "t": 1797101840513,
+      "grade": "green",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "Db2zjK5WWth5tFRc9jhV9WGGLGV2tUcH8w8yRvQbpump",
+      "t": 1797101605489,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "BNiw3Dd6D5b6bcyimAwQXMMmw8cjy8z2FGZB1K6DdpA",
+      "t": 1797102460550,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": true,
+      "impersonation": false
+    },
+    {
+      "mint": "H4a58Ka9aGyaKVH9DUymUTHvBvWNfZik9tkFnXfFeVoh",
+      "t": 1797105680795,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "9mCfZnGk4zBqJUSFejLYohq4eL7tQAEsTzU6ynVPouyU",
+      "t": 1797109866101,
+      "grade": "green",
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "69AfuCfRYidxyRSuivN4exSSTSjRsyGXUgUdpqhAkUyS",
+      "t": 1797111866250,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "9ydgW9SJ74KJgaLgQrAGgLgLuajMhbnjA4tuUMZQdPUn",
+      "t": 1797114796485,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": true
+    },
+    {
+      "mint": "J9zeTTPACNSKqQA5gWkvFs46HJU7Mikuua9UjhTpump",
+      "t": 1797116276603,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "DYGBkaoqik7AhtRQpM9Vr2etg7zFsBNGHCyM4rgmpump",
+      "t": 1797118396787,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    },
+    {
+      "mint": "5eQCktu499Fh2CXw8NZUUQ82Ktu1h1LwjuNXMgXHpump",
+      "t": 1797119556915,
+      "grade": null,
+      "serial": false,
+      "creatorUnknown": false,
+      "relaunch": false,
+      "impersonation": false
+    }
+  ]
+}

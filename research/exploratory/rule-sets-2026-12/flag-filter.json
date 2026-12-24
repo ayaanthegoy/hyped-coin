@@ -1,0 +1,34 @@
+{
+  "lockedAt": "2026-12-24T11:28:51.034Z",
+  "rule": "Single available flag whose skip gives the highest average trade at high cost (5% each way), tier 95, locked winner old-TP100-SL50, days 1-4, with at least 30 trades; must beat the unfiltered average; tie -> smaller worst drawdown.",
+  "dropped": [
+    {
+      "filter": "skip red grade",
+      "knownShare": 0.17346938775510204
+    },
+    {
+      "filter": "skip red + yellow grade",
+      "knownShare": 0.17346938775510204
+    }
+  ],
+  "unfilteredMeanHigh": 0.15672203482489522,
+  "chosen": "skip serial creator (10+ coins)",
+  "chosenMeanHigh": 0.18423467388291123,
+  "improving": [
+    {
+      "filter": "skip serial creator (10+ coins)",
+      "meanHigh": 0.18423467388291123,
+      "trades": 89
+    },
+    {
+      "filter": "skip relaunch spam (>2 in 24 h)",
+      "meanHigh": 0.17819307588168198,
+      "trades": 74
+    },
+    {
+      "filter": "skip impersonation name",
+      "meanHigh": 0.1643913520890549,
+      "trades": 85
+    }
+  ]
+}
