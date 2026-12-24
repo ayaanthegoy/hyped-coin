@@ -1,0 +1,3336 @@
+{
+ "label": "days5-8",
+ "mode": "unseen",
+ "generatedAt": "2026-12-24T10:08:51.006Z",
+ "results": [
+  {
+   "model": "old-TP50-SL10",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.46601941747572817,
+   "median": -0.07309350543744775,
+   "mean": -0.035061335267315016,
+   "worst10": -0.935341241602509,
+   "ci": [
+    -0.13917285971105528,
+    0.06921512436910118
+   ],
+   "totalStakes": -3.611317532533447,
+   "worstDrawdownStakes": -9.297492376757294,
+   "exits": {
+    "take-profit": 48,
+    "stop": 51,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP50-SL10",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.46601941747572817,
+   "median": -0.14215479689259725,
+   "mean": -0.10695630067361206,
+   "worst10": -0.9401587904976914,
+   "ci": [
+    -0.2033107575213999,
+    -0.010449197507462437
+   ],
+   "totalStakes": -11.016498969382043,
+   "worstDrawdownStakes": -14.192808198710178,
+   "exits": {
+    "take-profit": 48,
+    "stop": 51,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP50-SL20",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5631067961165048,
+   "median": 0.46273437500000014,
+   "mean": -0.003211118465146984,
+   "worst10": -0.9399253315287592,
+   "ci": [
+    -0.11566289981074734,
+    0.10595971393318007
+   ],
+   "totalStakes": -0.330745201910139,
+   "worstDrawdownStakes": -7.6240224667759104,
+   "exits": {
+    "take-profit": 58,
+    "stop": 41,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP50-SL20",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5631067961165048,
+   "median": 0.3537499999999998,
+   "mean": -0.07747915722715756,
+   "worst10": -0.9444013323041361,
+   "ci": [
+    -0.18155246103298797,
+    0.023557652247724156
+   ],
+   "totalStakes": -7.9803531943972255,
+   "worstDrawdownStakes": -12.047965673465425,
+   "exits": {
+    "take-profit": 58,
+    "stop": 41,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP50-SL30",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5728155339805825,
+   "median": 0.46273437500000014,
+   "mean": -0.02665299088860865,
+   "worst10": -0.9451169129590106,
+   "ci": [
+    -0.14629930175879996,
+    0.08937804818298545
+   ],
+   "totalStakes": -2.745258061526691,
+   "worstDrawdownStakes": -9.24433079760824,
+   "exits": {
+    "take-profit": 59,
+    "stop": 39,
+    "24 h": 5
+   }
+  },
+  {
+   "model": "old-TP50-SL30",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5728155339805825,
+   "median": 0.3537499999999998,
+   "mean": -0.09917443925213987,
+   "worst10": -0.9492061030686183,
+   "ci": [
+    -0.20990622768127384,
+    0.008211441484525286
+   ],
+   "totalStakes": -10.214967242970404,
+   "worstDrawdownStakes": -14.024333822806875,
+   "exits": {
+    "take-profit": 59,
+    "stop": 39,
+    "24 h": 5
+   }
+  },
+  {
+   "model": "old-TP50-SL40",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5922330097087378,
+   "median": 0.46273437500000014,
+   "mean": -0.02235470710191884,
+   "worst10": -0.9478308267082928,
+   "ci": [
+    -0.1444372816774876,
+    0.09665944728517167
+   ],
+   "totalStakes": -2.3025348314976397,
+   "worstDrawdownStakes": -10.058111241530671,
+   "exits": {
+    "take-profit": 61,
+    "stop": 36,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP50-SL40",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5922330097087378,
+   "median": 0.3537499999999998,
+   "mean": -0.09519640894418914,
+   "worst10": -0.9517178104577951,
+   "ci": [
+    -0.20818294167107373,
+    0.014950323268570768
+   ],
+   "totalStakes": -9.805230121251483,
+   "worstDrawdownStakes": -14.836222735534129,
+   "exits": {
+    "take-profit": 61,
+    "stop": 36,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP50-SL50",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5922330097087378,
+   "median": 0.46273437500000014,
+   "mean": -0.036346682508033995,
+   "worst10": -0.9478308267082928,
+   "ci": [
+    -0.16167581717556104,
+    0.08517285388703669
+   ],
+   "totalStakes": -3.7437082983275007,
+   "worstDrawdownStakes": -11.1594440790782,
+   "exits": {
+    "take-profit": 61,
+    "stop": 36,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP50-SL50",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5922330097087378,
+   "median": 0.3537499999999998,
+   "mean": -0.10814588017407557,
+   "worst10": -0.9517178104577951,
+   "ci": [
+    -0.2241370805970263,
+    0.004319564821586654
+   ],
+   "totalStakes": -11.139025657929782,
+   "worstDrawdownStakes": -15.855498247419167,
+   "exits": {
+    "take-profit": 61,
+    "stop": 36,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP50-SL60",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5922330097087378,
+   "median": 0.46273437500000014,
+   "mean": -0.03701853674740434,
+   "worst10": -0.9478308267082928,
+   "ci": [
+    -0.16273375144599656,
+    0.08468071211484046
+   ],
+   "totalStakes": -3.812909284982647,
+   "worstDrawdownStakes": -11.228645065733346,
+   "exits": {
+    "take-profit": 61,
+    "stop": 36,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP50-SL60",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.5922330097087378,
+   "median": 0.3537499999999998,
+   "mean": -0.10876767637446062,
+   "worst10": -0.9517178104577951,
+   "ci": [
+    -0.22511619105144637,
+    0.003864091199377822
+   ],
+   "totalStakes": -11.203070666569445,
+   "worstDrawdownStakes": -15.91954325605883,
+   "exits": {
+    "take-profit": 61,
+    "stop": 36,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP100-SL10",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.34951456310679613,
+   "median": -0.14765132478351195,
+   "mean": -0.021646739824865393,
+   "worst10": -0.9566822331214027,
+   "ci": [
+    -0.16945902754580944,
+    0.12915969656872558
+   ],
+   "totalStakes": -2.2296142019611356,
+   "worstDrawdownStakes": -13.00194497778065,
+   "exits": {
+    "take-profit": 36,
+    "stop": 63,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP100-SL10",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.34951456310679613,
+   "median": -0.21115751513372316,
+   "mean": -0.09454119039071038,
+   "worst10": -0.9599097225619648,
+   "ci": [
+    -0.23134038505120913,
+    0.045029067037487165
+   ],
+   "totalStakes": -9.737742610243165,
+   "worstDrawdownStakes": -15.556725669712513,
+   "exits": {
+    "take-profit": 36,
+    "stop": 63,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP100-SL20",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.39805825242718446,
+   "median": -0.2742917670122478,
+   "mean": -0.02203915887060807,
+   "worst10": -0.9597826493863543,
+   "ci": [
+    -0.1786695077824865,
+    0.1388209445083206
+   ],
+   "totalStakes": -2.2700333636726278,
+   "worstDrawdownStakes": -14.709291386803347,
+   "exits": {
+    "take-profit": 41,
+    "stop": 58,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP100-SL20",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.39805825242718446,
+   "median": -0.32836232114448705,
+   "mean": -0.09490437135661486,
+   "worst10": -0.9627791352115977,
+   "ci": [
+    -0.23986461736126313,
+    0.05397048157027036
+   ],
+   "totalStakes": -9.77515024973133,
+   "worstDrawdownStakes": -17.136862323856906,
+   "exits": {
+    "take-profit": 41,
+    "stop": 58,
+    "24 h": 4
+   }
+  },
+  {
+   "model": "old-TP100-SL30",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.4077669902912621,
+   "median": -0.34368732027305493,
+   "mean": -0.04128595350762663,
+   "worst10": -0.9615065272423261,
+   "ci": [
+    -0.20108718291411673,
+    0.12384302561251258
+   ],
+   "totalStakes": -4.2524532112855375,
+   "worstDrawdownStakes": -16.584675651291413,
+   "exits": {
+    "take-profit": 42,
+    "stop": 56,
+    "24 h": 5
+   }
+  },
+  {
+   "model": "old-TP100-SL30",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.4077669902912621,
+   "median": -0.39258739975919976,
+   "mean": -0.11271713947445158,
+   "worst10": -0.9643745715993712,
+   "ci": [
+    -0.2606120122595639,
+    0.040108526828692787
+   ],
+   "totalStakes": -11.60986536586851,
+   "worstDrawdownStakes": -18.872516788154776,
+   "exits": {
+    "take-profit": 42,
+    "stop": 56,
+    "24 h": 5
+   }
+  },
+  {
+   "model": "old-TP100-SL40",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.42718446601941745,
+   "median": -0.4532740432393937,
+   "mean": -0.03166941245207741,
+   "worst10": -0.9619134956788304,
+   "ci": [
+    -0.19742684749644926,
+    0.13571394347268292
+   ],
+   "totalStakes": -3.2619494825639728,
+   "worstDrawdownStakes": -17.213948745751036,
+   "exits": {
+    "take-profit": 44,
+    "stop": 53,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP100-SL40",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.42718446601941745,
+   "median": -0.494009112922727,
+   "mean": -0.1038171008369173,
+   "worst10": -0.9647512179203533,
+   "ci": [
+    -0.25722439851618173,
+    0.05109497476337375
+   ],
+   "totalStakes": -10.693161386202478,
+   "worstDrawdownStakes": -19.454904449362722,
+   "exits": {
+    "take-profit": 44,
+    "stop": 53,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP100-SL50",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.42718446601941745,
+   "median": -0.6529909032789649,
+   "mean": -0.05296020177664027,
+   "worst10": -0.9619309191792486,
+   "ci": [
+    -0.21932869531510862,
+    0.11645722998088395
+   ],
+   "totalStakes": -5.45490078299394,
+   "worstDrawdownStakes": -18.315281583298564,
+   "exits": {
+    "take-profit": 44,
+    "stop": 53,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP100-SL50",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.42718446601941745,
+   "median": -0.678845610853918,
+   "mean": -0.12352157113633644,
+   "worst10": -0.9647673432429642,
+   "ci": [
+    -0.2774943989969664,
+    0.033273026817751086
+   ],
+   "totalStakes": -12.722721827042653,
+   "worstDrawdownStakes": -20.474179961247764,
+   "exits": {
+    "take-profit": 44,
+    "stop": 53,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP100-SL60",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.42718446601941745,
+   "median": -0.6529909032789649,
+   "mean": -0.053632056016010635,
+   "worst10": -0.9619309191792486,
+   "ci": [
+    -0.2201677938812713,
+    0.11597302351899086
+   ],
+   "totalStakes": -5.5241017696490875,
+   "worstDrawdownStakes": -18.38448256995371,
+   "exits": {
+    "take-profit": 44,
+    "stop": 53,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "old-TP100-SL60",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.42718446601941745,
+   "median": -0.678845610853918,
+   "mean": -0.12414336733672149,
+   "worst10": -0.9647673432429642,
+   "ci": [
+    -0.2782709786025033,
+    0.032824897267375364
+   ],
+   "totalStakes": -12.78676683568231,
+   "worstDrawdownStakes": -20.538224969887423,
+   "exits": {
+    "take-profit": 44,
+    "stop": 53,
+    "24 h": 6
+   }
+  },
+  {
+   "model": "new-TP50-SL10",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.4188802385649758,
+   "mean": -0.3181730858512678,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.2726923434050712,
+   "worstDrawdownStakes": -1.2726923434050712,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL10",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.46217789744452825,
+   "mean": -0.368974161813319,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.475896647253276,
+   "worstDrawdownStakes": -1.475896647253276,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL20",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.41300191982371637,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.6520076792948655,
+   "worstDrawdownStakes": -1.6520076792948655,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL20",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.4567375563053656,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.8269502252214624,
+   "worstDrawdownStakes": -1.8269502252214624,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL30",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.41300191982371637,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.6520076792948655,
+   "worstDrawdownStakes": -1.6520076792948655,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL30",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.4567375563053656,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.8269502252214624,
+   "worstDrawdownStakes": -1.8269502252214624,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL40",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.41300191982371637,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.6520076792948655,
+   "worstDrawdownStakes": -1.6520076792948655,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL40",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.4567375563053656,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.8269502252214624,
+   "worstDrawdownStakes": -1.8269502252214624,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL50",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.4490362332906395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.7961449331625583,
+   "worstDrawdownStakes": -1.7961449331625583,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL50",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.4900870507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.9603482028436048,
+   "worstDrawdownStakes": -1.9603482028436048,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL60",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.4490362332906395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.7961449331625583,
+   "worstDrawdownStakes": -1.7961449331625583,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL60",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.4900870507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.9603482028436048,
+   "worstDrawdownStakes": -1.9603482028436048,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL10",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.4188802385649758,
+   "mean": -0.19627855460126784,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -0.7851142184050713,
+   "worstDrawdownStakes": -0.8976662412751198,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL10",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.46217789744452825,
+   "mean": -0.25616166181331895,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.0246466472532758,
+   "worstDrawdownStakes": -1.0246466472532758,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL20",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.2911073885737164,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.1644295542948653,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL20",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.3439250563053655,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.375700225221462,
+   "worstDrawdownStakes": -1.375700225221462,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL30",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.2911073885737164,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.1644295542948653,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL30",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.3439250563053655,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.375700225221462,
+   "worstDrawdownStakes": -1.375700225221462,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL40",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.2911073885737164,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.1644295542948653,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL40",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.3439250563053655,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.375700225221462,
+   "worstDrawdownStakes": -1.375700225221462,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL50",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.3271417020406395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.308566808162558,
+   "worstDrawdownStakes": -1.3612130668874385,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL50",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.3772745507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.5090982028436049,
+   "worstDrawdownStakes": -1.5090982028436049,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL60",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.3271417020406395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.308566808162558,
+   "worstDrawdownStakes": -1.3612130668874385,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL60",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.3772745507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.5090982028436049,
+   "worstDrawdownStakes": -1.5090982028436049,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.13592233009708737,
+   "median": -0.9232571747422582,
+   "mean": -0.48125705973578903,
+   "worst10": -0.9622938670937056,
+   "ci": [
+    -0.6966151175023553,
+    -0.19388548958358742
+   ],
+   "totalStakes": -49.56947715278627,
+   "worstDrawdownStakes": -49.56947715278627,
+   "exits": {
+    "1 h": 103
+   }
+  },
+  {
+   "model": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.1262135922330097,
+   "median": -0.9289750747173984,
+   "mean": -0.5199071906800062,
+   "worst10": -0.9651032488917232,
+   "ci": [
+    -0.7192195030754052,
+    -0.25394689758609224
+   ],
+   "totalStakes": -53.55044064004065,
+   "worstDrawdownStakes": -53.55044064004065,
+   "exits": {
+    "1 h": 103
+   }
+  },
+  {
+   "model": "B (new entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.8428549696559602,
+   "mean": 5.35957574399155,
+   "worst10": -0.8987036633073197,
+   "ci": [
+    -0.8889322635132992,
+    17.79724721800926
+   ],
+   "totalStakes": 21.4383029759662,
+   "worstDrawdownStakes": -1.6857099393119204,
+   "exits": {
+    "1 h": 4
+   }
+  },
+  {
+   "model": "B (new entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.8545634200821706,
+   "mean": 4.885740986587916,
+   "worst10": -0.9062509788916966,
+   "ci": [
+    -0.8972076196207044,
+    16.39671525896835
+   ],
+   "totalStakes": 19.542963946351662,
+   "worstDrawdownStakes": -1.7091268401643411,
+   "exits": {
+    "1 h": 4
+   }
+  },
+  {
+   "model": "C (old entry, scale-out)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3592233009708738,
+   "median": -0.1376885606966295,
+   "mean": -0.14084347148002577,
+   "worst10": -0.9398910220889994,
+   "ci": [
+    -0.24410287968893726,
+    -0.033884566232598064
+   ],
+   "totalStakes": -14.506877562442655,
+   "worstDrawdownStakes": -17.069191297059593,
+   "exits": {
+    "TP1": 50,
+    "TP2": 31,
+    "trailing stop": 31,
+    "hard stop": 53,
+    "time exit": 19
+   }
+  },
+  {
+   "model": "C (old entry, scale-out)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 103,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.32038834951456313,
+   "median": -0.20193704960482828,
+   "mean": -0.20485689653398959,
+   "worst10": -0.9443695791677714,
+   "ci": [
+    -0.30042272601879544,
+    -0.10586720951121414
+   ],
+   "totalStakes": -21.100260343000926,
+   "worstDrawdownStakes": -21.684893621648115,
+   "exits": {
+    "TP1": 50,
+    "TP2": 31,
+    "trailing stop": 31,
+    "hard stop": 53,
+    "time exit": 19
+   }
+  },
+  {
+   "model": "D (new entry, scale-out)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": 0.35009296149866753,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    2.458202242603893
+   ],
+   "totalStakes": 1.4003718459946701,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "TP1": 1,
+    "TP2": 1,
+    "trailing stop": 1,
+    "hard stop": 3
+   }
+  },
+  {
+   "model": "D (new entry, scale-out)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "trades": 4,
+   "skipped": {
+    "gapped past limit": 16,
+    "not filled": 69,
+    "outside zone": 14
+   },
+   "missedWinners": {
+    "gapped past limit": 3,
+    "not filled": 40,
+    "outside zone": 5
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": 0.2495011930165522,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    2.200540963512271
+   ],
+   "totalStakes": 0.9980047720662087,
+   "worstDrawdownStakes": -1.2754093728572429,
+   "exits": {
+    "TP1": 1,
+    "TP2": 1,
+    "trailing stop": 1,
+    "hard stop": 3
+   }
+  },
+  {
+   "model": "old-TP50-SL10",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.345679012345679,
+   "median": -0.14658992869344745,
+   "mean": -0.11459027258837533,
+   "worst10": -0.9238615484156338,
+   "ci": [
+    -0.17816918282394106,
+    -0.0531992038250457
+   ],
+   "totalStakes": -27.8454362389752,
+   "worstDrawdownStakes": -29.75505468839288,
+   "exits": {
+    "stop": 142,
+    "take-profit": 82,
+    "24 h": 19
+   }
+  },
+  {
+   "model": "old-TP50-SL10",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3374485596707819,
+   "median": -0.2101752007904748,
+   "mean": -0.18055975235866972,
+   "worst10": -0.9295344181459222,
+   "ci": [
+    -0.23940157025974768,
+    -0.12374276578969164
+   ],
+   "totalStakes": -43.876019823156746,
+   "worstDrawdownStakes": -44.58351982315674,
+   "exits": {
+    "stop": 142,
+    "take-profit": 82,
+    "24 h": 19
+   }
+  },
+  {
+   "model": "old-TP50-SL20",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.4074074074074074,
+   "median": -0.2261569269137158,
+   "mean": -0.11878738626543014,
+   "worst10": -0.926665310962977,
+   "ci": [
+    -0.18734907084285718,
+    -0.053261609127540854
+   ],
+   "totalStakes": -28.865334862499527,
+   "worstDrawdownStakes": -31.220100119891686,
+   "exits": {
+    "stop": 125,
+    "take-profit": 97,
+    "24 h": 21
+   }
+  },
+  {
+   "model": "old-TP50-SL20",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3991769547325103,
+   "median": -0.28381387756026655,
+   "mean": -0.1844441504677339,
+   "worst10": -0.9321292799426621,
+   "ci": [
+    -0.2478974896952967,
+    -0.12380052144218537
+   ],
+   "totalStakes": -44.81992856365933,
+   "worstDrawdownStakes": -45.52742856365933,
+   "exits": {
+    "stop": 125,
+    "take-profit": 97,
+    "24 h": 21
+   }
+  },
+  {
+   "model": "old-TP50-SL30",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.41975308641975306,
+   "median": -0.2243590053360799,
+   "mean": -0.1399824076751695,
+   "worst10": -0.9300754880655853,
+   "ci": [
+    -0.21210652867899593,
+    -0.07130830341472282
+   ],
+   "totalStakes": -34.01572506506619,
+   "worstDrawdownStakes": -36.24959459377114,
+   "exits": {
+    "stop": 116,
+    "take-profit": 100,
+    "24 h": 27
+   }
+  },
+  {
+   "model": "old-TP50-SL30",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.411522633744856,
+   "median": -0.2821499142479087,
+   "mean": -0.20405998826017982,
+   "worst10": -0.9352853739892356,
+   "ci": [
+    -0.27081033642843794,
+    -0.14050260543557805
+   ],
+   "totalStakes": -49.58657714722371,
+   "worstDrawdownStakes": -50.2940771472237,
+   "exits": {
+    "stop": 116,
+    "take-profit": 100,
+    "24 h": 27
+   }
+  },
+  {
+   "model": "old-TP50-SL40",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.448559670781893,
+   "median": -0.04677284985945129,
+   "mean": -0.14931818176640255,
+   "worst10": -0.9364621729632004,
+   "ci": [
+    -0.2254517259477496,
+    -0.07752000807396227
+   ],
+   "totalStakes": -36.28431816923582,
+   "worstDrawdownStakes": -38.17904986946761,
+   "exits": {
+    "stop": 108,
+    "take-profit": 107,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP50-SL40",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.4403292181069959,
+   "median": -0.11779522204585668,
+   "mean": -0.21270017911917072,
+   "worst10": -0.9411962042998632,
+   "ci": [
+    -0.28316121920753134,
+    -0.1462514928112816
+   ],
+   "totalStakes": -51.68614352595849,
+   "worstDrawdownStakes": -52.47110912450662,
+   "exits": {
+    "stop": 108,
+    "take-profit": 107,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP50-SL50",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.4609053497942387,
+   "median": -0.03700923532884759,
+   "mean": -0.15332707094149167,
+   "worst10": -0.9364621729632004,
+   "ci": [
+    -0.2302373073342298,
+    -0.07840942616111334
+   ],
+   "totalStakes": -37.25847823878249,
+   "worstDrawdownStakes": -39.644381062560946,
+   "exits": {
+    "stop": 105,
+    "take-profit": 110,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP50-SL50",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.45267489711934156,
+   "median": -0.10875906797939827,
+   "mean": -0.21641037682391598,
+   "worst10": -0.9411962042998632,
+   "ci": [
+    -0.2875902398914459,
+    -0.14707464276663906
+   ],
+   "totalStakes": -52.58772156821159,
+   "worstDrawdownStakes": -53.82726246071989,
+   "exits": {
+    "stop": 105,
+    "take-profit": 110,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP50-SL60",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.46502057613168724,
+   "median": -0.035472560193652525,
+   "mean": -0.15964665499865754,
+   "worst10": -0.9364621729632004,
+   "ci": [
+    -0.23762367999163672,
+    -0.0846830091254383
+   ],
+   "totalStakes": -38.794137164673785,
+   "worstDrawdownStakes": -41.06112620470463,
+   "exits": {
+    "stop": 104,
+    "take-profit": 111,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP50-SL60",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.4567901234567901,
+   "median": -0.1073368863449028,
+   "mean": -0.22225910579590602,
+   "worst10": -0.9411962042998632,
+   "ci": [
+    -0.29442627393553805,
+    -0.1528807980625756
+   ],
+   "totalStakes": -54.00896270840517,
+   "worstDrawdownStakes": -55.1384497609958,
+   "exits": {
+    "stop": 104,
+    "take-profit": 111,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP100-SL10",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.25925925925925924,
+   "median": -0.17345034401635084,
+   "mean": -0.09366593086288316,
+   "worst10": -0.9379219897150203,
+   "ci": [
+    -0.17717783609829113,
+    -0.009690825740328673
+   ],
+   "totalStakes": -22.76082119968062,
+   "worstDrawdownStakes": -25.47341730882623,
+   "exits": {
+    "stop": 163,
+    "take-profit": 61,
+    "24 h": 19
+   }
+  },
+  {
+   "model": "old-TP100-SL10",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.25102880658436216,
+   "median": -0.23503431934600927,
+   "mean": -0.16119442664060454,
+   "worst10": -0.9425472540608808,
+   "ci": [
+    -0.23848408609257013,
+    -0.08347607907004319
+   ],
+   "totalStakes": -39.170245673666905,
+   "worstDrawdownStakes": -40.780245673666904,
+   "exits": {
+    "stop": 163,
+    "take-profit": 61,
+    "24 h": 19
+   }
+  },
+  {
+   "model": "old-TP100-SL20",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3004115226337449,
+   "median": -0.2822376677024817,
+   "mean": -0.10909668828513688,
+   "worst10": -0.9425224566476545,
+   "ci": [
+    -0.2003271061516324,
+    -0.01899478248044889
+   ],
+   "totalStakes": -26.510495253288266,
+   "worstDrawdownStakes": -31.602400867490395,
+   "exits": {
+    "stop": 151,
+    "take-profit": 70,
+    "24 h": 22
+   }
+  },
+  {
+   "model": "old-TP100-SL20",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.29218106995884774,
+   "median": -0.3357161943037229,
+   "mean": -0.17547548013698935,
+   "worst10": -0.9468049526673373,
+   "ci": [
+    -0.2599085667572234,
+    -0.0920868232025435
+   ],
+   "totalStakes": -42.6405416732884,
+   "worstDrawdownStakes": -44.54436436079144,
+   "exits": {
+    "stop": 151,
+    "take-profit": 70,
+    "24 h": 22
+   }
+  },
+  {
+   "model": "old-TP100-SL30",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.30864197530864196,
+   "median": -0.35297320562906354,
+   "mean": -0.13307448299073094,
+   "worst10": -0.9448067524769651,
+   "ci": [
+    -0.2256820664029618,
+    -0.0399633834523428
+   ],
+   "totalStakes": -32.337099366747616,
+   "worstDrawdownStakes": -36.794840269057495,
+   "exits": {
+    "stop": 143,
+    "take-profit": 72,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP100-SL30",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3004115226337449,
+   "median": -0.4011814189574542,
+   "mean": -0.19766675432694478,
+   "worst10": -0.9489190518037095,
+   "ci": [
+    -0.2833743976195335,
+    -0.11149311053048128
+   ],
+   "totalStakes": -48.03302130144759,
+   "worstDrawdownStakes": -49.64302130144759,
+   "exits": {
+    "stop": 143,
+    "take-profit": 72,
+    "24 h": 28
+   }
+  },
+  {
+   "model": "old-TP100-SL40",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3292181069958848,
+   "median": -0.47045302969724745,
+   "mean": -0.14832665412676782,
+   "worst10": -0.9526007051144372,
+   "ci": [
+    -0.24596093198325245,
+    -0.05176621043609416
+   ],
+   "totalStakes": -36.04337695280458,
+   "worstDrawdownStakes": -39.92702605793686,
+   "exits": {
+    "stop": 137,
+    "take-profit": 77,
+    "24 h": 29
+   }
+  },
+  {
+   "model": "old-TP100-SL40",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.32098765432098764,
+   "median": -0.5099081396460987,
+   "mean": -0.21178252751741888,
+   "worst10": -0.9561322981478914,
+   "ci": [
+    -0.30214233987105715,
+    -0.12241654085545287
+   ],
+   "totalStakes": -51.463154186732794,
+   "worstDrawdownStakes": -53.14860174879048,
+   "exits": {
+    "stop": 137,
+    "take-profit": 77,
+    "24 h": 29
+   }
+  },
+  {
+   "model": "old-TP100-SL50",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3333333333333333,
+   "median": -0.5505669446251658,
+   "mean": -0.16207320188693336,
+   "worst10": -0.9532970494465096,
+   "ci": [
+    -0.26236157415583844,
+    -0.06363723323315697
+   ],
+   "totalStakes": -39.38378805852479,
+   "worstDrawdownStakes": -41.70432898479461,
+   "exits": {
+    "stop": 136,
+    "take-profit": 78,
+    "24 h": 29
+   }
+  },
+  {
+   "model": "old-TP100-SL50",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.32510288065843623,
+   "median": -0.584052983841525,
+   "mean": -0.2245048572502688,
+   "worst10": -0.9567767597505271,
+   "ci": [
+    -0.3173210146329309,
+    -0.13340308590846275
+   ],
+   "totalStakes": -54.554680311815325,
+   "worstDrawdownStakes": -56.164680311815324,
+   "exits": {
+    "stop": 136,
+    "take-profit": 78,
+    "24 h": 29
+   }
+  },
+  {
+   "model": "old-TP100-SL60",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.3333333333333333,
+   "median": -0.6667242084192475,
+   "mean": -0.17839494874315717,
+   "worst10": -0.9532970494465096,
+   "ci": [
+    -0.2794751518240029,
+    -0.07844420797888409
+   ],
+   "totalStakes": -43.34997254458719,
+   "worstDrawdownStakes": -45.250597544587194,
+   "exits": {
+    "stop": 136,
+    "take-profit": 78,
+    "24 h": 29
+   }
+  },
+  {
+   "model": "old-TP100-SL60",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.32510288065843623,
+   "median": -0.6915556846386115,
+   "mean": -0.23961051497203625,
+   "worst10": -0.9567767597505271,
+   "ci": [
+    -0.3331595059983083,
+    -0.14710683308540873
+   ],
+   "totalStakes": -58.22535513820479,
+   "worstDrawdownStakes": -59.83535513820479,
+   "exits": {
+    "stop": 136,
+    "take-profit": 78,
+    "24 h": 29
+   }
+  },
+  {
+   "model": "new-TP50-SL10",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.4188802385649758,
+   "mean": -0.3181730858512678,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.2726923434050712,
+   "worstDrawdownStakes": -1.2726923434050712,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL10",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.46217789744452825,
+   "mean": -0.368974161813319,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.475896647253276,
+   "worstDrawdownStakes": -1.475896647253276,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL20",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.41300191982371637,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.6520076792948655,
+   "worstDrawdownStakes": -1.6520076792948655,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL20",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.4567375563053656,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.8269502252214624,
+   "worstDrawdownStakes": -1.8269502252214624,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL30",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.41300191982371637,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.6520076792948655,
+   "worstDrawdownStakes": -1.6520076792948655,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL30",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.4567375563053656,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.8269502252214624,
+   "worstDrawdownStakes": -1.8269502252214624,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL40",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.41300191982371637,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.6520076792948655,
+   "worstDrawdownStakes": -1.6520076792948655,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL40",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.4567375563053656,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.8269502252214624,
+   "worstDrawdownStakes": -1.8269502252214624,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL50",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.4490362332906395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.7961449331625583,
+   "worstDrawdownStakes": -1.7961449331625583,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL50",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.4900870507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.9603482028436048,
+   "worstDrawdownStakes": -1.9603482028436048,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL60",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.4490362332906395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.16891759863674125
+   ],
+   "totalStakes": -1.7961449331625583,
+   "worstDrawdownStakes": -1.7961449331625583,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP50-SL60",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.4900870507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.08182471554651749
+   ],
+   "totalStakes": -1.9603482028436048,
+   "worstDrawdownStakes": -1.9603482028436048,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL10",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.4188802385649758,
+   "mean": -0.19627855460126784,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -0.7851142184050713,
+   "worstDrawdownStakes": -0.8976662412751198,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL10",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.46217789744452825,
+   "mean": -0.25616166181331895,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.0246466472532758,
+   "worstDrawdownStakes": -1.0246466472532758,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL20",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.2911073885737164,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.1644295542948653,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL20",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.3439250563053655,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.375700225221462,
+   "worstDrawdownStakes": -1.375700225221462,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL30",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.2911073885737164,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.1644295542948653,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL30",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.3439250563053655,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.375700225221462,
+   "worstDrawdownStakes": -1.375700225221462,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL40",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": -0.2911073885737164,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.1644295542948653,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL40",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": -0.3439250563053655,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.375700225221462,
+   "worstDrawdownStakes": -1.375700225221462,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL50",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.3271417020406395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.308566808162558,
+   "worstDrawdownStakes": -1.3612130668874385,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL50",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.3772745507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.5090982028436049,
+   "worstDrawdownStakes": -1.5090982028436049,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL60",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6806065334437192,
+   "mean": -0.3271417020406395,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8354197650649406,
+    0.5346011923867413
+   ],
+   "totalStakes": -1.308566808162558,
+   "worstDrawdownStakes": -1.3612130668874385,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "new-TP100-SL60",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.7044036752396927,
+   "mean": -0.3772745507109012,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8476821924395285,
+    0.42026221554651766
+   ],
+   "totalStakes": -1.5090982028436049,
+   "worstDrawdownStakes": -1.5090982028436049,
+   "exits": {
+    "take-profit": 1,
+    "stop": 3
+   }
+  },
+  {
+   "model": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.12345679012345678,
+   "median": -0.9110809162959724,
+   "mean": -0.4439170117336017,
+   "worst10": -0.9623044558967336,
+   "ci": [
+    -0.5966359772799908,
+    -0.2681433715555686
+   ],
+   "totalStakes": -107.87183385126525,
+   "worstDrawdownStakes": -110.53217906433376,
+   "exits": {
+    "1 h": 243
+   }
+  },
+  {
+   "model": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.1111111111111111,
+   "median": -0.9177060362963526,
+   "mean": -0.4853492484815389,
+   "worst10": -0.965113048751728,
+   "ci": [
+    -0.62668953769736,
+    -0.3226720259741972
+   ],
+   "totalStakes": -117.93986738101394,
+   "worstDrawdownStakes": -119.20988083249347,
+   "exits": {
+    "1 h": 243
+   }
+  },
+  {
+   "model": "B (new entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.8428549696559602,
+   "mean": 5.35957574399155,
+   "worst10": -0.8987036633073197,
+   "ci": [
+    -0.8889322635132992,
+    17.79724721800926
+   ],
+   "totalStakes": 21.4383029759662,
+   "worstDrawdownStakes": -1.6857099393119204,
+   "exits": {
+    "1 h": 4
+   }
+  },
+  {
+   "model": "B (new entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.8545634200821706,
+   "mean": 4.885740986587916,
+   "worst10": -0.9062509788916966,
+   "ci": [
+    -0.8972076196207044,
+    16.39671525896835
+   ],
+   "totalStakes": 19.542963946351662,
+   "worstDrawdownStakes": -1.7091268401643411,
+   "exits": {
+    "1 h": 4
+   }
+  },
+  {
+   "model": "C (old entry, scale-out)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.31275720164609055,
+   "median": -0.27069704537579053,
+   "mean": -0.1549540058799883,
+   "worst10": -0.924845844301942,
+   "ci": [
+    -0.222548848783236,
+    -0.08624977947599453
+   ],
+   "totalStakes": -37.65382342883714,
+   "worstDrawdownStakes": -39.79964295586486,
+   "exits": {
+    "hard stop": 136,
+    "TP1": 95,
+    "TP2": 61,
+    "trailing stop": 61,
+    "time exit": 45,
+    "24 h": 1
+   }
+  },
+  {
+   "model": "C (old entry, scale-out)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 243,
+   "skipped": {},
+   "missedWinners": {},
+   "winRate": 0.2757201646090535,
+   "median": -0.32503543247725797,
+   "mean": -0.21791609324832778,
+   "worst10": -0.9304453768126928,
+   "ci": [
+    -0.28047462755519503,
+    -0.15433083259947855
+   ],
+   "totalStakes": -52.953610659343646,
+   "worstDrawdownStakes": -54.79053640651751,
+   "exits": {
+    "hard stop": 136,
+    "TP1": 95,
+    "TP2": 61,
+    "trailing stop": 61,
+    "time exit": 45,
+    "24 h": 1
+   }
+  },
+  {
+   "model": "D (new entry, scale-out)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6085379065098728,
+   "mean": 0.35009296149866753,
+   "worst10": -0.8976662412751198,
+   "ci": [
+    -0.8050994858640776,
+    2.458202242603893
+   ],
+   "totalStakes": 1.4003718459946701,
+   "worstDrawdownStakes": -1.2170758130197457,
+   "exits": {
+    "TP1": 1,
+    "TP2": 1,
+    "trailing stop": 1,
+    "hard stop": 3
+   }
+  },
+  {
+   "model": "D (new entry, scale-out)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "trades": 4,
+   "skipped": {
+    "not filled": 76,
+    "outside zone": 143,
+    "gapped past limit": 20
+   },
+   "missedWinners": {
+    "outside zone": 46,
+    "gapped past limit": 3,
+    "not filled": 43
+   },
+   "winRate": 0.25,
+   "median": -0.6377046864286214,
+   "mean": 0.2495011930165522,
+   "worst10": -0.9052908523642192,
+   "ci": [
+    -0.8196209950890743,
+    2.200540963512271
+   ],
+   "totalStakes": 0.9980047720662087,
+   "worstDrawdownStakes": -1.2754093728572429,
+   "exits": {
+    "TP1": 1,
+    "TP2": 1,
+    "trailing stop": 1,
+    "hard stop": 3
+   }
+  }
+ ],
+ "winner": "old-TP100-SL50",
+ "paired": [
+  {
+   "a": "B (new entry, sell at 1 h)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "meanDiffPerSignal": 0.6893959235801213,
+   "ci": [
+    0.2995266495315242,
+    1.1863755750202454
+   ]
+  },
+  {
+   "a": "C (old entry, scale-out)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "meanDiffPerSignal": 0.34041358825576357,
+   "ci": [
+    0.06383748718194893,
+    0.5665509199240438
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "C (old entry, scale-out)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "meanDiffPerSignal": 0.15443931464502253,
+   "ci": [
+    0.04492521773541529,
+    0.2690345349971255
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "B (new entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "meanDiffPerSignal": -0.1945430206793352,
+   "ci": [
+    -0.5972886717555662,
+    0.010424111984235315
+   ]
+  },
+  {
+   "a": "old-TP100-SL50",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "low",
+   "signals": 103,
+   "meanDiffPerSignal": 0.4282968579591488,
+   "ci": [
+    0.1564122643171139,
+    0.6612274316656839
+   ]
+  },
+  {
+   "a": "B (new entry, sell at 1 h)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "meanDiffPerSignal": 0.7096447047222556,
+   "ci": [
+    0.3490904812694651,
+    1.168414664784511
+   ]
+  },
+  {
+   "a": "C (old entry, scale-out)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "meanDiffPerSignal": 0.31505029414601654,
+   "ci": [
+    0.05908112897980096,
+    0.524338745951174
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "C (old entry, scale-out)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "meanDiffPerSignal": 0.214546263253079,
+   "ci": [
+    0.11380602672147133,
+    0.31991266024501747
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "B (new entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "meanDiffPerSignal": -0.18004814732315977,
+   "ci": [
+    -0.5527863111777198,
+    0.009647439644438899
+   ]
+  },
+  {
+   "a": "old-TP100-SL50",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 95,
+   "cost": "high",
+   "signals": 103,
+   "meanDiffPerSignal": 0.39638561954366974,
+   "ci": [
+    0.14475841030213887,
+    0.6119611673291125
+   ]
+  },
+  {
+   "a": "B (new entry, sell at 1 h)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "meanDiffPerSignal": 0.5321404807704999,
+   "ci": [
+    0.30468515687464054,
+    0.7792073791608335
+   ]
+  },
+  {
+   "a": "C (old entry, scale-out)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "meanDiffPerSignal": 0.28896300585361334,
+   "ci": [
+    0.11177768606564173,
+    0.4388618364403471
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "C (old entry, scale-out)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "meanDiffPerSignal": 0.16071685298284696,
+   "ci": [
+    0.09106864294731427,
+    0.22987818994975176
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "B (new entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "meanDiffPerSignal": -0.0824606219340392,
+   "ci": [
+    -0.2531760107524918,
+    0.004414181532279991
+   ]
+  },
+  {
+   "a": "old-TP100-SL50",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "low",
+   "signals": 243,
+   "meanDiffPerSignal": 0.2818438098466683,
+   "ci": [
+    0.10168375489759496,
+    0.44067535193778773
+   ]
+  },
+  {
+   "a": "B (new entry, sell at 1 h)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "meanDiffPerSignal": 0.565772968425373,
+   "ci": [
+    0.3555713387866022,
+    0.7943642702801214
+   ]
+  },
+  {
+   "a": "C (old entry, scale-out)",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "meanDiffPerSignal": 0.267433155233211,
+   "ci": [
+    0.1034494335387193,
+    0.4061634301040613
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "C (old entry, scale-out)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "meanDiffPerSignal": 0.222023108771234,
+   "ci": [
+    0.15751613607440088,
+    0.285830259575598
+   ]
+  },
+  {
+   "a": "D (new entry, scale-out)",
+   "b": "B (new entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "meanDiffPerSignal": -0.0763167044209278,
+   "ci": [
+    -0.2343125521721507,
+    0.004085292826542095
+   ]
+  },
+  {
+   "a": "old-TP100-SL50",
+   "b": "A (old entry, sell at 1 h)",
+   "tier": 90,
+   "cost": "high",
+   "signals": 243,
+   "meanDiffPerSignal": 0.26084439123127,
+   "ci": [
+    0.09410757383248004,
+    0.4078418254755105
+   ]
+  }
+ ]
+}
