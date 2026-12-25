@@ -54,6 +54,9 @@ export interface Row {
   soc: number | null;
   /** pf-hype-1 score written live by the recorder (rows from Study III on). */
   hype1?: number;
+  /** Study III buyer-wallet summary on the row (kept only when STUDY_KEEP_W=1; wi = partial trade data). */
+  w?: Record<string, number> | null;
+  wi?: number;
   cp?: string;
   changed: boolean; // a non-checkpoint row (written because something changed)
 }
@@ -72,6 +75,7 @@ export interface Coin {
 }
 
 // ---------- load ----------
+const KEEP_W = process.env.STUDY_KEEP_W === '1';
 export const start = Date.parse(JSON.parse(readFileSync(join(DIR, 'study-start.json'), 'utf8')).start);
 
 export let badLines = 0;
@@ -129,6 +133,7 @@ export async function loadPumpfun(dFrom: number, dTo: number): Promise<Map<strin
         txc: !!r.txc,
         soc: r.soc ?? null,
         ...(r.hype1 !== undefined ? { hype1: r.hype1 } : {}),
+        ...(KEEP_W && r.w !== undefined ? { w: r.w, ...(r.wi ? { wi: r.wi } : {}) } : {}),
         ...(r.cp ? { cp: r.cp } : {}),
         changed: !r.cp,
       });
