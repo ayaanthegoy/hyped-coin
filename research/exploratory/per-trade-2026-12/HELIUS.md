@@ -3,6 +3,9 @@
 Exploratory, local only. Study I coins only; no Study III coin was fetched or analysed. Nothing on the server changed.
 The original Study I results are not changed; step 2 is a separate sensitivity check.
 
+**Per-trade test results (run 25 Dec): [test/REPORT.md](test/REPORT.md).** The winner locked on days 1–4 averaged −4.9% per
+trade on days 5–8 at high cost (previously seen, not a clean test).
+
 ## Headline
 
 1. **Helius free plan works and is accurate.** On the curve it matches our snapshots to 0.3% (22 of 23 within 0.1%).

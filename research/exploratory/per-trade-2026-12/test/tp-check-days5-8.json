@@ -1,0 +1,46 @@
+{
+ "model": "old-TP100-SL60",
+ "note": "added after days 1-4 results were seen; not pre-registered",
+ "speeds": {
+  "2s": {
+   "positions": 103,
+   "takeProfits": 48,
+   "noSellFoundWithin10min": 0,
+   "avgTradeLockedRule": -0.04853218248848438,
+   "avgTradeTpAsMarketSell": -0.0408597053065356,
+   "tpFillVsLevel": {
+    "median": 1.0015941339526941,
+    "p25": 0.9929631930616789,
+    "p75": 1.0084266743542558,
+    "below90pct": 1,
+    "below50pct": 0
+   },
+   "secondsAtOrAboveLevel": {
+    "n": 48,
+    "median": 2.5,
+    "under3s": 24,
+    "under30s": 38
+   }
+  },
+  "30s": {
+   "positions": 103,
+   "takeProfits": 48,
+   "noSellFoundWithin10min": 4,
+   "avgTradeLockedRule": -0.06203508617497819,
+   "avgTradeTpAsMarketSell": -0.05695309834247501,
+   "tpFillVsLevel": {
+    "median": 1.0129163536114056,
+    "p25": 0.986940123642513,
+    "p75": 1.0401678680187354,
+    "below90pct": 3,
+    "below50pct": 1
+   },
+   "secondsAtOrAboveLevel": {
+    "n": 48,
+    "median": 2.5,
+    "under3s": 24,
+    "under30s": 38
+   }
+  }
+ }
+}
