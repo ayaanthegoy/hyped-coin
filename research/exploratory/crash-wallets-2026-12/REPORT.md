@@ -50,6 +50,9 @@ identified, and none of their balances is approximate.
 
 ## Part 2: the locked warning (creator holds 15% or more at the signal)
 
+**Dropped (25 Dec): this warning did no better than chance and is not run on Study III. It is kept here as a negative
+result.**
+
 Chosen on days 1–4 by the fixed rule: 28 rules tried, 8 of which flagged 20–60% of signals. Early crash = the
 accepted test's −60% stop came before its +100% take-profit.
 
