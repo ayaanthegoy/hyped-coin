@@ -1,0 +1,1118 @@
+{
+ "label": "days 5-8 (previously seen, not a clean test)",
+ "choice": "creator >= 15%",
+ "design": {
+  "rule": "creator >= 15%",
+  "cand": "creator",
+  "cut": 0.15,
+  "flagged": 33,
+  "flaggedShare": 0.336734693877551,
+  "flaggedRate": 0.3333333333333333,
+  "flaggedCI": [
+   0.197500294678037,
+   0.5039241820005003
+  ],
+  "unflaggedRate": 0.2923076923076923,
+  "unflaggedCI": [
+   0.19583261556264242,
+   0.41196267100826817
+  ],
+  "allRate": 0.30612244897959184,
+  "allCI": [
+   0.22362525822357754,
+   0.4032462756093553
+  ],
+  "earlyCaught": 11,
+  "earlyTotal": 30,
+  "winnersFlagged": 22,
+  "winnersTotal": 64,
+  "neitherFlagged": 0,
+  "neitherTotal": 4,
+  "random": {
+   "expected": 10.10204081632653,
+   "range": [
+    6,
+    14
+   ],
+   "pAtLeastAsMany": 0.4231441646067764
+  }
+ },
+ "test": {
+  "rule": "creator >= 15%",
+  "cand": "creator",
+  "cut": 0.15,
+  "flagged": 58,
+  "flaggedShare": 0.5631067961165048,
+  "flaggedRate": 0.4827586206896552,
+  "flaggedCI": [
+   0.35927974452990297,
+   0.6083795657078657
+  ],
+  "unflaggedRate": 0.4888888888888889,
+  "unflaggedCI": [
+   0.3495678935302451,
+   0.6299577567351026
+  ],
+  "allRate": 0.4854368932038835,
+  "allCI": [
+   0.3911889229019198,
+   0.5807321265769348
+  ],
+  "earlyCaught": 28,
+  "earlyTotal": 50,
+  "winnersFlagged": 29,
+  "winnersTotal": 48,
+  "neitherFlagged": 1,
+  "neitherTotal": 5,
+  "random": {
+   "expected": 28.155339805825243,
+   "range": [
+    23,
+    33
+   ],
+   "pAtLeastAsMany": 0.6027562626813305
+  }
+ },
+ "coins": [
+  {
+   "mint": "G6ZV1R8CmvhY3oz38KLxckAccFtnbFMcmjNwbgJNpump",
+   "outcome": "winner",
+   "top1": 0.00868022286998,
+   "top5": 0.038734745480954,
+   "creator": 0,
+   "firstMin": 1.784978531529495,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8DTHTeyLoJ9Q6k41toibuj9VR1taYgy1rHKs6M6H28tM",
+   "outcome": "early",
+   "top1": 0.05,
+   "top5": 0.218557881896359,
+   "creator": 0.006840477834052,
+   "firstMin": 1.248768281530021,
+   "gap": 0.009357203956613,
+   "approx": [
+    "creation-to-signal history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "Cn49i3rCf4ZFtAXZkSqbXrQX2fmEkNKERX9PhMDKe6iQ",
+   "outcome": "winner",
+   "top1": 0.725833759420707,
+   "top5": 0.756911350096183,
+   "creator": 0,
+   "firstMin": 0.005000346573472,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DRijWD3oTsZFpgFSJaa4SnT2n2T76RsNVrcAgDkdU9u",
+   "outcome": "winner",
+   "top1": 0.462859088637885,
+   "top5": 0.760919723206035,
+   "creator": 0.265828485456369,
+   "firstMin": 0.787821389034273,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "BKFxDQDxkgx9C9NcnGR8uTDkZUGWUenCyt38JPwEXQX9",
+   "outcome": "winner",
+   "top1": 0.454213832732625,
+   "top5": 0.752626460680166,
+   "creator": 0.265828485456369,
+   "firstMin": 0.798280312611327,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5Vcf3U4R6rMVqdcAQNopATiTjfxyzar6P33CunuJDuCZ",
+   "outcome": "winner",
+   "top1": 0.491615624072819,
+   "top5": 0.760796525874858,
+   "creator": 0.265828485456369,
+   "firstMin": 0.765508537243154,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "C2bXBb1GMTBZM5fjtVzo6dQdvJ4mRC7nJthNZzqepump",
+   "outcome": "winner",
+   "top1": 0.59984376160054,
+   "top5": 0.755144864164184,
+   "creator": 0.151400254443297,
+   "firstMin": 0.762692117757853,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9vv3fTog9tHyUV14QyxoRf1zT8WaerH7pLfCbYj6pump",
+   "outcome": "winner",
+   "top1": 0.047774712460213,
+   "top5": 0.168049375789595,
+   "creator": 0,
+   "firstMin": 0.8022155214121,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "Fj9qU3rwT9rhTsKRwL9U8CUJmBw14kzKZhhXkhMozeQz",
+   "outcome": "early",
+   "top1": 0.452967799795261,
+   "top5": 0.750279080592739,
+   "creator": 0.265828485456369,
+   "firstMin": 0.278706268556333,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4TPnQypRAoPEkSfvnjGYR4rW9AFeZLSPd2tM5uqha9K6",
+   "outcome": "early",
+   "top1": 0.470133087687038,
+   "top5": 0.76470204835816,
+   "creator": 0.261760080645161,
+   "firstMin": 0.276273546274477,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AmCR4LMrkYeZWA6VuiVzHAju6PVk1e8tAojREq3bpump",
+   "outcome": "neither",
+   "top1": 0.048255834596685,
+   "top5": 0.182459495491759,
+   "creator": 0.021887490018651,
+   "firstMin": 0.851763727301971,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HNwUtpJo78WsVN9sbHU51uVXiwrkKmqRywx2Ei2MQkTP",
+   "outcome": "winner",
+   "top1": 0.685658422140631,
+   "top5": 0.76330926410624,
+   "creator": 0.066457121364093,
+   "firstMin": 0.273722739916409,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AfSKExZ36iqupR2TcnHy4jVxeB7yCxgBgJJraaPWCR6Q",
+   "outcome": "winner",
+   "top1": 0.502016056071836,
+   "top5": 0.759560827052173,
+   "creator": 0.254956797966963,
+   "firstMin": 0.262338994017188,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7kNBzRw3NFHwHtTKPc1f7zFh7p6XfQdw67rPFAoJpump",
+   "outcome": "early",
+   "top1": 0.151433935431572,
+   "top5": 0.34656608061815,
+   "creator": 0.151433935431572,
+   "firstMin": 0.000965799006449,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "451nAHyXseYjFSSfrRmrgprP15dWZdUtPaPHsSADhNuw",
+   "outcome": "early",
+   "top1": 0.459694726357881,
+   "top5": 0.752965853546006,
+   "creator": 0.261350983358547,
+   "firstMin": 0.798678434166583,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7TKXFiZXq61Ct4kuGqwHZeC5Ckev5LYqgEBbC28nkyLk",
+   "outcome": "early",
+   "top1": 0.464493613722012,
+   "top5": 0.751309147406742,
+   "creator": 0.254956797966963,
+   "firstMin": 0.810093054812698,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6WXyyivz5aSoomZ4NtXb2fWkvwcVL8kBnE6QdptsKKAG",
+   "outcome": "neither",
+   "top1": 0.458090288151671,
+   "top5": 0.764432489576657,
+   "creator": 0.259299292214357,
+   "firstMin": 0.801130346873607,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4ajhsg64AQ9ZPiDWyo45Um65nAZTToJt2wrrofSxtWmK",
+   "outcome": "winner",
+   "top1": 0.483859668893308,
+   "top5": 0.756440979868787,
+   "creator": 0.259299292214357,
+   "firstMin": 0.275513417094785,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "J8BhMr5kWTMgiSKU7B95Hm9NPYHShHF7sMaq54i7hANx",
+   "outcome": "early",
+   "top1": 0.447272096831883,
+   "top5": 0.739529775973934,
+   "creator": 0.259299292214357,
+   "firstMin": 0.809010605788257,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AX4h11DC1Vjc8hGPJ54erzvy6q5ZhTEc4wFMKwgwuL4n",
+   "outcome": "winner",
+   "top1": 0.449623936817753,
+   "top5": 0.743446303323185,
+   "creator": 0.261350983358547,
+   "firstMin": 0.812510361297604,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FtypiX4CHWxrCmH757T3T7pGbLeXhnVeP6dZu6s7pump",
+   "outcome": "early",
+   "top1": 0.028665672353956,
+   "top5": 0.10327893992316,
+   "creator": 0,
+   "firstMin": 1.051276337207624,
+   "gap": 0.006951150237467,
+   "approx": []
+  },
+  {
+   "mint": "2Mc7vksU6PdUtNwN4ePtX3p3PmxM9Vw3A2rPQJRtFEdh",
+   "outcome": "early",
+   "top1": 0.478434678132329,
+   "top5": 0.753269820492127,
+   "creator": 0.261350983358547,
+   "firstMin": 0.271190963385623,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "z4sCYWmzbkzYaix1AWEMMqpqbWnoGa6BDFdLichSmWQ",
+   "outcome": "early",
+   "top1": 0.477842657512437,
+   "top5": 0.764718390025638,
+   "creator": 0.265423482187656,
+   "firstMin": 0.273027642610311,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FejxFX29D7jFeYWFgsvWroKn5c5fFCSyLQbmRyZkfgCg",
+   "outcome": "winner",
+   "top1": 0.60730435265981,
+   "top5": 0.751865447972495,
+   "creator": 0.130675491679274,
+   "firstMin": 0.269286441166528,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5F7eA1ihHGZhzHj7wgkdKNwq43X9WT1G1a4Kikkipump",
+   "outcome": "early",
+   "top1": 0.034040854847117,
+   "top5": 0.134579987329675,
+   "creator": 0,
+   "firstMin": 2.288237774847085,
+   "gap": 0.007560491751509,
+   "approx": [
+    "creation-to-signal history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "BApBgXQjZYnU6afDugk7rMwNDnPF7UwBqbEAUqATpump",
+   "outcome": "early",
+   "top1": 0.050494117566461,
+   "top5": 0.156872748924651,
+   "creator": 0.050494117566461,
+   "firstMin": 1.461378204776253,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FaNkjTHoymveb3YjCvEvi2zvMt8xsEwgPjxVQpLrpump",
+   "outcome": "early",
+   "top1": 0.038233763617698,
+   "top5": 0.142690318782534,
+   "creator": 0,
+   "firstMin": 0.991636305837468,
+   "gap": 0.048302684674101,
+   "approx": [
+    "creation-to-signal history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "6MecSwovJm8najJJSKmmPLQL81xr9AaWsYCxvUGJMPD5",
+   "outcome": "winner",
+   "top1": 0.489585879669504,
+   "top5": 0.765608966969159,
+   "creator": 0.265423482187656,
+   "firstMin": 0.284954090866246,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9LSfv54RLmdUhk1BpZNiFDuoYmJKiWfGkKExqXRbpump",
+   "outcome": "winner",
+   "top1": 0.030576994750474,
+   "top5": 0.064515518028099,
+   "creator": 0,
+   "firstMin": 1.19163600503081,
+   "gap": 0.005610212589047,
+   "approx": []
+  },
+  {
+   "mint": "DWfEhHZP9GmWnmCGsUuaLf8GFstG9CQjhttvbEwzpump",
+   "outcome": "early",
+   "top1": 0.427992835834438,
+   "top5": 0.754721569044964,
+   "creator": 0,
+   "firstMin": 0.274087675097069,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "B4hwAYBxe2ADVCC3oijEWvQuTGKm5suzoJBTh8NMpump",
+   "outcome": "early",
+   "top1": 0.032007610194196,
+   "top5": 0.143251242469552,
+   "creator": 1e-15,
+   "firstMin": 1.826237422232741,
+   "gap": 0.00269900137414,
+   "approx": []
+  },
+  {
+   "mint": "EcwC5aFEsFj2DJjpCu2uHuLpQbEJg42bft1vvRHT2Rif",
+   "outcome": "early",
+   "top1": 0.42479218687072,
+   "top5": 0.758057775221279,
+   "creator": 0.42479218687072,
+   "firstMin": 0.767124443578933,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CYr4JuK5KS8J8MM8KmUPknKNaNuafTLLkKoWkJmNoxqG",
+   "outcome": "early",
+   "top1": 0.383483550682227,
+   "top5": 0.750823804616659,
+   "creator": 0.383483550682227,
+   "firstMin": 0.806447117774216,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "H8265Pm36H9jFdeTi4y2XwQWHxwmZZzxSaSidWJypump",
+   "outcome": "early",
+   "top1": 0.247615384615383,
+   "top5": 0.327517509056609,
+   "creator": 1e-15,
+   "firstMin": 1.392112937660988,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4QATCYou3DqAgMu797pZuKDPtmabH87rykJtpHWChuAN",
+   "outcome": "early",
+   "top1": 0.387939323165454,
+   "top5": 0.754420035182408,
+   "creator": 0.387939323165454,
+   "firstMin": 0.8201231617843,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "F8dpoChcRTVMzxoZrSsTa7USVXsZtddaaoBogvLLpump",
+   "outcome": "early",
+   "top1": 0.018201963935294,
+   "top5": 0.081622357688642,
+   "creator": 0,
+   "firstMin": 1.622961125226847,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5GJEUXDGqfLuzDnwvPCG8DBQ3TBHhCZkMtQ3H6iqPZDK",
+   "outcome": "winner",
+   "top1": 0.385025597812205,
+   "top5": 0.747801396096157,
+   "creator": 0.385025597812205,
+   "firstMin": 0.814609586043708,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8xm19vfQ4xvSTqbd78YEcDnNY3kpj2CmGMybF2hq7bzs",
+   "outcome": "winner",
+   "top1": 0.38477382845202,
+   "top5": 0.750973744286395,
+   "creator": 0.38477382845202,
+   "firstMin": 0.810260304579454,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8Lncknt2XbPvT1w9jHPWFpQ2oMipsKyEXRGeNau8r8Ku",
+   "outcome": "early",
+   "top1": 0.335793255329613,
+   "top5": 0.704089671988652,
+   "creator": 0.335793255329613,
+   "firstMin": 0.858752238280702,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7TDCuZSbdvrLTMghNKWGD2AV4TPbmBNBkHeX2HBBCo1U",
+   "outcome": "early",
+   "top1": 0.333674621552945,
+   "top5": 0.701576756412309,
+   "creator": 0.333674621552945,
+   "firstMin": 0.857266088481223,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FUbVrGsM5YSkc7QmjTEcbeRXH214soggqZfU363ULEKU",
+   "outcome": "early",
+   "top1": 0.332702647902517,
+   "top5": 0.690516067639385,
+   "creator": 0.323074739064306,
+   "firstMin": 0.87054488338026,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "ERFC3fArhMcKarkzQk94Qv3kMmbUpyoPmFH1yJ2p4yPE",
+   "outcome": "early",
+   "top1": 0.357370523767535,
+   "top5": 0.724941703053537,
+   "creator": 0.357370523767535,
+   "firstMin": 0.850884187139631,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "55VqTD6kz55nRNFBxKuQfYDoY7eDRzAP5hwKEr1t4aFN",
+   "outcome": "winner",
+   "top1": 0.334153512011305,
+   "top5": 0.701540147811329,
+   "creator": 0.334153512011305,
+   "firstMin": 0.858624386439489,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3PCX8MD2bHbnDGtngtEMZFWD9XRRYvK1K3eo5FgVpump",
+   "outcome": "early",
+   "top1": 0.499847527542242,
+   "top5": 0.760279807079785,
+   "creator": 0.257958528394337,
+   "firstMin": 0.776533330197167,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5YyuJQzrTc8tCVdtWikZ94Wa361GfqNwBQvA7stGpoWF",
+   "outcome": "winner",
+   "top1": 0.333502826337733,
+   "top5": 0.701971140443423,
+   "creator": 0.333502826337733,
+   "firstMin": 0.852603333233884,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3DrnPuw1riwYmq34eDsMhjhBMbzHPAXRYMvzJCxfdBG9",
+   "outcome": "early",
+   "top1": 0.336093594846203,
+   "top5": 0.703626695661435,
+   "creator": 0.336093594846203,
+   "firstMin": 0.859326150101409,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "BhLrJAtKL9GfWMZcWTzanRzMSQFcmjpzK2ncnWXhRkf8",
+   "outcome": "winner",
+   "top1": 0.373045589725265,
+   "top5": 0.740488880270594,
+   "creator": 0.373045589725265,
+   "firstMin": 0.819581652563009,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CXYmvpS7ki7NF5RR4FxL1EFq73UF86T1qkb5jVuCA5AZ",
+   "outcome": "early",
+   "top1": 0.342660414695283,
+   "top5": 0.712171212489074,
+   "creator": 0.342660414695283,
+   "firstMin": 0.847183158646127,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7QEVsYgf2QvYXFao1ZrpRCZF8tW5eNnTRjzJzrEZFgDi",
+   "outcome": "winner",
+   "top1": 0.410559069065358,
+   "top5": 0.758965626901274,
+   "creator": 0.410559069065358,
+   "firstMin": 0.789381045875904,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "BAn1HRncVFbNAWqGS6oMoGrSH5mxa2VAN9P5Qz9Epump",
+   "outcome": "early",
+   "top1": 0.60229458070527,
+   "top5": 0.75580241343928,
+   "creator": 0.148524748224962,
+   "firstMin": 0.768457406242246,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AUpFEzL78jpLgWC4ZVMTa3VqVNeCe3uNZVYp54tLWVVm",
+   "outcome": "early",
+   "top1": 0.369287011956404,
+   "top5": 0.736100054488463,
+   "creator": 0.369287011956404,
+   "firstMin": 0.83336594937348,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "ENPXyNej5i9DcTTpZ6UUXbCHuKuD5JUNTuFtizy6SvXi",
+   "outcome": "early",
+   "top1": 0.345847612211363,
+   "top5": 0.713814712619201,
+   "creator": 0.345847612211363,
+   "firstMin": 0.8647630419905,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DrQ13Xe4j6Ja2eG4JHaV3jFuXLPKAU7iE6chyRyMpump",
+   "outcome": "early",
+   "top1": 0.03271638997081,
+   "top5": 0.10449689546759,
+   "creator": 0.01014739924196,
+   "firstMin": 1.646377803805513,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7g9HmsDkJxZdGALQ7xESYwWZWNNFnXKauyVwbNmpHZSu",
+   "outcome": "winner",
+   "top1": 0.335123127540976,
+   "top5": 0.704105211969702,
+   "creator": 0.335123127540976,
+   "firstMin": 0.858384196333448,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "D9Y2c9n3o64Qmoj49ohxe17CkegWai9SkL5fwigspump",
+   "outcome": "early",
+   "top1": 0.601695847658436,
+   "top5": 0.754583436971316,
+   "creator": 0.148524748224962,
+   "firstMin": 0.76489417310849,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7M6wqhapu8yKKKJxWwEqWvuigdtmKdnt2Yyfw9u55hgV",
+   "outcome": "winner",
+   "top1": 0.391438314624794,
+   "top5": 0.758117010058027,
+   "creator": 0.391438314624794,
+   "firstMin": 0.801521550435642,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3ETLEY5s9sdVebX2gbUcekjmJNjP71iVasjgvU1nchT8",
+   "outcome": "winner",
+   "top1": 0.382609893855211,
+   "top5": 0.746896910597934,
+   "creator": 0.382609893855211,
+   "firstMin": 0.809716570543086,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3BJ5PyRBcy8SbTS9nrrp6egv7kq72x1iNwo8SY1Spump",
+   "outcome": "early",
+   "top1": 0.481363180250205,
+   "top5": 0.7469127855993,
+   "creator": 0.133800254443297,
+   "firstMin": 0.161348427014832,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EN3WyZaQtLT8mhSLDksJYS7RyCBgb4vkhNZQYDrhHDwV",
+   "outcome": "winner",
+   "top1": 0.403964298754949,
+   "top5": 0.751574288120435,
+   "creator": 0.403964298754949,
+   "firstMin": 0.782434457240277,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9ov2PioMcjkXNGq4FFR9JwPJrZRpfwRQ8prkUfa37PxX",
+   "outcome": "winner",
+   "top1": 0.354057131380592,
+   "top5": 0.722334498138408,
+   "creator": 0.354057131380592,
+   "firstMin": 0.43584654037482,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "2axkjnJsmEwhJ9RCrF8BWgfW8Wtve4Dbm5z9poLYEmc4",
+   "outcome": "winner",
+   "top1": 0.391590123202423,
+   "top5": 0.760989010578113,
+   "creator": 0.391590123202423,
+   "firstMin": 0.803183513919096,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5Sig9zMJpaLF2KLBw8Fr42FuhxA2gsJSTV6FiCigpump",
+   "outcome": "early",
+   "top1": 0.019858699259411,
+   "top5": 0.083363517526727,
+   "creator": 0,
+   "firstMin": 1.403472750936141,
+   "gap": 0.132210586889746,
+   "approx": [
+    "creation-to-signal history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "6vcvfjRCAcmBmL3yZ3tiihiAKQMTxiqMjvoKxtKcmVQ",
+   "outcome": "early",
+   "top1": 0.744493892947797,
+   "top5": 0.769457211400797,
+   "creator": 0,
+   "firstMin": 0.448444445092213,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AUu8b5nrfqYRBKX8pXAzFWoZCnRwuEvNQgftZLadtFZ3",
+   "outcome": "winner",
+   "top1": 0.720710724136917,
+   "top5": 0.756479105845635,
+   "creator": 0,
+   "firstMin": 0.44886052681205,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "2B6vAx3M1mEcejsR3rnvKPfRkqEmAnHXHqXvLCcApump",
+   "outcome": "early",
+   "top1": 0.339561819115179,
+   "top5": 0.758242855090643,
+   "creator": 0.263754189907966,
+   "firstMin": 0.274856318118009,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4uTE8WRWq5r8LMxCAV6r8RfDEfpHVRwYy9DeXvvZRc8q",
+   "outcome": "early",
+   "top1": 0.407428176933226,
+   "top5": 0.763753534342068,
+   "creator": 0.407428176933226,
+   "firstMin": 0.795956004890935,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "2mQGg1PANyFh9njExUknKQQmaQKpWc4vQtFtEhLVpump",
+   "outcome": "winner",
+   "top1": 0.039119606400223,
+   "top5": 0.168361221090757,
+   "creator": 0,
+   "firstMin": 1.888823936146278,
+   "gap": 1e-15,
+   "approx": []
+  },
+  {
+   "mint": "FptSzY4aHUqBSFvCnDiaaiqXX6Xbm9rFo2MM6FPrK8x4",
+   "outcome": "winner",
+   "top1": 0.356292676176039,
+   "top5": 0.721165499282586,
+   "creator": 0.356292676176039,
+   "firstMin": 0.447645435893422,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FdzKH53MZumzz6sSUbXSq2cVhggp4j5hEP9MqRcVZfKR",
+   "outcome": "winner",
+   "top1": 0.429045450908217,
+   "top5": 0.760116894741025,
+   "creator": 0.429045450908217,
+   "firstMin": 0.513546893494156,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "1xV9T1GqV98YTvYUGiUYRsSF3kiLbELgTZk6J5MZEg5",
+   "outcome": "early",
+   "top1": 0.333846043219022,
+   "top5": 0.707051211962867,
+   "creator": 0.333846043219022,
+   "firstMin": 0.85544570587491,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4z1FC5N4n8aTGwyyFwatn6LMGKBcxNxV4f8U656Bswmi",
+   "outcome": "winner",
+   "top1": 0.35782140770557,
+   "top5": 0.731096651163178,
+   "creator": 0.35782140770557,
+   "firstMin": 0.832323744921353,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HTRGk6DS8uKXdhnAPiUFgYZkTV1jNPZYZMp1LehXoqck",
+   "outcome": "winner",
+   "top1": 0.702147080975,
+   "top5": 0.748360310898574,
+   "creator": 0,
+   "firstMin": 0.488311251368162,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EwaQyNuS6JvEhcfsmL7CDn6recwgnv7Fjk7sqUA7TrCa",
+   "outcome": "winner",
+   "top1": 0.404409229956426,
+   "top5": 0.730459075386116,
+   "creator": 0.404409229956426,
+   "firstMin": 0.469313635949045,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8c7fTmcViSYjw77XvKLCNs422QQidU8VKhfnEmNHmthM",
+   "outcome": "early",
+   "top1": 0.413341868099614,
+   "top5": 0.760784784323206,
+   "creator": 0.413341868099614,
+   "firstMin": 0.793969202539246,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "Cd8qFZsFq55RtmoHzoiGggWdciUYN75nuMoAmiXNF34A",
+   "outcome": "early",
+   "top1": 0.343920764564651,
+   "top5": 0.716731118050916,
+   "creator": 0.343920764564651,
+   "firstMin": 0.875111396763434,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5TVRw5ggxHd8asB7zJrab2MpPzANe1HUSDCwanS1pump",
+   "outcome": "early",
+   "top1": 0.016561704373433,
+   "top5": 0.065208653040029,
+   "creator": 0,
+   "firstMin": 1.364226956136585,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3Y3DD4wFkrRqovEfegvcJBFZ8GfemxCD1nDKNhKb1wyE",
+   "outcome": "winner",
+   "top1": 0.364328653912628,
+   "top5": 0.745102697629979,
+   "creator": 0.364328653912628,
+   "firstMin": 0.794226804652903,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CkCG6MkmKBXbSqn24pN3TTrGbHJjstf6MVkoSrw4pump",
+   "outcome": "winner",
+   "top1": 0.744547960100247,
+   "top5": 0.749616492167071,
+   "creator": 0,
+   "firstMin": 0.021056273084185,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4cVHGR6mrj2FQqBETNy3SbpzsWFG1hGiDSzdW96Upump",
+   "outcome": "winner",
+   "top1": 0.561596955595529,
+   "top5": 0.739228448310715,
+   "creator": 0,
+   "firstMin": 0.039164662449829,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3n2ygbBbdY5i6fqFfdZpv93UsV3JQJNziNnQNcsadwuR",
+   "outcome": "winner",
+   "top1": 0.429045450908217,
+   "top5": 0.761404534350265,
+   "creator": 0.429045450908217,
+   "firstMin": 0.446184950063676,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6AAWxgux3XP8s1uK6cFkQs2ML9BdkZd4XshATwo6pump",
+   "outcome": "winner",
+   "top1": 0.746246302134602,
+   "top5": 0.750758098086106,
+   "creator": 0,
+   "firstMin": 0.765030548907928,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EHUzao8ga8udQ7hn2GWc9szYnnFtBHU7hdJ86KiXbrkH",
+   "outcome": "early",
+   "top1": 0.350853380204891,
+   "top5": 0.737685911354265,
+   "creator": 0.343422384347618,
+   "firstMin": 0.832733989634047,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "F3vqq9iduc65ugiExJXu79GAD6bPAb6q5YdrQw2PwXCs",
+   "outcome": "early",
+   "top1": 0.372174772755861,
+   "top5": 0.749094061824315,
+   "creator": 0.372174772755861,
+   "firstMin": 0.429884175308866,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DUAd5mAaWLg1upuFwo3LLFiAv6FogC4acGqBPb1jctWv",
+   "outcome": "early",
+   "top1": 0.345291343222365,
+   "top5": 0.691546419284006,
+   "creator": 0.345291343222365,
+   "firstMin": 0.408887790627735,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9KAumc9STacAtzAGRYmxqNPXKJgqZty1YuBZ7u7QaVrV",
+   "outcome": "winner",
+   "top1": 0.358722231163285,
+   "top5": 0.738443975295212,
+   "creator": 0.358722231163285,
+   "firstMin": 0.821569736364617,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9wYFEa4zrXjgo6T4o7B8rumEC6td1U7FNdMgX7nWpump",
+   "outcome": "winner",
+   "top1": 0.087789464996679,
+   "top5": 0.192958161256341,
+   "creator": 0,
+   "firstMin": 0.325751124928661,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CaxsfmRzGLYW2gYZJCuLB7cfYDHEDFpruREEvEidQoN2",
+   "outcome": "early",
+   "top1": 0.591874090575681,
+   "top5": 0.638892806318013,
+   "creator": 0,
+   "firstMin": 0.463635245540245,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6dvHmN7PLNzPoFfMnBueSvtE9PSE5SDTsWiUhDPZpump",
+   "outcome": "winner",
+   "top1": 0.091384971390527,
+   "top5": 0.278610227602704,
+   "creator": 0.091384971390527,
+   "firstMin": 0.820248571893501,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CH2haaY67YvEA3RkS5Maks6ELW3nxtBwm5jccb1xpump",
+   "outcome": "neither",
+   "top1": 0.012316249396788,
+   "top5": 0.05998955543783,
+   "creator": 0,
+   "firstMin": 1.47315172384951,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AwoWCA32N3SZTx8evywbnTH4kamKb4hhTnj12qDqMpqv",
+   "outcome": "early",
+   "top1": 0.03568764075577,
+   "top5": 0.152314899153885,
+   "creator": 0,
+   "firstMin": 1.570629949350368,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5hEmKmCtZiFF6bARkbXk8EzbgsRXnS94RiVGQ9nLpump",
+   "outcome": "neither",
+   "top1": 0.075279301478027,
+   "top5": 0.246811801755537,
+   "creator": 0.075279301478027,
+   "firstMin": 0.837833435988335,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "JD7HhXVhd2cMY9xrzNSm1gwi4wg3EFeTgjh3JRf1pump",
+   "outcome": "winner",
+   "top1": 0.087252090689626,
+   "top5": 0.291688288951315,
+   "creator": 0,
+   "firstMin": 0.695663739437884,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3Q6oLqd2bGFJryYSfD3LYwZP75r9ifCTmE9asG2Ppump",
+   "outcome": "early",
+   "top1": 0.00601188071714,
+   "top5": 0.027605186847527,
+   "creator": 0,
+   "firstMin": 1.236723949611992,
+   "gap": 0.005136505463187,
+   "approx": []
+  },
+  {
+   "mint": "9PvekbhqVcfystBpz2sGJKZ18xvdvkg8QoXFELU3ZCzG",
+   "outcome": "winner",
+   "top1": 0.406898132871697,
+   "top5": 0.760458834137842,
+   "creator": 0.406898132871697,
+   "firstMin": 0.800685687030445,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "F18rVSctsEyWGH7jyvwhuE88tYe2QmoJ3qvtbji6pump",
+   "outcome": "winner",
+   "top1": 0.017586315197643,
+   "top5": 0.072738199097013,
+   "creator": 0,
+   "firstMin": 2.03250155733441,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6VfQgumzcnbH5obdga3csAnkLrcGeFREfQPsF3cVpump",
+   "outcome": "neither",
+   "top1": 0.074678103095913,
+   "top5": 0.170034649867636,
+   "creator": 0,
+   "firstMin": 1.083118005784428,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "21vTacMRGBPBQN8zrRjmgWcC4wkM2DVUSbxagEQ9pump",
+   "outcome": "winner",
+   "top1": 0.036420725905871,
+   "top5": 0.140625165754858,
+   "creator": 0.02,
+   "firstMin": 1.491526715676144,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "2RfHo8rjdmuCPpNLbNFhpZRW69PzWXvocS6DtMfhpump",
+   "outcome": "early",
+   "top1": 0.053745048327842,
+   "top5": 0.157953524515551,
+   "creator": 0,
+   "firstMin": 1.037992162645808,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4ePqy8RBKJN7dRsfF9CsNJ75oGjf63XGFgUxJCSQpump",
+   "outcome": "early",
+   "top1": 0.079182406282402,
+   "top5": 0.166266072182661,
+   "creator": 0,
+   "firstMin": 1.124999206866234,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FggbkfxxsbWyuwsfkyZvxhrnyXHF58J8ixiYEtxhpump",
+   "outcome": "winner",
+   "top1": 0.007772887942756,
+   "top5": 0.029301942165089,
+   "creator": 0,
+   "firstMin": 1.655417286387222,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6qtjxwwx4AaWrW1m1kpKwRQ4FD8hBHEkodu65vemgHDb",
+   "outcome": "winner",
+   "top1": 0.395160030538374,
+   "top5": 0.758748483437483,
+   "creator": 0.395160030538374,
+   "firstMin": 0.804882103982319,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9QvRgJU4orfQacN2jWQ9jzU4nLHWuVqi8RT1udnepump",
+   "outcome": "early",
+   "top1": 0.021351923262573,
+   "top5": 0.098249391956442,
+   "creator": 0.005344573768525,
+   "firstMin": 1.719130578810523,
+   "gap": 0.176113848896238,
+   "approx": [
+    "creation-to-signal history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "2mQVkc3w3Mwsaddk1Q4V53ztADqTcNburKV3pLS1pump",
+   "outcome": "winner",
+   "top1": 0.063551742075455,
+   "top5": 0.189035132078216,
+   "creator": 0,
+   "firstMin": 1.020131810761088,
+   "gap": 0,
+   "approx": []
+  }
+ ]
+}
