@@ -1,0 +1,13 @@
+{
+ "counts": 201,
+ "preTxs": 289200,
+ "capped": 5,
+ "credits": {
+  "countPass": 6090,
+  "pre": 29930,
+  "crash": 1500,
+  "accounts": 21600
+ },
+ "totalWith5pct": 55682,
+ "budgetLeft": 143910
+}

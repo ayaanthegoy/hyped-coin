@@ -1,0 +1,44 @@
+{
+ "rule": "creator >= 15%",
+ "cand": "creator",
+ "cut": 0.15,
+ "chosenOn": "days 1-4",
+ "rulesTried": 28,
+ "eligible": 8,
+ "design": {
+  "rule": "creator >= 15%",
+  "cand": "creator",
+  "cut": 0.15,
+  "flagged": 33,
+  "flaggedShare": 0.336734693877551,
+  "flaggedRate": 0.3333333333333333,
+  "flaggedCI": [
+   0.197500294678037,
+   0.5039241820005003
+  ],
+  "unflaggedRate": 0.2923076923076923,
+  "unflaggedCI": [
+   0.19583261556264242,
+   0.41196267100826817
+  ],
+  "allRate": 0.30612244897959184,
+  "allCI": [
+   0.22362525822357754,
+   0.4032462756093553
+  ],
+  "earlyCaught": 11,
+  "earlyTotal": 30,
+  "winnersFlagged": 22,
+  "winnersTotal": 64,
+  "neitherFlagged": 0,
+  "neitherTotal": 4,
+  "random": {
+   "expected": 10.10204081632653,
+   "range": [
+    6,
+    14
+   ],
+   "pAtLeastAsMany": 0.4231441646067764
+  }
+ }
+}

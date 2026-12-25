@@ -1,0 +1,4081 @@
+{
+ "rules": [
+  {
+   "rule": "top1 >= 5%",
+   "cand": "top1",
+   "cut": 0.05,
+   "flagged": 74,
+   "flaggedShare": 0.7551020408163265,
+   "flaggedRate": 0.3108108108108108,
+   "flaggedCI": [
+    0.21690691603479306,
+    0.42338824747674825
+   ],
+   "unflaggedRate": 0.2916666666666667,
+   "unflaggedCI": [
+    0.14914460334164278,
+    0.49168063658709704
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 23,
+   "earlyTotal": 30,
+   "winnersFlagged": 49,
+   "winnersTotal": 64,
+   "neitherFlagged": 2,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 22.653061224489797,
+    "range": [
+     19,
+     26
+    ],
+    "pAtLeastAsMany": 0.537807341337704
+   }
+  },
+  {
+   "rule": "top1 >= 10%",
+   "cand": "top1",
+   "cut": 0.1,
+   "flagged": 71,
+   "flaggedShare": 0.7244897959183674,
+   "flaggedRate": 0.30985915492957744,
+   "flaggedCI": [
+    0.2143957547902181,
+    0.42484231601532324
+   ],
+   "unflaggedRate": 0.2962962962962963,
+   "unflaggedCI": [
+    0.15852853317647564,
+    0.48481033380837596
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 22,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 21.73469387755102,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.551408329726754
+   }
+  },
+  {
+   "rule": "top1 >= 15%",
+   "cand": "top1",
+   "cut": 0.15,
+   "flagged": 71,
+   "flaggedShare": 0.7244897959183674,
+   "flaggedRate": 0.30985915492957744,
+   "flaggedCI": [
+    0.2143957547902181,
+    0.42484231601532324
+   ],
+   "unflaggedRate": 0.2962962962962963,
+   "unflaggedCI": [
+    0.15852853317647564,
+    0.48481033380837596
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 22,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 21.73469387755102,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.551408329726754
+   }
+  },
+  {
+   "rule": "top1 >= 20%",
+   "cand": "top1",
+   "cut": 0.2,
+   "flagged": 71,
+   "flaggedShare": 0.7244897959183674,
+   "flaggedRate": 0.30985915492957744,
+   "flaggedCI": [
+    0.2143957547902181,
+    0.42484231601532324
+   ],
+   "unflaggedRate": 0.2962962962962963,
+   "unflaggedCI": [
+    0.15852853317647564,
+    0.48481033380837596
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 22,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 21.73469387755102,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.551408329726754
+   }
+  },
+  {
+   "rule": "top1 >= 30%",
+   "cand": "top1",
+   "cut": 0.3,
+   "flagged": 67,
+   "flaggedShare": 0.6836734693877551,
+   "flaggedRate": 0.29850746268656714,
+   "flaggedCI": [
+    0.20231361154976887,
+    0.41655439820720996
+   ],
+   "unflaggedRate": 0.3225806451612903,
+   "unflaggedCI": [
+    0.18569230747313034,
+    0.4985931444004919
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 20,
+   "earlyTotal": 30,
+   "winnersFlagged": 46,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 20.510204081632654,
+    "range": [
+     16,
+     25
+    ],
+    "pAtLeastAsMany": 0.6858778429440748
+   }
+  },
+  {
+   "rule": "top1 >= 40%",
+   "cand": "top1",
+   "cut": 0.4,
+   "flagged": 66,
+   "flaggedShare": 0.673469387755102,
+   "flaggedRate": 0.30303030303030304,
+   "flaggedCI": [
+    0.20553868699544753,
+    0.4221903455582168
+   ],
+   "unflaggedRate": 0.3125,
+   "unflaggedCI": [
+    0.17952352116618736,
+    0.4856699969803239
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 20,
+   "earlyTotal": 30,
+   "winnersFlagged": 45,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 20.20408163265306,
+    "range": [
+     16,
+     24
+    ],
+    "pAtLeastAsMany": 0.6323257607506326
+   }
+  },
+  {
+   "rule": "top1 >= 50%",
+   "cand": "top1",
+   "cut": 0.5,
+   "flagged": 46,
+   "flaggedShare": 0.46938775510204084,
+   "flaggedRate": 0.30434782608695654,
+   "flaggedCI": [
+    0.190796708074489,
+    0.44805918740238165
+   ],
+   "unflaggedRate": 0.3076923076923077,
+   "unflaggedCI": [
+    0.19914562391353519,
+    0.44269844932218866
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 14,
+   "earlyTotal": 30,
+   "winnersFlagged": 32,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 14.081632653061224,
+    "range": [
+     10,
+     19
+    ],
+    "pAtLeastAsMany": 0.6000210886553118
+   }
+  },
+  {
+   "rule": "top5 >= 5%",
+   "cand": "top5",
+   "cut": 0.05,
+   "flagged": 93,
+   "flaggedShare": 0.9489795918367347,
+   "flaggedRate": 0.3118279569892473,
+   "flaggedCI": [
+    0.2267273118974027,
+    0.411857758981228
+   ],
+   "unflaggedRate": 0.2,
+   "unflaggedCI": [
+    0.036223160969787456,
+    0.6244717358814612
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 29,
+   "earlyTotal": 30,
+   "winnersFlagged": 60,
+   "winnersTotal": 64,
+   "neitherFlagged": 4,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 28.46938775510204,
+    "range": [
+     26,
+     30
+    ],
+    "pAtLeastAsMany": 0.5132562884194758
+   }
+  },
+  {
+   "rule": "top5 >= 10%",
+   "cand": "top5",
+   "cut": 0.1,
+   "flagged": 83,
+   "flaggedShare": 0.8469387755102041,
+   "flaggedRate": 0.3132530120481928,
+   "flaggedCI": [
+    0.22361249958256627,
+    0.41941572652105236
+   ],
+   "unflaggedRate": 0.26666666666666666,
+   "unflaggedCI": [
+    0.10897276103182811,
+    0.5195088965768675
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 26,
+   "earlyTotal": 30,
+   "winnersFlagged": 54,
+   "winnersTotal": 64,
+   "neitherFlagged": 3,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 25.408163265306122,
+    "range": [
+     22,
+     28
+    ],
+    "pAtLeastAsMany": 0.4891038642462754
+   }
+  },
+  {
+   "rule": "top5 >= 15%",
+   "cand": "top5",
+   "cut": 0.15,
+   "flagged": 79,
+   "flaggedShare": 0.8061224489795918,
+   "flaggedRate": 0.3291139240506329,
+   "flaggedCI": [
+    0.23554049213499628,
+    0.43853630020122125
+   ],
+   "unflaggedRate": 0.21052631578947367,
+   "unflaggedCI": [
+    0.08507538491591575,
+    0.43334714240266087
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 26,
+   "earlyTotal": 30,
+   "winnersFlagged": 51,
+   "winnersTotal": 64,
+   "neitherFlagged": 2,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 24.183673469387756,
+    "range": [
+     21,
+     28
+    ],
+    "pAtLeastAsMany": 0.2366040901154447
+   }
+  },
+  {
+   "rule": "top5 >= 20%",
+   "cand": "top5",
+   "cut": 0.2,
+   "flagged": 73,
+   "flaggedShare": 0.7448979591836735,
+   "flaggedRate": 0.3150684931506849,
+   "flaggedCI": [
+    0.22003473675403795,
+    0.4285930898398903
+   ],
+   "unflaggedRate": 0.28,
+   "unflaggedCI": [
+    0.14283673837381572,
+    0.47576971896558296
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 23,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 2,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 22.346938775510203,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.47588273730429564
+   }
+  },
+  {
+   "rule": "top5 >= 30%",
+   "cand": "top5",
+   "cut": 0.3,
+   "flagged": 72,
+   "flaggedShare": 0.7346938775510204,
+   "flaggedRate": 0.3055555555555556,
+   "flaggedCI": [
+    0.2112648204592105,
+    0.4195446561341104
+   ],
+   "unflaggedRate": 0.3076923076923077,
+   "unflaggedCI": [
+    0.1650112093979267,
+    0.4998861151423124
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 22,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 2,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 22.040816326530614,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.6110777204251798
+   }
+  },
+  {
+   "rule": "top5 >= 40%",
+   "cand": "top5",
+   "cut": 0.4,
+   "flagged": 71,
+   "flaggedShare": 0.7244897959183674,
+   "flaggedRate": 0.30985915492957744,
+   "flaggedCI": [
+    0.2143957547902181,
+    0.42484231601532324
+   ],
+   "unflaggedRate": 0.2962962962962963,
+   "unflaggedCI": [
+    0.15852853317647564,
+    0.48481033380837596
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 22,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 21.73469387755102,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.551408329726754
+   }
+  },
+  {
+   "rule": "top5 >= 50%",
+   "cand": "top5",
+   "cut": 0.5,
+   "flagged": 71,
+   "flaggedShare": 0.7244897959183674,
+   "flaggedRate": 0.30985915492957744,
+   "flaggedCI": [
+    0.2143957547902181,
+    0.42484231601532324
+   ],
+   "unflaggedRate": 0.2962962962962963,
+   "unflaggedCI": [
+    0.15852853317647564,
+    0.48481033380837596
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 22,
+   "earlyTotal": 30,
+   "winnersFlagged": 48,
+   "winnersTotal": 64,
+   "neitherFlagged": 1,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 21.73469387755102,
+    "range": [
+     18,
+     26
+    ],
+    "pAtLeastAsMany": 0.551408329726754
+   }
+  },
+  {
+   "rule": "creator >= 5%",
+   "cand": "creator",
+   "cut": 0.05,
+   "flagged": 50,
+   "flaggedShare": 0.5102040816326531,
+   "flaggedRate": 0.3,
+   "flaggedCI": [
+    0.1910338908960936,
+    0.4375061227736338
+   ],
+   "unflaggedRate": 0.3125,
+   "unflaggedCI": [
+    0.19945512167731494,
+    0.4533333725049633
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 15,
+   "earlyTotal": 30,
+   "winnersFlagged": 35,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 15.306122448979592,
+    "range": [
+     11,
+     20
+    ],
+    "pAtLeastAsMany": 0.6381319161662765
+   }
+  },
+  {
+   "rule": "creator >= 10%",
+   "cand": "creator",
+   "cut": 0.1,
+   "flagged": 44,
+   "flaggedShare": 0.4489795918367347,
+   "flaggedRate": 0.29545454545454547,
+   "flaggedCI": [
+    0.18155360887243294,
+    0.44220479385657274
+   ],
+   "unflaggedRate": 0.3148148148148148,
+   "unflaggedCI": [
+    0.20679114289098216,
+    0.44743695591679633
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 13,
+   "earlyTotal": 30,
+   "winnersFlagged": 31,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 13.46938775510204,
+    "range": [
+     9,
+     18
+    ],
+    "pAtLeastAsMany": 0.6642737635619005
+   }
+  },
+  {
+   "rule": "creator >= 15%",
+   "cand": "creator",
+   "cut": 0.15,
+   "flagged": 33,
+   "flaggedShare": 0.336734693877551,
+   "flaggedRate": 0.3333333333333333,
+   "flaggedCI": [
+    0.197500294678037,
+    0.5039241820005003
+   ],
+   "unflaggedRate": 0.2923076923076923,
+   "unflaggedCI": [
+    0.19583261556264242,
+    0.41196267100826817
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 11,
+   "earlyTotal": 30,
+   "winnersFlagged": 22,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 10.10204081632653,
+    "range": [
+     6,
+     14
+    ],
+    "pAtLeastAsMany": 0.4231441646067764
+   }
+  },
+  {
+   "rule": "creator >= 20%",
+   "cand": "creator",
+   "cut": 0.2,
+   "flagged": 31,
+   "flaggedShare": 0.3163265306122449,
+   "flaggedRate": 0.3225806451612903,
+   "flaggedCI": [
+    0.18569230747313034,
+    0.4985931444004919
+   ],
+   "unflaggedRate": 0.29850746268656714,
+   "unflaggedCI": [
+    0.20231361154976887,
+    0.41655439820720996
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 10,
+   "earlyTotal": 30,
+   "winnersFlagged": 21,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 9.489795918367347,
+    "range": [
+     5,
+     14
+    ],
+    "pAtLeastAsMany": 0.4935216324039635
+   }
+  },
+  {
+   "rule": "creator >= 30%",
+   "cand": "creator",
+   "cut": 0.3,
+   "flagged": 0,
+   "flaggedShare": 0,
+   "flaggedRate": null,
+   "flaggedCI": [
+    0,
+    0
+   ],
+   "unflaggedRate": 0.30612244897959184,
+   "unflaggedCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 0,
+   "earlyTotal": 30,
+   "winnersFlagged": 0,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 0,
+    "range": [
+     0,
+     0
+    ],
+    "pAtLeastAsMany": 1
+   }
+  },
+  {
+   "rule": "creator >= 40%",
+   "cand": "creator",
+   "cut": 0.4,
+   "flagged": 0,
+   "flaggedShare": 0,
+   "flaggedRate": null,
+   "flaggedCI": [
+    0,
+    0
+   ],
+   "unflaggedRate": 0.30612244897959184,
+   "unflaggedCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 0,
+   "earlyTotal": 30,
+   "winnersFlagged": 0,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 0,
+    "range": [
+     0,
+     0
+    ],
+    "pAtLeastAsMany": 1
+   }
+  },
+  {
+   "rule": "creator >= 50%",
+   "cand": "creator",
+   "cut": 0.5,
+   "flagged": 0,
+   "flaggedShare": 0,
+   "flaggedRate": null,
+   "flaggedCI": [
+    0,
+    0
+   ],
+   "unflaggedRate": 0.30612244897959184,
+   "unflaggedCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 0,
+   "earlyTotal": 30,
+   "winnersFlagged": 0,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 0,
+    "range": [
+     0,
+     0
+    ],
+    "pAtLeastAsMany": 1
+   }
+  },
+  {
+   "rule": "firstMin >= 5%",
+   "cand": "firstMin",
+   "cut": 0.05,
+   "flagged": 98,
+   "flaggedShare": 1,
+   "flaggedRate": 0.30612244897959184,
+   "flaggedCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "unflaggedRate": null,
+   "unflaggedCI": [
+    0,
+    0
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 30,
+   "earlyTotal": 30,
+   "winnersFlagged": 64,
+   "winnersTotal": 64,
+   "neitherFlagged": 4,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 30,
+    "range": [
+     30,
+     30
+    ],
+    "pAtLeastAsMany": 1
+   }
+  },
+  {
+   "rule": "firstMin >= 10%",
+   "cand": "firstMin",
+   "cut": 0.1,
+   "flagged": 92,
+   "flaggedShare": 0.9387755102040817,
+   "flaggedRate": 0.31521739130434784,
+   "flaggedCI": [
+    0.2293129742179435,
+    0.4159350183030495
+   ],
+   "unflaggedRate": 0.16666666666666666,
+   "unflaggedCI": [
+    0.030052585871730285,
+    0.563509436563646
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 29,
+   "earlyTotal": 30,
+   "winnersFlagged": 59,
+   "winnersTotal": 64,
+   "neitherFlagged": 4,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 28.163265306122447,
+    "range": [
+     26,
+     30
+    ],
+    "pAtLeastAsMany": 0.40107334928650595
+   }
+  },
+  {
+   "rule": "firstMin >= 15%",
+   "cand": "firstMin",
+   "cut": 0.15,
+   "flagged": 85,
+   "flaggedShare": 0.8673469387755102,
+   "flaggedRate": 0.3176470588235294,
+   "flaggedCI": [
+    0.228400568126656,
+    0.42266379811618515
+   ],
+   "unflaggedRate": 0.23076923076923078,
+   "unflaggedCI": [
+    0.08179379092465712,
+    0.5025687399512693
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 27,
+   "earlyTotal": 30,
+   "winnersFlagged": 54,
+   "winnersTotal": 64,
+   "neitherFlagged": 4,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 26.020408163265305,
+    "range": [
+     23,
+     29
+    ],
+    "pAtLeastAsMany": 0.39025388414499007
+   }
+  },
+  {
+   "rule": "firstMin >= 20%",
+   "cand": "firstMin",
+   "cut": 0.2,
+   "flagged": 84,
+   "flaggedShare": 0.8571428571428571,
+   "flaggedRate": 0.30952380952380953,
+   "flaggedCI": [
+    0.22081781137605916,
+    0.41489009922666203
+   ],
+   "unflaggedRate": 0.2857142857142857,
+   "unflaggedCI": [
+    0.11721187910109102,
+    0.546495411724844
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 26,
+   "earlyTotal": 30,
+   "winnersFlagged": 54,
+   "winnersTotal": 64,
+   "neitherFlagged": 4,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 25.714285714285715,
+    "range": [
+     22,
+     29
+    ],
+    "pAtLeastAsMany": 0.5646950255001968
+   }
+  },
+  {
+   "rule": "firstMin >= 30%",
+   "cand": "firstMin",
+   "cut": 0.3,
+   "flagged": 53,
+   "flaggedShare": 0.5408163265306123,
+   "flaggedRate": 0.3018867924528302,
+   "flaggedCI": [
+    0.1951814028760717,
+    0.43537086869967556
+   ],
+   "unflaggedRate": 0.3111111111111111,
+   "unflaggedCI": [
+    0.19528525463541907,
+    0.4566507998754897
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 16,
+   "earlyTotal": 30,
+   "winnersFlagged": 34,
+   "winnersTotal": 64,
+   "neitherFlagged": 3,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 16.224489795918366,
+    "range": [
+     12,
+     21
+    ],
+    "pAtLeastAsMany": 0.6256369574860299
+   }
+  },
+  {
+   "rule": "firstMin >= 40%",
+   "cand": "firstMin",
+   "cut": 0.4,
+   "flagged": 49,
+   "flaggedShare": 0.5,
+   "flaggedRate": 0.2857142857142857,
+   "flaggedCI": [
+    0.1784943493972417,
+    0.4240914920610033
+   ],
+   "unflaggedRate": 0.32653061224489793,
+   "unflaggedCI": [
+    0.21207321329264214,
+    0.4662105631259371
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 14,
+   "earlyTotal": 30,
+   "winnersFlagged": 32,
+   "winnersTotal": 64,
+   "neitherFlagged": 3,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 15,
+    "range": [
+     11,
+     19
+    ],
+    "pAtLeastAsMany": 0.7443823800181388
+   }
+  },
+  {
+   "rule": "firstMin >= 50%",
+   "cand": "firstMin",
+   "cut": 0.5,
+   "flagged": 48,
+   "flaggedShare": 0.4897959183673469,
+   "flaggedRate": 0.2708333333333333,
+   "flaggedCI": [
+    0.16565803561632889,
+    0.40997234616201117
+   ],
+   "unflaggedRate": 0.34,
+   "unflaggedCI": [
+    0.2243676963506106,
+    0.47846431458517147
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 13,
+   "earlyTotal": 30,
+   "winnersFlagged": 32,
+   "winnersTotal": 64,
+   "neitherFlagged": 3,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 14.693877551020408,
+    "range": [
+     10,
+     19
+    ],
+    "pAtLeastAsMany": 0.831882762013777
+   }
+  }
+ ],
+ "eligible": [
+  "creator >= 15%",
+  "creator >= 20%",
+  "top1 >= 50%",
+  "firstMin >= 30%",
+  "creator >= 5%",
+  "creator >= 10%",
+  "firstMin >= 40%",
+  "firstMin >= 50%"
+ ],
+ "choice": {
+  "rule": "creator >= 15%",
+  "cand": "creator",
+  "cut": 0.15,
+  "chosenOn": "days 1-4",
+  "rulesTried": 28,
+  "eligible": 8,
+  "design": {
+   "rule": "creator >= 15%",
+   "cand": "creator",
+   "cut": 0.15,
+   "flagged": 33,
+   "flaggedShare": 0.336734693877551,
+   "flaggedRate": 0.3333333333333333,
+   "flaggedCI": [
+    0.197500294678037,
+    0.5039241820005003
+   ],
+   "unflaggedRate": 0.2923076923076923,
+   "unflaggedCI": [
+    0.19583261556264242,
+    0.41196267100826817
+   ],
+   "allRate": 0.30612244897959184,
+   "allCI": [
+    0.22362525822357754,
+    0.4032462756093553
+   ],
+   "earlyCaught": 11,
+   "earlyTotal": 30,
+   "winnersFlagged": 22,
+   "winnersTotal": 64,
+   "neitherFlagged": 0,
+   "neitherTotal": 4,
+   "random": {
+    "expected": 10.10204081632653,
+    "range": [
+     6,
+     14
+    ],
+    "pAtLeastAsMany": 0.4231441646067764
+   }
+  }
+ },
+ "part1": {
+  "rows": [
+   {
+    "mint": "6xGKtCmEKgAWhBSSdj6cUprhRdA2tZgusnT1DhHSpump",
+    "day": 1,
+    "seller": "FCJfLVDbqG8jJKqHe1NE4aBE92ogA5nhCPfxi3UQXmGy",
+    "how": "later buy",
+    "sold": 0.000761550778643,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000761550778643,
+    "firstInSecondsAfterCreate": 1067,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000761550778643,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.3107201319279902,
+    "minutesAfterEntry": 16.266666666666666,
+    "approx": false
+   },
+   {
+    "mint": "GhJCiWDowges3xtxkGBADLXLTWYNj5zcQEVxcKkfpump",
+    "day": 2,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "later buy",
+    "sold": 0.40790004898081,
+    "shareAtS": 0.486319561209244,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 207,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.505319561209244,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.505319561209244,
+    "pool": false,
+    "drop": 0.8221296671787346,
+    "minutesAfterEntry": 5.7,
+    "approx": false
+   },
+   {
+    "mint": "35okTutEFZt1wRTqcjAhb9LR3UEhP1emSXdF355Ypump",
+    "day": 2,
+    "seller": "BUtZ4Y6VftjSPWRXxZvgKZjq2zqh73t1qef4UwiQua21",
+    "how": "transfer",
+    "sold": 4.7322584e-8,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 2.16712448e-7,
+    "firstInSecondsAfterCreate": 1658,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 2.16712448e-7,
+     "transfer": 0.000128077094953
+    },
+    "sender": "HFACTdbw6PdL8z2Kw4J6PGYM8mRfr7etHAHYMpbVzBF",
+    "senderIsCreator": true,
+    "senderCreatedCoin": "35okTutEFZt1wRTqcjAhb9LR3UEhP1emSXdF355Ypump",
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.000128077094953,
+    "pool": true,
+    "drop": 1.3800737189361898,
+    "minutesAfterEntry": 45.416666666666664,
+    "approx": false
+   },
+   {
+    "mint": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+    "day": 2,
+    "seller": "43HTWWoeYVGJx4vsKyDuPinTHWWi9kb6H8PgnL5fwkLA",
+    "how": "transfer",
+    "sold": 0.000002885622471,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000011282067083,
+    "firstInSecondsAfterCreate": 1150,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000011282067083,
+     "transfer": 0.000074262374112
+    },
+    "sender": "HHH5Lagvs5ykijEuiuDGzz8yEpvXVkKJcwuo2iw1TS6X",
+    "senderIsCreator": true,
+    "senderCreatedCoin": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.000074262374112,
+    "pool": true,
+    "drop": 2.1911609029296675,
+    "minutesAfterEntry": 31.616666666666667,
+    "approx": false
+   },
+   {
+    "mint": "HFfjpKLH61MyURTRLRGNkWqMN8gWsPLUFGXnYhigTnRW",
+    "day": 2,
+    "seller": "BL4xB2d6PEb6MREfj2GdXJVfAQC3SHNEFkoTNWMxdmmg",
+    "how": "later buy",
+    "sold": 0.473588048877465,
+    "shareAtS": 0.563395269674557,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 19416,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.673499048280137,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": false,
+    "drop": 0.5931518797129427,
+    "minutesAfterEntry": 8.766666666666667,
+    "approx": false
+   },
+   {
+    "mint": "HtSgYxr7cyuQQLR8wUU3eQbZMb58Tc5tQqVtv86FCft1",
+    "day": 2,
+    "seller": "Ds37FuH2VxZthbaif28288FgiFt2zGiT5xJhhF34AYWe",
+    "how": "later buy",
+    "sold": 0.419415024421182,
+    "shareAtS": 0.662049797271092,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0.026250259069671,
+    "firstInSecondsAfterCreate": 14872,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.699635899902949,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.6725411881770116,
+    "minutesAfterEntry": 82.86666666666666,
+    "approx": false
+   },
+   {
+    "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+    "day": 2,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "first-minute buy",
+    "sold": 0.03,
+    "shareAtS": 0.481956882460603,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 35,
+    "sources": {
+     "first-minute buy": 0.489556882460603,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.489556882460603,
+    "pool": true,
+    "drop": 0.8369730419025688,
+    "minutesAfterEntry": 78.38333333333334,
+    "approx": false
+   },
+   {
+    "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+    "day": 2,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "first-minute buy",
+    "sold": 0.05,
+    "shareAtS": 0.600992864585262,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 34,
+    "sources": {
+     "first-minute buy": 0.600992864585262,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.600992864585262,
+    "pool": true,
+    "drop": 2.28364399162363,
+    "minutesAfterEntry": 83.81666666666666,
+    "approx": false
+   },
+   {
+    "mint": "JDC7S7ums8wPLiTBZwQ3VYcs5fxLqGUTyJbHScYjpump",
+    "day": 2,
+    "seller": "DgxKS8cNcvz6UmvPrbGBJSAXB8Vip6TiHRdZmP67wM3z",
+    "how": "transfer",
+    "sold": 0.000006334502003,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000023018428378,
+    "firstInSecondsAfterCreate": 352,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000023018428378,
+     "transfer": 0.000074262374112
+    },
+    "sender": "8RQvcAJEfW3GCvEsDrD6ueLqsHybGfeYHEeFrr7pu5Uw",
+    "senderIsCreator": true,
+    "senderCreatedCoin": "JDC7S7ums8wPLiTBZwQ3VYcs5fxLqGUTyJbHScYjpump",
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.000074262374112,
+    "pool": true,
+    "drop": 1.5880512817572512,
+    "minutesAfterEntry": 15.533333333333333,
+    "approx": false
+   },
+   {
+    "mint": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+    "day": 2,
+    "seller": "9ZucjDwsBnRGFX1mEHaRVSebBhe11475qkfkMHUcY9zG",
+    "how": "transfer",
+    "sold": 2.7674255e-8,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 333,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0,
+     "transfer": 0.000131877094953
+    },
+    "sender": "F1EYpHCE15wG6Z5bd5CfoCjsHAuHkdh2KeVE9oDY2wUM",
+    "senderIsCreator": true,
+    "senderCreatedCoin": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.000131877094953,
+    "pool": true,
+    "drop": 1.7388957407243515,
+    "minutesAfterEntry": 28.033333333333335,
+    "approx": false
+   },
+   {
+    "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+    "day": 2,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "first-minute buy",
+    "sold": 0.353020218663407,
+    "shareAtS": 0.599020218663407,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 15,
+    "sources": {
+     "first-minute buy": 0.603020218663407,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.603020218663407,
+    "pool": true,
+    "drop": 6.246147734402692,
+    "minutesAfterEntry": 70.8,
+    "approx": false
+   },
+   {
+    "mint": "AkRkohmmQf5PqW3uB1Y9Tgknq3yw5oXUJ1qMP4QFpump",
+    "day": 2,
+    "seller": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+    "how": "later buy",
+    "sold": 0.000005211019036,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000005211019036,
+    "firstInSecondsAfterCreate": 574,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000005211019036,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": false,
+    "drop": 0.5868952322433981,
+    "minutesAfterEntry": 8.883333333333333,
+    "approx": false
+   },
+   {
+    "mint": "95nhiZKPBFQMUucPucoGPhHCpinL26dUbAVwqEbLHHMw",
+    "day": 2,
+    "seller": "6kGWC2431bzK4csVmSh5kvzFosqSnT8Ljzwb4my4Nu4R",
+    "how": "later buy",
+    "sold": 0.018228885068354,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.022687396089447,
+    "firstInSecondsAfterCreate": 20771,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.022687396089447,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.5858323015176032,
+    "minutesAfterEntry": 53.61666666666667,
+    "approx": false
+   },
+   {
+    "mint": "2A1HpuLtwfcUM5NJRLFz17J2xa1mxShDa6HPDtp3URSo",
+    "day": 2,
+    "seller": "C9jazRAUY1etVLBP1VeutePkUsYBFYGUCcKPax8jrjtw",
+    "how": "later buy",
+    "sold": 0.022974806153437,
+    "shareAtS": 0.014316790211564,
+    "rankAtS": 2,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0.6231517304629022,
+    "boughtAfterS": 0.010573902495443,
+    "firstInSecondsAfterCreate": 47141,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.024890692707007,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.7577241774444524,
+    "minutesAfterEntry": 32.96666666666667,
+    "approx": false
+   },
+   {
+    "mint": "EWFutp6qWkkuuc1c9NknBYjapp2mTF4dbAmDYheTpump",
+    "day": 2,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "first-minute buy",
+    "sold": 0.243642157420854,
+    "shareAtS": 0.492242157420854,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 42,
+    "sources": {
+     "first-minute buy": 0.496042157420854,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.496042157420854,
+    "pool": true,
+    "drop": 1.7319263544234373,
+    "minutesAfterEntry": 12.866666666666667,
+    "approx": false
+   },
+   {
+    "mint": "6wEE8UB1LpAg9Ps1GozqHzDj2pJ5LbwqG2tdXh71pump",
+    "day": 2,
+    "seller": "GMUds84fAbEBXF761b9YXRkE4RgybnBeDr76f2S6zXR8",
+    "how": "later buy",
+    "sold": 0.003427030669327,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.003427030669327,
+    "firstInSecondsAfterCreate": 365,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.003427030669327,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.103712976233774,
+    "minutesAfterEntry": 15.883333333333333,
+    "approx": false
+   },
+   {
+    "mint": "yD5xQkvWtYitHKVFZS8gjmBoQNCTjQDsVST6dkmpump",
+    "day": 2,
+    "seller": "E62r2C3r9HBKFgkGmhqW5cw2upMhQHJbcMybzd8QYZd4",
+    "how": "transfer",
+    "sold": 1.4865323e-8,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 1.8647196e-7,
+    "firstInSecondsAfterCreate": 309,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 1.8647196e-7,
+     "transfer": 0.000128077094953
+    },
+    "sender": "DYrsbzLcJ8K4gpH6RtK379EzvLXnsHLLoyrwA41c7oJr",
+    "senderIsCreator": true,
+    "senderCreatedCoin": "yD5xQkvWtYitHKVFZS8gjmBoQNCTjQDsVST6dkmpump",
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.000128077094953,
+    "pool": true,
+    "drop": 0.5041194307208815,
+    "minutesAfterEntry": 19.216666666666665,
+    "approx": false
+   },
+   {
+    "mint": "5DiCQSVHdXPLUW2DpPKc9pVrX93mxzC4Jxo8Hq7tpump",
+    "day": 2,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "later buy",
+    "sold": 0.333392457297385,
+    "shareAtS": 0.513392457297385,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 327,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.513392457297385,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.513392457297385,
+    "pool": true,
+    "drop": 1.7664549802953213,
+    "minutesAfterEntry": 69.16666666666667,
+    "approx": false
+   },
+   {
+    "mint": "6vmi7ky4GDkTCR21xX2UdER9GsCn56jSkbxWgr3Dpump",
+    "day": 2,
+    "seller": "4pcQa8R9F6tzZJ3cHmJrFfTcGh2DTocTirjxE89PPUtK",
+    "how": "creator",
+    "sold": 0.512750107944076,
+    "shareAtS": 0.261739887955715,
+    "rankAtS": 2,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0.5104628627094548,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 0,
+    "sources": {
+     "first-minute buy": 0.261739887955715,
+     "later buy": 0,
+     "transfer": 0.533839522693855
+    },
+    "sender": "91Wu2yN6gzmhJfPxLXUqWUPJZXc5pRjU6MQPZwfMfDPC",
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.6334933410951942,
+    "minutesAfterEntry": 8.983333333333333,
+    "approx": false
+   },
+   {
+    "mint": "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+    "day": 2,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "later buy",
+    "sold": 0.251495578236434,
+    "shareAtS": 0.502495578236434,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 126,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.502495578236434,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.502495578236434,
+    "pool": true,
+    "drop": 2.537559363799857,
+    "minutesAfterEntry": 58.55,
+    "approx": false
+   },
+   {
+    "mint": "7Rka5CVTq5X5nV3B1SBB7V5jHo6menjmB6Xfec11pump",
+    "day": 2,
+    "seller": "DXLJ2HLRaTTyoxJU5q3hG4CWtk4TRKrXe5UC46ewpecv",
+    "how": "transfer",
+    "sold": 3.62463372e-7,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000001312778205,
+    "firstInSecondsAfterCreate": 384,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000001312778205,
+     "transfer": 0.000128840525313
+    },
+    "sender": "4R1gubrsU1WCZbhFWDx5GpmYUnycsRg4WkMoSyY7HEwK",
+    "senderIsCreator": true,
+    "senderCreatedCoin": "7Rka5CVTq5X5nV3B1SBB7V5jHo6menjmB6Xfec11pump",
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.000128840525313,
+    "pool": true,
+    "drop": 1.7387741756129436,
+    "minutesAfterEntry": 34.03333333333333,
+    "approx": false
+   },
+   {
+    "mint": "BaBU8t6tN259EchLca81jmn9cGX6W4UMfgwJhWtkNepz",
+    "day": 2,
+    "seller": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+    "how": "later buy",
+    "sold": 0.001031735845364,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.001031735845364,
+    "firstInSecondsAfterCreate": 152,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.001031735845364,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.9689931056564901,
+    "minutesAfterEntry": 20,
+    "approx": false
+   },
+   {
+    "mint": "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+    "day": 2,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "later buy",
+    "sold": 0.153370975643293,
+    "shareAtS": 0.489370975643293,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 141,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.489370975643293,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.489370975643293,
+    "pool": true,
+    "drop": 3.6071933846916355,
+    "minutesAfterEntry": 94.86666666666666,
+    "approx": false
+   },
+   {
+    "mint": "8ki1fsyKaYMJ3Jw7XeRQEpqJjssdGJ6u1Ce3WhiLi8ar",
+    "day": 2,
+    "seller": "68qqD11Kmr53LEuFg3dq9vCTYQ6GGR2NC2BkKywUPwRc",
+    "how": "later buy",
+    "sold": 0.006791140768835,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.006791140768835,
+    "firstInSecondsAfterCreate": 212,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.006791140768835,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.2652273427369107,
+    "minutesAfterEntry": 233,
+    "approx": false
+   },
+   {
+    "mint": "4yNUMgVTynWHa2RTMEA2KjzhNJr37AP3yRqNtSPb9cdv",
+    "day": 2,
+    "seller": "B7HjEuhAhxdd8ifB6AJFR3nEFJXzJokSt3eZqR2wthj5",
+    "how": "later buy",
+    "sold": 0.000002885408267,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000107193506035,
+    "firstInSecondsAfterCreate": 4821,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000107193506035,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.758756244157481,
+    "minutesAfterEntry": 113.35,
+    "approx": false
+   },
+   {
+    "mint": "ATW3yh9si383scZCxP2vhCHqAsP4QHej5VktcNXisSbf",
+    "day": 2,
+    "seller": "HyWoWt9xkPu4c7P2HFTRJrHMpbDjnKutRoVb36Cz7tVj",
+    "how": "first-minute buy",
+    "sold": 0.059528355106419,
+    "shareAtS": 0.752352918473982,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 32,
+    "sources": {
+     "first-minute buy": 0.752352918473982,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.6522343473126557,
+    "minutesAfterEntry": 6.85,
+    "approx": false
+   },
+   {
+    "mint": "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+    "day": 2,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "later buy",
+    "sold": 0.035,
+    "shareAtS": 0.475317113654449,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 187,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.492917113654449,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.492917113654449,
+    "pool": true,
+    "drop": 0.756530264733106,
+    "minutesAfterEntry": 19.016666666666666,
+    "approx": false
+   },
+   {
+    "mint": "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+    "day": 2,
+    "seller": "4o1UGuTzP33drNgU6C3m1eAe6vog5A9p177azt1HJLNJ",
+    "how": "later buy",
+    "sold": 0.062531662828097,
+    "shareAtS": 0.734110433795087,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 9527,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.751747572079754,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.6342083472570615,
+    "minutesAfterEntry": 55.166666666666664,
+    "approx": false
+   },
+   {
+    "mint": "EuiFuPoTF7XCxXQWTEu9r5Bhc3PoRD7fjwTvjqb422rK",
+    "day": 2,
+    "seller": "AtS2Jkaz5y4Ju2PWXPM8XnYHHip4SgG31nxMeAhyZ2So",
+    "how": "later buy",
+    "sold": 0.011203006574483,
+    "shareAtS": 0.011203006574483,
+    "rankAtS": 4,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 8040,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.011203006574483,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": false,
+    "drop": 0.531600352945699,
+    "minutesAfterEntry": 1.8333333333333333,
+    "approx": false
+   },
+   {
+    "mint": "HBEd1URbukUqNE7s4vfHKvxDm4CRikHLRU6FBE4Hpump",
+    "day": 2,
+    "seller": "FNpiJG6op5LtELuUMzpScV8e1oUXkziG8JevNjDLtBng",
+    "how": "first-minute buy",
+    "sold": 0.231472819288766,
+    "shareAtS": 0.476472819288766,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 23,
+    "sources": {
+     "first-minute buy": 0.486472819288766,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.486472819288766,
+    "pool": true,
+    "drop": 1.4860214199130515,
+    "minutesAfterEntry": 25.883333333333333,
+    "approx": false
+   },
+   {
+    "mint": "DarJJyTSYj7QDPWTUJnP45EuEuM5RrAQCEFUK9d1pump",
+    "day": 2,
+    "seller": "5GEVK8jiCCrFyxgtj3gQb3eWgKuSvPkLx9iy53RYdUtT",
+    "how": "creator",
+    "sold": 0.452600458183932,
+    "shareAtS": 0.250081050626066,
+    "rankAtS": 2,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0.5525426368977199,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 0,
+    "sources": {
+     "first-minute buy": 0.257681050626066,
+     "later buy": 0,
+     "transfer": 0.517754550757266
+    },
+    "sender": "91Wu2yN6gzmhJfPxLXUqWUPJZXc5pRjU6MQPZwfMfDPC",
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.6810198556990879,
+    "minutesAfterEntry": 7.683333333333334,
+    "approx": false
+   },
+   {
+    "mint": "8k8BzUcdg6djdx1fXWaAugCeiQfr7iQP82bJp7JL5bdi",
+    "day": 2,
+    "seller": "BxNTvn9JGXYCJUCXc8NXysxYr1cv1S23164GZcdHnYUH",
+    "how": "later buy",
+    "sold": 0.575487723637757,
+    "shareAtS": 0.752693972007237,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0.013081180080516,
+    "firstInSecondsAfterCreate": 381,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.765775152087753,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.9158596340543053,
+    "minutesAfterEntry": 40.45,
+    "approx": false
+   },
+   {
+    "mint": "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+    "day": 2,
+    "seller": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+    "how": "later buy",
+    "sold": 0.062003144196846,
+    "shareAtS": 0.673949186033878,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 6837,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.761054486907578,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.5941079789096282,
+    "minutesAfterEntry": 58.61666666666667,
+    "approx": false
+   },
+   {
+    "mint": "DDLfkTpoHxWjQkWLNNgErVaoPKGs9LJudMSDyes5PWFH",
+    "day": 2,
+    "seller": "3vUCPELfYQ3KwiMZhmCw2YUn89sjYk3cnLqpskdm3EGw",
+    "how": "later buy",
+    "sold": 0.041436191849301,
+    "shareAtS": 0.607118238619689,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 17272,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.761870254287559,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.9172890269401752,
+    "minutesAfterEntry": 43.21666666666667,
+    "approx": false
+   },
+   {
+    "mint": "7Ezx5iLbHJVZVRb9U1zRvw5DS1Y8JAD1PZpp8wVppump",
+    "day": 2,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "later buy",
+    "sold": 0.277395636667317,
+    "shareAtS": 0.507395636667317,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 609,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.507395636667317,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.507395636667317,
+    "pool": true,
+    "drop": 1.6700081433248537,
+    "minutesAfterEntry": 22.033333333333335,
+    "approx": false
+   },
+   {
+    "mint": "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+    "day": 2,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "later buy",
+    "sold": 0.195845839541563,
+    "shareAtS": 0.465845839541563,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 734,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.485845839541563,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.485845839541563,
+    "pool": true,
+    "drop": 1.6069612752344273,
+    "minutesAfterEntry": 56.81666666666667,
+    "approx": false
+   },
+   {
+    "mint": "GLvYzmAPQn6C8qpUtBDDxew3Ee7vKmKC9GSduTyg3TXv",
+    "day": 3,
+    "seller": "7zCdyZkRRYkQPD4wutQjdbG2B19pAcrC3oh1gcoLbDBW",
+    "how": "later buy",
+    "sold": 0.008891608575564,
+    "shareAtS": 0.008891608575564,
+    "rankAtS": 4,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 1076,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.008891608575564,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": false,
+    "drop": 1.019980775818903,
+    "minutesAfterEntry": 0,
+    "approx": false
+   },
+   {
+    "mint": "7Cdd2tJ6GW28iLYNUEEfq1akEcZfgZgcvd9PqUGepump",
+    "day": 3,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "later buy",
+    "sold": 0.475248867055267,
+    "shareAtS": 0.520848867055267,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 117,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.520848867055267,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.520848867055267,
+    "pool": false,
+    "drop": 0.8562056116745008,
+    "minutesAfterEntry": 0.2833333333333333,
+    "approx": false
+   },
+   {
+    "mint": "4MXvVZRo7Xon2REJ5YUYHkbJd4SQYcsXhqZzZjLipump",
+    "day": 3,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "first-minute buy",
+    "sold": 0.142183455659733,
+    "shareAtS": 0.503403467398032,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 49,
+    "sources": {
+     "first-minute buy": 0.507203467398032,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.507203467398032,
+    "pool": true,
+    "drop": 1.3211853671735645,
+    "minutesAfterEntry": 48.95,
+    "approx": false
+   },
+   {
+    "mint": "3b39rac2djbHRCq1HRJ5gJ7cqg6Lj5212tq4ubD1XHdD",
+    "day": 3,
+    "seller": "HWD5yMSardHyUo8jQrzZfYYDFzi1UDdYs5eoyc419cSX",
+    "how": "later buy",
+    "sold": 0.003239229313092,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.003239229313092,
+    "firstInSecondsAfterCreate": 6714,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.003239229313092,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.6211250106697567,
+    "minutesAfterEntry": 37.11666666666667,
+    "approx": false
+   },
+   {
+    "mint": "CCbqNpLVPMWHBgTEm2F8YPKZ8GUyaDesA68E7nKsspFq",
+    "day": 3,
+    "seller": "HhWc12u1pHvC14fqqcRGrAxau4g6tGzFmXDhSYmNbuGp",
+    "how": "later buy",
+    "sold": 0.060698950198968,
+    "shareAtS": 0.441391815456436,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 439,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.489709595193662,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.6332664807531146,
+    "minutesAfterEntry": 5.183333333333334,
+    "approx": false
+   },
+   {
+    "mint": "Con7iN54WYMP6E6agqU9SC37YN9Eao2y5vVhDjHSVxpc",
+    "day": 3,
+    "seller": "3Fr9pxmZ7NRgYy16XALnHJpLy5jtCczTQJbrhemtQe1B",
+    "how": "later buy",
+    "sold": 0.514970456141058,
+    "shareAtS": 0.716579440047185,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 6276,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.754189761060045,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": false,
+    "drop": 0.6306270742752875,
+    "minutesAfterEntry": 3.466666666666667,
+    "approx": false
+   },
+   {
+    "mint": "4h9BcfHfj4ef1n8wukvWfmJZYx5T8z2xDPeJcqQkSEnd",
+    "day": 3,
+    "seller": "CPpSPDQmNi6y6FkhryrLCvESytLouV25Y46ZGfhMWfNA",
+    "how": "later buy",
+    "sold": 0.018072163084033,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.021151898116358,
+    "firstInSecondsAfterCreate": 5778,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.021151898116358,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.5809027888093868,
+    "minutesAfterEntry": 19.766666666666666,
+    "approx": false
+   },
+   {
+    "mint": "6XaRuN13XbBLYD8QmALK724mtqQ64WHsrMc7t6RBpump",
+    "day": 3,
+    "seller": "5zNektHszVsDiHRDjRHwpugZ6XbtuM5LfTmBujMGvzhY",
+    "how": "creator",
+    "sold": 0.487908156544462,
+    "shareAtS": 0.277,
+    "rankAtS": 2,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0.5677297997266778,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 0,
+    "sources": {
+     "first-minute buy": 0.287357599109727,
+     "later buy": 0,
+     "transfer": 0.503339600160782
+    },
+    "sender": "91Wu2yN6gzmhJfPxLXUqWUPJZXc5pRjU6MQPZwfMfDPC",
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.4522118229626695,
+    "minutesAfterEntry": 34.416666666666664,
+    "approx": false
+   },
+   {
+    "mint": "HmswxSQqe8vnsFDfhXP1fRgk9Y6JPV6DmRSfo9Jrpump",
+    "day": 3,
+    "seller": "CbgtarbjHmyeN81w4m6bJezZBWVgTRMtTrzg7TuEbyZu",
+    "how": "later buy",
+    "sold": 0.001020065307633,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.001020065307633,
+    "firstInSecondsAfterCreate": 257,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.001020065307633,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.9047445408438318,
+    "minutesAfterEntry": 21.65,
+    "approx": false
+   },
+   {
+    "mint": "g1WpBUrEejVMPnjgT1U7P19m7jhEXLobw17dkGspump",
+    "day": 3,
+    "seller": "5a2ufaQYfPN8ZMbY317KsbywqvNnnFYeWpH1dj2zGeEK",
+    "how": "later buy",
+    "sold": 0.001968894311282,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.001968894311282,
+    "firstInSecondsAfterCreate": 1243,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.001968894311282,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.1478163322729793,
+    "minutesAfterEntry": 22.983333333333334,
+    "approx": false
+   },
+   {
+    "mint": "EXxLSrcNov22pfaNDSSwVsdnwPLXjJtj91NJjJizoVr",
+    "day": 3,
+    "seller": "7AwokbojJECWfn34w9zNRq1fXxnFVFbJpMUgfnUyWXq4",
+    "how": "later buy",
+    "sold": 0.049649093595295,
+    "shareAtS": 0.507429883524175,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0.003747551270037,
+    "firstInSecondsAfterCreate": 220,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.519988859448934,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.1986969457103167,
+    "minutesAfterEntry": 36.516666666666666,
+    "approx": false
+   },
+   {
+    "mint": "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d",
+    "day": 3,
+    "seller": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+    "how": "later buy",
+    "sold": 0.448407491361702,
+    "shareAtS": 0.620558285957239,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0.00119687655299,
+    "firstInSecondsAfterCreate": 79,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.630648813907959,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.5610916573498694,
+    "minutesAfterEntry": 21.633333333333333,
+    "approx": false
+   },
+   {
+    "mint": "7kXjSTjQH9JygCN3jFeiLRVs6PuFqjtJ9iCTtTP5pump",
+    "day": 3,
+    "seller": "9V48d8CRXFEbi8taJDQ7XiiD3jm9FFhL6cein2m1eSiQ",
+    "how": "later buy",
+    "sold": 0.231881375175922,
+    "shareAtS": 0.231881375175922,
+    "rankAtS": 3,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 187,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.231881375175922,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.231881375175922,
+    "pool": true,
+    "drop": 1.0561930219910727,
+    "minutesAfterEntry": 11.866666666666667,
+    "approx": false
+   },
+   {
+    "mint": "9rwet8nRxs5EzxCj83SK7G2KHUVjGhi8fq4ogaMEgC8r",
+    "day": 3,
+    "seller": "2t2b4tsmidbt4kShmBpxbBcFPkK1tcS96UNMid7EpDti",
+    "how": "later buy",
+    "sold": 0.010518642005359,
+    "shareAtS": 0.009971925357002,
+    "rankAtS": 3,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0.9480240274287821,
+    "boughtAfterS": 0.002487221744038,
+    "firstInSecondsAfterCreate": 125,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.01245914710104,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.6270231825460553,
+    "minutesAfterEntry": 12.816666666666666,
+    "approx": false
+   },
+   {
+    "mint": "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump",
+    "day": 3,
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "how": "later buy",
+    "sold": 0.073999587424934,
+    "shareAtS": 0.268999587424934,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 139,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.268999587424934,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.268999587424934,
+    "pool": true,
+    "drop": 0.7420500349256094,
+    "minutesAfterEntry": 7.683333333333334,
+    "approx": false
+   },
+   {
+    "mint": "8tMCq4vGxpy75j833vWkksUhnrWYtNYfMhHhJK1Qpump",
+    "day": 3,
+    "seller": "9V48d8CRXFEbi8taJDQ7XiiD3jm9FFhL6cein2m1eSiQ",
+    "how": "later buy",
+    "sold": 0.227720446753565,
+    "shareAtS": 0.227720446753565,
+    "rankAtS": 3,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 134,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.227720446753565,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.227720446753565,
+    "pool": true,
+    "drop": 1.1232819379484924,
+    "minutesAfterEntry": 6.866666666666666,
+    "approx": false
+   },
+   {
+    "mint": "DsDwxEfECELV7aMUqG5JK6roFhmSaBhNpcFWkx4Mpump",
+    "day": 4,
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "how": "later buy",
+    "sold": 0.367916106992648,
+    "shareAtS": 0.415916106992648,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 249,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.415916106992648,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.415916106992648,
+    "pool": false,
+    "drop": 0.7943251680159579,
+    "minutesAfterEntry": 3.5,
+    "approx": false
+   },
+   {
+    "mint": "9ExMkWwRumZ4kXpk68E2RJYbdUVx1dKTxLA6AQb5pump",
+    "day": 4,
+    "seller": "2XqJKxdyRNtKjPiN9LtWmzsJ2C9pMwtNhzGh8EfycXoB",
+    "how": "later buy",
+    "sold": 0.185167334249848,
+    "shareAtS": 0.271167334249848,
+    "rankAtS": 2,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 71,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.271167334249848,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0.271167334249848,
+    "pool": true,
+    "drop": 2.2142057581665577,
+    "minutesAfterEntry": 107.01666666666667,
+    "approx": false
+   },
+   {
+    "mint": "BBDCDbeXyMAqBtkTQhXe2HvLnruubxWorXs1nq536HyM",
+    "day": 4,
+    "seller": "EfoN3Kv4SgAi3PUGVts919Wm6pgHB7FiFjaNoeBjoWHH",
+    "how": "later buy",
+    "sold": 0.000005496603178,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000013218625704,
+    "firstInSecondsAfterCreate": 584,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000013218625704,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.552390781371296,
+    "minutesAfterEntry": 7.566666666666666,
+    "approx": false
+   },
+   {
+    "mint": "G6XCxUKbozgzRLf7VLny2QdX7W1bX4b4ye85PH6kk2k1",
+    "day": 4,
+    "seller": "F44CZkaUy2Dyzab4V8uYmFBT3VHi1Ht7SW94T8fhnRVR",
+    "how": "later buy",
+    "sold": 0.400686547377468,
+    "shareAtS": 0.591671134385572,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 84,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.616275664850033,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": false,
+    "drop": 0.5743178075102449,
+    "minutesAfterEntry": 10.816666666666666,
+    "approx": false
+   },
+   {
+    "mint": "1mdcKCeSEzqcCkW4fryAvjtqBiqTS5S8d43JAApW3P3",
+    "day": 4,
+    "seller": "5Q3d5Gbcy3WMqRYzcGYT1isJe7ZCSp6SEYfmt1j9ecNF",
+    "how": "later buy",
+    "sold": 1.25460566e-7,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000037409922431,
+    "firstInSecondsAfterCreate": 510,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000037409922431,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.5437634518434111,
+    "minutesAfterEntry": 19.65,
+    "approx": false
+   },
+   {
+    "mint": "86LrvCxQaJwKnLUXr3EH9yRkrRbvPtHdZTv1wBLMqSGt",
+    "day": 4,
+    "seller": "BsABEN1fZWxkgroJYczSRw6krGQRua9Gr2BnnEyX6W2S",
+    "how": "later buy",
+    "sold": 0.000003291770653,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000107326844259,
+    "firstInSecondsAfterCreate": 954,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000107326844259,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.1527592514337621,
+    "minutesAfterEntry": 40.166666666666664,
+    "approx": false
+   },
+   {
+    "mint": "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+    "day": 4,
+    "seller": "3s6FgifSKfMdV1WY9Jw7GWyLixVxhwrfBQhfCy6mk8ut",
+    "how": "first-minute buy",
+    "sold": 0.545116893217004,
+    "shareAtS": 0.755523639981772,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 54,
+    "sources": {
+     "first-minute buy": 0.755523639981772,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.1874982261617033,
+    "minutesAfterEntry": 20.133333333333333,
+    "approx": false
+   },
+   {
+    "mint": "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84",
+    "day": 4,
+    "seller": "3s6FgifSKfMdV1WY9Jw7GWyLixVxhwrfBQhfCy6mk8ut",
+    "how": "later buy",
+    "sold": 0.036296749232347,
+    "shareAtS": 0.729050983215269,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0.001761375719637,
+    "firstInSecondsAfterCreate": 1826,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.757184588113906,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 3.572544708743961,
+    "minutesAfterEntry": 47.233333333333334,
+    "approx": false
+   },
+   {
+    "mint": "GU3yjJy9ugMWkJAGaiPeN1PwnrH6W3XBdxXXw1LGg2fd",
+    "day": 4,
+    "seller": "BQjb7yDeXkQ26jA4T7K7uDxwqcdCGkZUtbDtQd2tj3pq",
+    "how": "later buy",
+    "sold": 0.040552623588435,
+    "shareAtS": 0.452938247681183,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0.001202279839817,
+    "firstInSecondsAfterCreate": 141,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.493975888476884,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.2956452417150695,
+    "minutesAfterEntry": 18.666666666666668,
+    "approx": false
+   },
+   {
+    "mint": "5YdaGokuUeXsa7nkjZXbvfoxxpQHUiUW3q9gsrFfpump",
+    "day": 4,
+    "seller": "9kKU2KBPoMLozMsaK4NpBEAinJE3h31p9nMPNuhCXi3j",
+    "how": "first-minute buy",
+    "sold": 0.017720244846217,
+    "shareAtS": 0.030090303629976,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 14,
+    "sources": {
+     "first-minute buy": 0.030090303629976,
+     "later buy": 0,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.7766017114442851,
+    "minutesAfterEntry": 71.63333333333334,
+    "approx": false
+   },
+   {
+    "mint": "U7gVWCsPjTPGM2JB7HPQQay4B9dUu5bSJ4s4MwjpLqV",
+    "day": 4,
+    "seller": "BTgE9Vqz556E4q6K7hXyvKjZnGttZVcFPwfQEEopZs7e",
+    "how": "later buy",
+    "sold": 0.012982491909422,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.015742729079606,
+    "firstInSecondsAfterCreate": 123,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.015742729079606,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.5392766555492927,
+    "minutesAfterEntry": 13.666666666666666,
+    "approx": false
+   },
+   {
+    "mint": "BNiw3Dd6D5b6bcyimAwQXMMmw8cjy8z2FGZB1K6DdpA",
+    "day": 4,
+    "seller": "97FQfQzBbyMmGipnMANpcodJA3RJvJMMvvHmyqPsKtPc",
+    "how": "later buy",
+    "sold": 0.002063386464646,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.002063386464646,
+    "firstInSecondsAfterCreate": 851,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.002063386464646,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.6375548266546984,
+    "minutesAfterEntry": 27.05,
+    "approx": false
+   },
+   {
+    "mint": "H4a58Ka9aGyaKVH9DUymUTHvBvWNfZik9tkFnXfFeVoh",
+    "day": 4,
+    "seller": "Q1nYJydn1sHVn5b7obvDM8EHyYvLxjyUxdogkhDqjKL",
+    "how": "later buy",
+    "sold": 0.000004247171428,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.00005878481567,
+    "firstInSecondsAfterCreate": 569,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.00005878481567,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 2.1979010376171755,
+    "minutesAfterEntry": 20.733333333333334,
+    "approx": false
+   },
+   {
+    "mint": "9mCfZnGk4zBqJUSFejLYohq4eL7tQAEsTzU6ynVPouyU",
+    "day": 4,
+    "seller": "4o1UGuTzP33drNgU6C3m1eAe6vog5A9p177azt1HJLNJ",
+    "how": "later buy",
+    "sold": 0.10715733117767,
+    "shareAtS": 0.693408111766919,
+    "rankAtS": 1,
+    "heldAtS": true,
+    "top5AtS": true,
+    "largestAtS": true,
+    "soldCoveredByBalAtS": 1,
+    "boughtAfterS": 0,
+    "firstInSecondsAfterCreate": 480,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.693408111766919,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.8690880840458737,
+    "minutesAfterEntry": 8.516666666666667,
+    "approx": false
+   },
+   {
+    "mint": "69AfuCfRYidxyRSuivN4exSSTSjRsyGXUgUdpqhAkUyS",
+    "day": 4,
+    "seller": "A2za6nrmVGNZsZ6Ltgoe6wZg5GGtkYFHtybP3fxnwZxq",
+    "how": "later buy",
+    "sold": 0.000679291023984,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.000679291023984,
+    "firstInSecondsAfterCreate": 791,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.000679291023984,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 1.4392900779095439,
+    "minutesAfterEntry": 18.816666666666666,
+    "approx": false
+   },
+   {
+    "mint": "5eQCktu499Fh2CXw8NZUUQ82Ktu1h1LwjuNXMgXHpump",
+    "day": 4,
+    "seller": "A4n47o3U215Dkh9uy7PtmXPMN4hETYaJPHwr755Yyync",
+    "how": "later buy",
+    "sold": 0.000039185346568,
+    "shareAtS": 0,
+    "rankAtS": null,
+    "heldAtS": false,
+    "top5AtS": false,
+    "largestAtS": false,
+    "soldCoveredByBalAtS": 0,
+    "boughtAfterS": 0.00023530031769,
+    "firstInSecondsAfterCreate": 295,
+    "sources": {
+     "first-minute buy": 0,
+     "later buy": 0.00023530031769,
+     "transfer": 0
+    },
+    "sender": null,
+    "senderIsCreator": false,
+    "senderCreatedCoin": null,
+    "sellerCreatedAnotherCoin": null,
+    "creatorSignedShare": 0,
+    "pool": true,
+    "drop": 0.7549561595627617,
+    "minutesAfterEntry": 6.416666666666667,
+    "approx": false
+   }
+  ],
+  "repeat": [
+   {
+    "seller": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+    "coins": [
+     "GhJCiWDowges3xtxkGBADLXLTWYNj5zcQEVxcKkfpump",
+     "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+     "EWFutp6qWkkuuc1c9NknBYjapp2mTF4dbAmDYheTpump",
+     "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+     "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+     "7Cdd2tJ6GW28iLYNUEEfq1akEcZfgZgcvd9PqUGepump",
+     "4MXvVZRo7Xon2REJ5YUYHkbJd4SQYcsXhqZzZjLipump",
+     "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump"
+    ]
+   },
+   {
+    "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+    "coins": [
+     "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+     "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+     "5DiCQSVHdXPLUW2DpPKc9pVrX93mxzC4Jxo8Hq7tpump",
+     "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+     "7Ezx5iLbHJVZVRb9U1zRvw5DS1Y8JAD1PZpp8wVppump",
+     "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+     "DsDwxEfECELV7aMUqG5JK6roFhmSaBhNpcFWkx4Mpump"
+    ]
+   },
+   {
+    "seller": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+    "coins": [
+     "BaBU8t6tN259EchLca81jmn9cGX6W4UMfgwJhWtkNepz",
+     "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+     "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d"
+    ]
+   },
+   {
+    "seller": "4o1UGuTzP33drNgU6C3m1eAe6vog5A9p177azt1HJLNJ",
+    "coins": [
+     "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+     "9mCfZnGk4zBqJUSFejLYohq4eL7tQAEsTzU6ynVPouyU"
+    ]
+   },
+   {
+    "seller": "9V48d8CRXFEbi8taJDQ7XiiD3jm9FFhL6cein2m1eSiQ",
+    "coins": [
+     "7kXjSTjQH9JygCN3jFeiLRVs6PuFqjtJ9iCTtTP5pump",
+     "8tMCq4vGxpy75j833vWkksUhnrWYtNYfMhHhJK1Qpump"
+    ]
+   },
+   {
+    "seller": "3s6FgifSKfMdV1WY9Jw7GWyLixVxhwrfBQhfCy6mk8ut",
+    "coins": [
+     "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+     "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84"
+    ]
+   }
+  ],
+  "senderIsAnotherSeller": []
+ },
+ "coins": [
+  {
+   "mint": "8e8DXn3NVWjgRsZwASp6u46ANii6BVuRLNUggvugpump",
+   "outcome": "winner",
+   "top1": 0.038630050735302,
+   "top5": 0.152853039072096,
+   "creator": 0,
+   "firstMin": 1.768321921088365,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5NTbeeaoSBGLV4uNqTnzfXKj1FXD1iK8C9Z2U7D8pump",
+   "outcome": "early",
+   "top1": 0.016948360776298,
+   "top5": 0.055182013850708,
+   "creator": 0,
+   "firstMin": 2.324267989101765,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6xGKtCmEKgAWhBSSdj6cUprhRdA2tZgusnT1DhHSpump",
+   "outcome": "winner",
+   "top1": 0.491608457920358,
+   "top5": 0.758191961791277,
+   "creator": 0.263754189907966,
+   "firstMin": 0.769051610138087,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DD66NfqpCKwAL6Jv4U3gFhNSEipvPHrigbdeBPDupump",
+   "outcome": "early",
+   "top1": 0.013407782565612,
+   "top5": 0.044069550067737,
+   "creator": 0,
+   "firstMin": 1.793618456144197,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7gWgxwfcHjx834ghhk3oEHew8zmmD1NHcScyntqYpump",
+   "outcome": "early",
+   "top1": 0.019516195071953,
+   "top5": 0.05287115449964,
+   "creator": 0,
+   "firstMin": 2.065869760706005,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GhJCiWDowges3xtxkGBADLXLTWYNj5zcQEVxcKkfpump",
+   "outcome": "early",
+   "top1": 0.486319561209244,
+   "top5": 0.734571747087007,
+   "creator": 0.244754189907966,
+   "firstMin": 0.269887902157517,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "H3tpNauqgCykJBwZ7ERwh1mCFhSw3uKGS2AkAYJkpump",
+   "outcome": "winner",
+   "top1": 0.007947340588238,
+   "top5": 0.038911138791382,
+   "creator": 0,
+   "firstMin": 2.180058112835003,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "35okTutEFZt1wRTqcjAhb9LR3UEhP1emSXdF355Ypump",
+   "outcome": "winner",
+   "top1": 0.481030226277222,
+   "top5": 0.740759835339741,
+   "creator": 0.256154189907966,
+   "firstMin": 0.269468901354852,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+   "outcome": "winner",
+   "top1": 0.585136795414568,
+   "top5": 0.737491410145102,
+   "creator": 0.148524748224962,
+   "firstMin": 0.763302385263128,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HFfjpKLH61MyURTRLRGNkWqMN8gWsPLUFGXnYhigTnRW",
+   "outcome": "early",
+   "top1": 0.563395269674557,
+   "top5": 0.686465305538388,
+   "creator": 0.087632055834455,
+   "firstMin": 0.106630755242148,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HtSgYxr7cyuQQLR8wUU3eQbZMb58Tc5tQqVtv86FCft1",
+   "outcome": "winner",
+   "top1": 0.662049797271092,
+   "top5": 0.760591192103521,
+   "creator": 0.087632055834455,
+   "firstMin": 0.094843465011909,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+   "outcome": "winner",
+   "top1": 0.481956882460603,
+   "top5": 0.749160238343029,
+   "creator": 0.263754189907966,
+   "firstMin": 0.769511284167924,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+   "outcome": "winner",
+   "top1": 0.600992864585262,
+   "top5": 0.75341995194827,
+   "creator": 0.148524748224962,
+   "firstMin": 0.760810356271158,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "JDC7S7ums8wPLiTBZwQ3VYcs5fxLqGUTyJbHScYjpump",
+   "outcome": "winner",
+   "top1": 0.602611780146427,
+   "top5": 0.754714908697125,
+   "creator": 0.148524748224962,
+   "firstMin": 0.763262737444161,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+   "outcome": "winner",
+   "top1": 0.479077295324767,
+   "top5": 0.746323335307082,
+   "creator": 0.263754189907966,
+   "firstMin": 0.775829887268292,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+   "outcome": "winner",
+   "top1": 0.599020218663407,
+   "top5": 0.751321712650225,
+   "creator": 0.148524748224962,
+   "firstMin": 0.781377963191665,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AkRkohmmQf5PqW3uB1Y9Tgknq3yw5oXUJ1qMP4QFpump",
+   "outcome": "early",
+   "top1": 0.513917296532721,
+   "top5": 0.776368445781719,
+   "creator": 0.26,
+   "firstMin": 0.306529687821764,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "95nhiZKPBFQMUucPucoGPhHCpinL26dUbAVwqEbLHHMw",
+   "outcome": "winner",
+   "top1": 0.752523855254322,
+   "top5": 0.756201529976126,
+   "creator": 0,
+   "firstMin": 0.096869979004701,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "2A1HpuLtwfcUM5NJRLFz17J2xa1mxShDa6HPDtp3URSo",
+   "outcome": "winner",
+   "top1": 0.691453492926792,
+   "top5": 0.743485783250467,
+   "creator": 0,
+   "firstMin": 0.097860950181798,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EWFutp6qWkkuuc1c9NknBYjapp2mTF4dbAmDYheTpump",
+   "outcome": "winner",
+   "top1": 0.492242157420854,
+   "top5": 0.751514041052404,
+   "creator": 0.256154189907966,
+   "firstMin": 0.780663041866222,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6wEE8UB1LpAg9Ps1GozqHzDj2pJ5LbwqG2tdXh71pump",
+   "outcome": "winner",
+   "top1": 0.501497076263881,
+   "top5": 0.756639008712298,
+   "creator": 0.252354189907966,
+   "firstMin": 0.774638518869193,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6o51YeHtwfvWNiEwLCU7yTV4bKs8uK2oSjWHEniLVdpk",
+   "outcome": "winner",
+   "top1": 0.618868576434112,
+   "top5": 0.669625516038824,
+   "creator": 0,
+   "firstMin": 0.084293941012776,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "yD5xQkvWtYitHKVFZS8gjmBoQNCTjQDsVST6dkmpump",
+   "outcome": "winner",
+   "top1": 0.486716208910601,
+   "top5": 0.746230676805043,
+   "creator": 0.256154189907966,
+   "firstMin": 0.787866212714053,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5DiCQSVHdXPLUW2DpPKc9pVrX93mxzC4Jxo8Hq7tpump",
+   "outcome": "winner",
+   "top1": 0.513392457297385,
+   "top5": 0.751953253682703,
+   "creator": 0.235338519808009,
+   "firstMin": 0.280706353849833,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6vmi7ky4GDkTCR21xX2UdER9GsCn56jSkbxWgr3Dpump",
+   "outcome": "early",
+   "top1": 0.497266494434274,
+   "top5": 0.761745152092678,
+   "creator": 0.261739887955715,
+   "firstMin": 0.772125672159004,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+   "outcome": "winner",
+   "top1": 0.502495578236434,
+   "top5": 0.761414598530666,
+   "creator": 0.256154189907966,
+   "firstMin": 0.271761226246661,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7Rka5CVTq5X5nV3B1SBB7V5jHo6menjmB6Xfec11pump",
+   "outcome": "winner",
+   "top1": 0.500389799380186,
+   "top5": 0.760855117714313,
+   "creator": 0.257681050626066,
+   "firstMin": 0.768133989542694,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "83GbLBNNFALy5aNjAxuDQnF1yfzDmQj7ZcU2fVkCLpBS",
+   "outcome": "early",
+   "top1": 0.686170665444459,
+   "top5": 0.767402922488753,
+   "creator": 0,
+   "firstMin": 0.798271295421983,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GZ1TSdegAsWxKuA8954CDSVxkjeUy3Kvgvn3KJzBpump",
+   "outcome": "early",
+   "top1": 0.045215662550421,
+   "top5": 0.167152747977215,
+   "creator": 0,
+   "firstMin": 1.624639954157523,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "BaBU8t6tN259EchLca81jmn9cGX6W4UMfgwJhWtkNepz",
+   "outcome": "early",
+   "top1": 0.753944758331988,
+   "top5": 0.757772830940656,
+   "creator": 0,
+   "firstMin": 0.111664158973849,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+   "outcome": "winner",
+   "top1": 0.489370975643293,
+   "top5": 0.762628909903301,
+   "creator": 0.270977578449244,
+   "firstMin": 0.294664814353486,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8ki1fsyKaYMJ3Jw7XeRQEpqJjssdGJ6u1Ce3WhiLi8ar",
+   "outcome": "winner",
+   "top1": 0.753178758329516,
+   "top5": 0.757402534457734,
+   "creator": 0,
+   "firstMin": 0.125190499655951,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "Dw1foDNBcXqEvuKQHgcWvYQzVS4c9B4exUz9PHiGpump",
+   "outcome": "neither",
+   "top1": 0.035172084535388,
+   "top5": 0.147486162892608,
+   "creator": 0,
+   "firstMin": 1.597787798987538,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4yNUMgVTynWHa2RTMEA2KjzhNJr37AP3yRqNtSPb9cdv",
+   "outcome": "winner",
+   "top1": 0.746445638357823,
+   "top5": 0.755232088225753,
+   "creator": 0,
+   "firstMin": 0.879568524513926,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "ATW3yh9si383scZCxP2vhCHqAsP4QHej5VktcNXisSbf",
+   "outcome": "early",
+   "top1": 0.752352918473982,
+   "top5": 0.756034434841253,
+   "creator": 0,
+   "firstMin": 0.871954442470266,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+   "outcome": "winner",
+   "top1": 0.475317113654449,
+   "top5": 0.738274839275148,
+   "creator": 0.258138519808009,
+   "firstMin": 0.272244141939247,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "FKTx9uZhS5qxSnsMzYwu7RXRmAx58cPsgS5Bjc2fpump",
+   "outcome": "winner",
+   "top1": 0.018449042522016,
+   "top5": 0.081057584742052,
+   "creator": 0,
+   "firstMin": 2.03534006316074,
+   "gap": 1e-15,
+   "approx": []
+  },
+  {
+   "mint": "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+   "outcome": "winner",
+   "top1": 0.734110433795087,
+   "top5": 0.754534845407215,
+   "creator": 0,
+   "firstMin": 0.083729063960837,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EuiFuPoTF7XCxXQWTEu9r5Bhc3PoRD7fjwTvjqb422rK",
+   "outcome": "early",
+   "top1": 0.661521121857236,
+   "top5": 0.707664000013062,
+   "creator": 0,
+   "firstMin": 0.086306628446334,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HBEd1URbukUqNE7s4vfHKvxDm4CRikHLRU6FBE4Hpump",
+   "outcome": "early",
+   "top1": 0.476472819288766,
+   "top5": 0.746643203131874,
+   "creator": 0.265738519808009,
+   "firstMin": 0.772449504065748,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GM7s4PENYYLokvoHhzaeCetKvycE8LQKK56iyBPZ7MnM",
+   "outcome": "early",
+   "top1": 0.036097177398859,
+   "top5": 0.151218744840834,
+   "creator": 0,
+   "firstMin": 1.492224919489075,
+   "gap": 1.001e-12,
+   "approx": []
+  },
+  {
+   "mint": "DarJJyTSYj7QDPWTUJnP45EuEuM5RrAQCEFUK9d1pump",
+   "outcome": "early",
+   "top1": 0.507251412082961,
+   "top5": 0.759623926762399,
+   "creator": 0.250081050626066,
+   "firstMin": 0.300105886348922,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8k8BzUcdg6djdx1fXWaAugCeiQfr7iQP82bJp7JL5bdi",
+   "outcome": "winner",
+   "top1": 0.752693972007237,
+   "top5": 0.756496514523634,
+   "creator": 0,
+   "firstMin": 0.100814637445205,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+   "outcome": "winner",
+   "top1": 0.673949186033878,
+   "top5": 0.721126265637894,
+   "creator": 0,
+   "firstMin": 0.116588661748225,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DDLfkTpoHxWjQkWLNNgErVaoPKGs9LJudMSDyes5PWFH",
+   "outcome": "winner",
+   "top1": 0.607118238619689,
+   "top5": 0.65774772635307,
+   "creator": 0,
+   "firstMin": 0.107843208839232,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7Ezx5iLbHJVZVRb9U1zRvw5DS1Y8JAD1PZpp8wVppump",
+   "outcome": "winner",
+   "top1": 0.507395636667317,
+   "top5": 0.75103865188153,
+   "creator": 0.240738519808009,
+   "firstMin": 0.275755231493803,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+   "outcome": "winner",
+   "top1": 0.465845839541563,
+   "top5": 0.736555908795544,
+   "creator": 0.265738519808009,
+   "firstMin": 0.274969614501622,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+   "outcome": "winner",
+   "top1": 0.035857445654462,
+   "top5": 0.132287262717417,
+   "creator": 0,
+   "firstMin": 0.123682479020257,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3kLqEBFKHDM9itGypeVAKhSEuVHZiz4t64EQckxEpump",
+   "outcome": "early",
+   "top1": 0.043676708326079,
+   "top5": 0.164295521738594,
+   "creator": 0,
+   "firstMin": 1.573525487848149,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DvYoq2gQxY2ABDzrKgYhCnRh7TgtkKLDVxgF5dTCpump",
+   "outcome": "winner",
+   "top1": 0.012476849263746,
+   "top5": 0.054068503152584,
+   "creator": 0,
+   "firstMin": 1.960502742992278,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GLvYzmAPQn6C8qpUtBDDxew3Ee7vKmKC9GSduTyg3TXv",
+   "outcome": "neither",
+   "top1": 0.450570987071656,
+   "top5": 0.741475116445198,
+   "creator": 0,
+   "firstMin": 0.274520693202969,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7Cdd2tJ6GW28iLYNUEEfq1akEcZfgZgcvd9PqUGepump",
+   "outcome": "early",
+   "top1": 0.520848867055267,
+   "top5": 0.753077216116553,
+   "creator": 0.229554189907966,
+   "firstMin": 0.271114103319953,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3UWLCwcaLWnUiFe9si4K5AyGevRVhLUtErrRHSBApump",
+   "outcome": "winner",
+   "top1": 0.01120397911899,
+   "top5": 0.046016115006559,
+   "creator": 0,
+   "firstMin": 2.193062529900271,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4MXvVZRo7Xon2REJ5YUYHkbJd4SQYcsXhqZzZjLipump",
+   "outcome": "early",
+   "top1": 0.503403467398032,
+   "top5": 0.762547318259998,
+   "creator": 0.256154189907966,
+   "firstMin": 0.788538494003484,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3b39rac2djbHRCq1HRJ5gJ7cqg6Lj5212tq4ubD1XHdD",
+   "outcome": "early",
+   "top1": 0.680036972817251,
+   "top5": 0.733089830330475,
+   "creator": 0,
+   "firstMin": 0.27393948579413,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CCbqNpLVPMWHBgTEm2F8YPKZ8GUyaDesA68E7nKsspFq",
+   "outcome": "early",
+   "top1": 0.441391815456436,
+   "top5": 0.740176629402381,
+   "creator": 0,
+   "firstMin": 0.268018818762379,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "Con7iN54WYMP6E6agqU9SC37YN9Eao2y5vVhDjHSVxpc",
+   "outcome": "early",
+   "top1": 0.716579440047185,
+   "top5": 0.750363032320357,
+   "creator": 0,
+   "firstMin": 0.269994801213452,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4jDFbtrsxabp9abbapS9qnEsBHS3oyhWSjJhG55kpump",
+   "outcome": "winner",
+   "top1": 0.03802628229825,
+   "top5": 0.158354098476837,
+   "creator": 0,
+   "firstMin": 1.693614977826117,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "ARjzQgzTnX2K4MvBFpwDdgskJfSndXaF7VL2xmqPbVMY",
+   "outcome": "winner",
+   "top1": 0.71408968440198,
+   "top5": 0.750194441258066,
+   "creator": 0,
+   "firstMin": 0.269405793495005,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "4h9BcfHfj4ef1n8wukvWfmJZYx5T8z2xDPeJcqQkSEnd",
+   "outcome": "winner",
+   "top1": 0.706303847358691,
+   "top5": 0.753830945163275,
+   "creator": 0,
+   "firstMin": 0.276451804512331,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "6XaRuN13XbBLYD8QmALK724mtqQ64WHsrMc7t6RBpump",
+   "outcome": "early",
+   "top1": 0.493044817946948,
+   "top5": 0.77249865630854,
+   "creator": 0.277,
+   "firstMin": 0.296618017668246,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HmswxSQqe8vnsFDfhXP1fRgk9Y6JPV6DmRSfo9Jrpump",
+   "outcome": "winner",
+   "top1": 0.465945575597223,
+   "top5": 0.731001751577748,
+   "creator": 0.261739887955715,
+   "firstMin": 0.547947196506646,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "411LXWDzKNkondTS2tnA5h1j57AeuDtSzFAyEvaHpump",
+   "outcome": "neither",
+   "top1": 0.013619162821846,
+   "top5": 0.064020739768224,
+   "creator": 0,
+   "firstMin": 1.71055711008858,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3RrPuMA5mhw1jc1PeX6YeKpVyeEhswCk3mEcutFjpump",
+   "outcome": "winner",
+   "top1": 0.016635138894978,
+   "top5": 0.071704953025405,
+   "creator": 0,
+   "firstMin": 2.102011107596316,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "g1WpBUrEejVMPnjgT1U7P19m7jhEXLobw17dkGspump",
+   "outcome": "winner",
+   "top1": 0.662567105522496,
+   "top5": 0.773333479613791,
+   "creator": 0.087632055834455,
+   "firstMin": 0.820834602731112,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EXxLSrcNov22pfaNDSSwVsdnwPLXjJtj91NJjJizoVr",
+   "outcome": "winner",
+   "top1": 0.507429883524175,
+   "top5": 0.756359321602354,
+   "creator": 0.235099097701169,
+   "firstMin": 0.295297489846103,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d",
+   "outcome": "winner",
+   "top1": 0.620558285957239,
+   "top5": 0.760725495601274,
+   "creator": 0.129937405274326,
+   "firstMin": 0.279261122882437,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7kXjSTjQH9JygCN3jFeiLRVs6PuFqjtJ9iCTtTP5pump",
+   "outcome": "early",
+   "top1": 0.2695409311741,
+   "top5": 0.756759562242153,
+   "creator": 0.253554189907966,
+   "firstMin": 0.278473931838832,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9rwet8nRxs5EzxCj83SK7G2KHUVjGhi8fq4ogaMEgC8r",
+   "outcome": "winner",
+   "top1": 0.601983393132359,
+   "top5": 0.760473762801231,
+   "creator": 0.130757335887869,
+   "firstMin": 0.26756520470997,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump",
+   "outcome": "winner",
+   "top1": 0.268999587424934,
+   "top5": 0.756389191749827,
+   "creator": 0.243754189907966,
+   "firstMin": 0.273508837095386,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8tMCq4vGxpy75j833vWkksUhnrWYtNYfMhHhJK1Qpump",
+   "outcome": "early",
+   "top1": 0.26388385628604,
+   "top5": 0.758400714881585,
+   "creator": 0.263754189907966,
+   "firstMin": 0.440244921880977,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7VQZKqG6GqttfzFUwwvvbQ6FEQaR7DUXxShCCy4spump",
+   "outcome": "winner",
+   "top1": 0.008982927006584,
+   "top5": 0.03703342564703,
+   "creator": 0,
+   "firstMin": 2.011516541371229,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DsDwxEfECELV7aMUqG5JK6roFhmSaBhNpcFWkx4Mpump",
+   "outcome": "early",
+   "top1": 0.415916106992648,
+   "top5": 0.75203926333141,
+   "creator": 0.151400254443297,
+   "firstMin": 0.163744566618718,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9ExMkWwRumZ4kXpk68E2RJYbdUVx1dKTxLA6AQb5pump",
+   "outcome": "winner",
+   "top1": 0.323152088223706,
+   "top5": 0.748311508310384,
+   "creator": 0.151400254443297,
+   "firstMin": 0.502942388858004,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "8RMbtppnnun2Wqm4nqeYdTB8zHTPBprAQyFAobphpump",
+   "outcome": "early",
+   "top1": 0.064112003935236,
+   "top5": 0.206642955093358,
+   "creator": 0.02,
+   "firstMin": 1.317984291170555,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DMTKgX4W4GJeMoig1McALavSBTLgQSE2EcbZyQ6Wpump",
+   "outcome": "winner",
+   "top1": 0.024878890470177,
+   "top5": 0.096296617409657,
+   "creator": 0,
+   "firstMin": 1.932781972558239,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "BBDCDbeXyMAqBtkTQhXe2HvLnruubxWorXs1nq536HyM",
+   "outcome": "early",
+   "top1": 0.626612598411214,
+   "top5": 0.760001936344,
+   "creator": 0.130060606060606,
+   "firstMin": 0.265529859693289,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "CcwepnZ7w2kab4y1WZx6NcC25qDXWApZ2tvgm6WBpump",
+   "outcome": "early",
+   "top1": 0.021853239347186,
+   "top5": 0.094829753200768,
+   "creator": 0,
+   "firstMin": 1.864268924499022,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "G6XCxUKbozgzRLf7VLny2QdX7W1bX4b4ye85PH6kk2k1",
+   "outcome": "early",
+   "top1": 0.591671134385572,
+   "top5": 0.759574179126469,
+   "creator": 0.130675491679274,
+   "firstMin": 0.270841537877189,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "1mdcKCeSEzqcCkW4fryAvjtqBiqTS5S8d43JAApW3P3",
+   "outcome": "winner",
+   "top1": 0.614769528632469,
+   "top5": 0.76745298988391,
+   "creator": 0.130880040322581,
+   "firstMin": 0.941868351674606,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "A4AYKfoECzXuhtxKuG34iEvDYQgBMp6ErsoGsNhLpump",
+   "outcome": "winner",
+   "top1": 0.023602928642343,
+   "top5": 0.099066755933608,
+   "creator": 0,
+   "firstMin": 1.596521136058603,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "86LrvCxQaJwKnLUXr3EH9yRkrRbvPtHdZTv1wBLMqSGt",
+   "outcome": "winner",
+   "top1": 0.470035374210012,
+   "top5": 0.756387542860987,
+   "creator": 0.261760080645161,
+   "firstMin": 0.268980863043083,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "AWjVb28aY89UUNJ9XeNCUyknBgbCXRy8kmBdxmpipump",
+   "outcome": "winner",
+   "top1": 0.263754189907966,
+   "top5": 0.754910001603387,
+   "creator": 0.263754189907966,
+   "firstMin": 0.539254627915706,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+   "outcome": "winner",
+   "top1": 0.755523639981772,
+   "top5": 0.766616714594098,
+   "creator": 0,
+   "firstMin": 1.043433445410564,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84",
+   "outcome": "winner",
+   "top1": 0.729050983215269,
+   "top5": 0.766058662833509,
+   "creator": 0,
+   "firstMin": 0.272538256906083,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "GU3yjJy9ugMWkJAGaiPeN1PwnrH6W3XBdxXXw1LGg2fd",
+   "outcome": "winner",
+   "top1": 0.452938247681183,
+   "top5": 0.747665629999128,
+   "creator": 0.261760080645161,
+   "firstMin": 0.270582223628713,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5YdaGokuUeXsa7nkjZXbvfoxxpQHUiUW3q9gsrFfpump",
+   "outcome": "winner",
+   "top1": 0.030090303629976,
+   "top5": 0.106431372440163,
+   "creator": 0,
+   "firstMin": 1.061908462857569,
+   "gap": 0.003978279796358,
+   "approx": []
+  },
+  {
+   "mint": "U7gVWCsPjTPGM2JB7HPQQay4B9dUu5bSJ4s4MwjpLqV",
+   "outcome": "winner",
+   "top1": 0.629757375708871,
+   "top5": 0.762821023239052,
+   "creator": 0.130880040322581,
+   "firstMin": 0.330784500547974,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "7rBnpL5RwqKp1HFMwwMQHQsdmyeKrJVLzaYGqSNypump",
+   "outcome": "winner",
+   "top1": 0.052098510676419,
+   "top5": 0.176640870474614,
+   "creator": 0.01737651816691,
+   "firstMin": 0.384019820093616,
+   "gap": 0.000001036635675,
+   "approx": []
+  },
+  {
+   "mint": "Db2zjK5WWth5tFRc9jhV9WGGLGV2tUcH8w8yRvQbpump",
+   "outcome": "neither",
+   "top1": 0.083602433471798,
+   "top5": 0.32400633038942,
+   "creator": 0.004686615411858,
+   "firstMin": 1.55823288993043,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "BNiw3Dd6D5b6bcyimAwQXMMmw8cjy8z2FGZB1K6DdpA",
+   "outcome": "winner",
+   "top1": 0.451886350702082,
+   "top5": 0.74967240534927,
+   "creator": 0.261760080645161,
+   "firstMin": 0.26843284331661,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "H4a58Ka9aGyaKVH9DUymUTHvBvWNfZik9tkFnXfFeVoh",
+   "outcome": "winner",
+   "top1": 0.627638673885174,
+   "top5": 0.760847770378834,
+   "creator": 0.130880040322581,
+   "firstMin": 0.287059716770978,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9mCfZnGk4zBqJUSFejLYohq4eL7tQAEsTzU6ynVPouyU",
+   "outcome": "early",
+   "top1": 0.693408111766919,
+   "top5": 0.761187626928553,
+   "creator": 0.065440020161291,
+   "firstMin": 0.272784583158776,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "69AfuCfRYidxyRSuivN4exSSTSjRsyGXUgUdpqhAkUyS",
+   "outcome": "winner",
+   "top1": 0.670721282627337,
+   "top5": 0.75580668385987,
+   "creator": 0.06389499746064,
+   "firstMin": 0.29065823332291,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "9ydgW9SJ74KJgaLgQrAGgLgLuajMhbnjA4tuUMZQdPUn",
+   "outcome": "winner",
+   "top1": 0.654345675088347,
+   "top5": 0.750385141588925,
+   "creator": 0.06389499746064,
+   "firstMin": 0.288107719190906,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "J9zeTTPACNSKqQA5gWkvFs46HJU7Mikuua9UjhTpump",
+   "outcome": "winner",
+   "top1": 0.013287063455499,
+   "top5": 0.047557417185496,
+   "creator": 0,
+   "firstMin": 2.172898175871853,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "DYGBkaoqik7AhtRQpM9Vr2etg7zFsBNGHCyM4rgmpump",
+   "outcome": "winner",
+   "top1": 0.026745628242394,
+   "top5": 0.074940617035395,
+   "creator": 0,
+   "firstMin": 1.898781586873977,
+   "gap": 0,
+   "approx": []
+  },
+  {
+   "mint": "5eQCktu499Fh2CXw8NZUUQ82Ktu1h1LwjuNXMgXHpump",
+   "outcome": "winner",
+   "top1": 0.024106226495861,
+   "top5": 0.102680019738464,
+   "creator": 0,
+   "firstMin": 1.518243363882172,
+   "gap": 0.006439467734561,
+   "approx": []
+  }
+ ]
+}
