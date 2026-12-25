@@ -125,10 +125,13 @@ class CoinStore implements TradeSource {
     if (b >= this.G) out.push({ addr: this.pool, a: Math.max(a, this.G), b });
     return out;
   }
+  /** A migration seen in fetched data while no pool is known: the coin must be redone with this pool. */
+  migrateSeen: { pool: string | null; G: number } | null = null;
   private dec(txs: any[]) {
     const ts: Trade[] = [];
     for (const tx of txs) {
       const d = decodeTx(tx, this.mint, this.pool);
+      if (d.migrate && !this.pool && !this.migrateSeen?.pool) this.migrateSeen = { pool: poolFromMigrate(tx, this.mint, this.curve), G: tx.blockTime };
       ts.push(...d.trades);
       for (const l of d.liq) if (!this.liq.some((x) => x.slot === l.slot && x.kind === l.kind)) this.liq.push(l);
     }
@@ -254,8 +257,24 @@ async function findPool(curve: string, mint: string, hint: number | null, S: num
     }
     return null;
   };
+  // forward search in pages of 1,000 over a window (busy curves can hold over 1,000 transactions a minute)
+  const scan = async (gte: number, lte: number, pages: number) => {
+    let token: string | null = null;
+    for (let i = 0; i < pages; i++) {
+      const r = await gtfa(curve, { transactionDetails: 'full', sortOrder: 'asc', limit: 1000, filters: { blockTime: { gte: Math.floor(gte), lte: Math.ceil(lte) }, status: 'succeeded' }, ...(token ? { paginationToken: token } : {}) });
+      for (const tx of r.data) {
+        if (!decodeTx(tx, mint, null).migrate) continue;
+        const p = poolFromMigrate(tx, mint, curve);
+        if (p) return { pool: p, G: tx.blockTime as number };
+      }
+      token = r.token;
+      if (!token || !r.data.length) break;
+    }
+    return null;
+  };
   if (hint !== null) {
-    const x = await tryAround(Math.floor(hint) + 120);
+    // the migration always precedes the first post-graduation snapshot: search back from just after it first
+    const x = (await tryAround(Math.floor(hint) + 2)) ?? (await scan(hint - 120, hint + 2, 3)) ?? (await tryAround(Math.floor(hint) + 120));
     if (x) return { ...x, how: 'migrate transaction near first post-graduation snapshot' };
   }
   // no post-graduation snapshot: check whether the curve migrated before the 24 h window ended
@@ -374,6 +393,16 @@ export async function runCoin(s: Sig, meta: { curve: string | null; gradHint: nu
     credits: totalCredits() - c0,
     seconds: (Date.now() - t0) / 1000,
   };
+  if (!fp.pool && store.migrateSeen) {
+    // safety net: the pool lookup missed a migration that the fetched data shows; redo the coin with that pool
+    if (!store.migrateSeen.pool) return { mint: s.mint, day: s.day, error: 'migration seen but pool not identified', credits: totalCredits() - c0 };
+    const cache = JSON.parse(readFileSync(POOLS, 'utf8'));
+    cache[s.mint] = { pool: store.migrateSeen.pool, G: store.migrateSeen.G, how: 'migrate transaction seen in fetched trades (lookup retry)' };
+    writeFileSync(POOLS, JSON.stringify(cache));
+    const again: any = await runCoin(s, meta);
+    again.credits += totalCredits() - c0 - again.credits;
+    return again;
+  }
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(path.join(CACHE, `${s.mint}.json`), JSON.stringify(out));
   writeFileSync(path.join(CACHE, `${s.mint}.trades.json`), JSON.stringify(store.trades.map((t) => [t.slot, t.ti, t.k, t.bt, t.buy, +t.sol.toFixed(6), t.price, t.pool])));
