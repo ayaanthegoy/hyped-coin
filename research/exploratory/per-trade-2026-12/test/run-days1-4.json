@@ -1,0 +1,1063 @@
+{
+ "tag": "days1-4",
+ "at": "2026-12-25T01:01:32.525Z",
+ "totalCreditsAfter": 309757,
+ "coins": [
+  {
+   "mint": "8e8DXn3NVWjgRsZwASp6u46ANii6BVuRLNUggvugpump",
+   "day": 1,
+   "credits": 3100,
+   "busy": [
+    "A capped at 30000 txs; covered to S+564 s"
+   ],
+   "trades": 6228,
+   "txs": 30651,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 39.364
+  },
+  {
+   "mint": "5NTbeeaoSBGLV4uNqTnzfXKj1FXD1iK8C9Z2U7D8pump",
+   "day": 1,
+   "credits": 1100,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "6xGKtCmEKgAWhBSSdj6cUprhRdA2tZgusnT1DhHSpump",
+   "day": 1,
+   "credits": 1840,
+   "busy": [],
+   "trades": 9625,
+   "txs": 17644,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 35.045
+  },
+  {
+   "mint": "DD66NfqpCKwAL6Jv4U3gFhNSEipvPHrigbdeBPDupump",
+   "day": 1,
+   "credits": 1380,
+   "busy": [],
+   "trades": 1797,
+   "txs": 13273,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 13.572
+  },
+  {
+   "mint": "7gWgxwfcHjx834ghhk3oEHew8zmmD1NHcScyntqYpump",
+   "day": 2,
+   "credits": 1330,
+   "busy": [],
+   "trades": 1696,
+   "txs": 12760,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 13.8
+  },
+  {
+   "mint": "GhJCiWDowges3xtxkGBADLXLTWYNj5zcQEVxcKkfpump",
+   "day": 2,
+   "credits": 90,
+   "busy": [],
+   "trades": 280,
+   "txs": 681,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.659
+  },
+  {
+   "mint": "H3tpNauqgCykJBwZ7ERwh1mCFhSw3uKGS2AkAYJkpump",
+   "day": 2,
+   "credits": 3310,
+   "busy": [
+    "A capped at 30000 txs; covered to S+212 s"
+   ],
+   "trades": 4104,
+   "txs": 32711,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 29.572
+  },
+  {
+   "mint": "35okTutEFZt1wRTqcjAhb9LR3UEhP1emSXdF355Ypump",
+   "day": 2,
+   "credits": 880,
+   "busy": [],
+   "trades": 6101,
+   "txs": 7704,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 21.182
+  },
+  {
+   "mint": "4vo6eBFAdBiKzN8DDURzVDcphyuTs8cf7KbJv5mtpump",
+   "day": 2,
+   "credits": 850,
+   "busy": [],
+   "trades": 5657,
+   "txs": 7541,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 18.164
+  },
+  {
+   "mint": "HFfjpKLH61MyURTRLRGNkWqMN8gWsPLUFGXnYhigTnRW",
+   "day": 2,
+   "credits": 80,
+   "busy": [],
+   "trades": 70,
+   "txs": 570,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.288
+  },
+  {
+   "mint": "HtSgYxr7cyuQQLR8wUU3eQbZMb58Tc5tQqVtv86FCft1",
+   "day": 2,
+   "credits": 950,
+   "busy": [],
+   "trades": 7268,
+   "txs": 8437,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 24.622
+  },
+  {
+   "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+   "day": 2,
+   "credits": 3280,
+   "busy": [],
+   "trades": 16303,
+   "txs": 30932,
+   "stretches": 10,
+   "approx": 0,
+   "seconds": 76.018
+  },
+  {
+   "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+   "day": 2,
+   "credits": 2810,
+   "busy": [],
+   "trades": 14893,
+   "txs": 27037,
+   "stretches": 6,
+   "approx": 0,
+   "seconds": 61.042
+  },
+  {
+   "mint": "JDC7S7ums8wPLiTBZwQ3VYcs5fxLqGUTyJbHScYjpump",
+   "day": 2,
+   "credits": 1930,
+   "busy": [],
+   "trades": 9589,
+   "txs": 18584,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 36.202
+  },
+  {
+   "mint": "DX3QqVABKPbDNesa9CEZFdY1CQyRaNLkUAm7B81qpump",
+   "day": 2,
+   "credits": 2140,
+   "busy": [],
+   "trades": 10686,
+   "txs": 20331,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 38.95
+  },
+  {
+   "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+   "day": 2,
+   "credits": 3630,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "AkRkohmmQf5PqW3uB1Y9Tgknq3yw5oXUJ1qMP4QFpump",
+   "day": 2,
+   "credits": 90,
+   "busy": [],
+   "trades": 281,
+   "txs": 697,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 3.067
+  },
+  {
+   "mint": "95nhiZKPBFQMUucPucoGPhHCpinL26dUbAVwqEbLHHMw",
+   "day": 2,
+   "credits": 740,
+   "busy": [],
+   "trades": 5345,
+   "txs": 6432,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 23.591
+  },
+  {
+   "mint": "2A1HpuLtwfcUM5NJRLFz17J2xa1mxShDa6HPDtp3URSo",
+   "day": 2,
+   "credits": 810,
+   "busy": [],
+   "trades": 7497,
+   "txs": 7637,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 21.544
+  },
+  {
+   "mint": "EWFutp6qWkkuuc1c9NknBYjapp2mTF4dbAmDYheTpump",
+   "day": 2,
+   "credits": 1540,
+   "busy": [],
+   "trades": 7983,
+   "txs": 14894,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 29.15
+  },
+  {
+   "mint": "6wEE8UB1LpAg9Ps1GozqHzDj2pJ5LbwqG2tdXh71pump",
+   "day": 2,
+   "credits": 1580,
+   "busy": [],
+   "trades": 9495,
+   "txs": 15217,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 26.241
+  },
+  {
+   "mint": "6o51YeHtwfvWNiEwLCU7yTV4bKs8uK2oSjWHEniLVdpk",
+   "day": 2,
+   "credits": 1840,
+   "busy": [],
+   "trades": 16385,
+   "txs": 17365,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 48.858
+  },
+  {
+   "mint": "yD5xQkvWtYitHKVFZS8gjmBoQNCTjQDsVST6dkmpump",
+   "day": 2,
+   "credits": 1500,
+   "busy": [],
+   "trades": 11209,
+   "txs": 14315,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 27.521
+  },
+  {
+   "mint": "5DiCQSVHdXPLUW2DpPKc9pVrX93mxzC4Jxo8Hq7tpump",
+   "day": 2,
+   "credits": 1380,
+   "busy": [],
+   "trades": 7560,
+   "txs": 10937,
+   "stretches": 13,
+   "approx": 0,
+   "seconds": 29.689
+  },
+  {
+   "mint": "6vmi7ky4GDkTCR21xX2UdER9GsCn56jSkbxWgr3Dpump",
+   "day": 2,
+   "credits": 1290,
+   "busy": [],
+   "trades": 5540,
+   "txs": 12511,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 17.853
+  },
+  {
+   "mint": "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+   "day": 2,
+   "credits": 2060,
+   "busy": [],
+   "trades": 9695,
+   "txs": 19225,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 34.149
+  },
+  {
+   "mint": "7Rka5CVTq5X5nV3B1SBB7V5jHo6menjmB6Xfec11pump",
+   "day": 2,
+   "credits": 1980,
+   "busy": [],
+   "trades": 9387,
+   "txs": 18850,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 29.195
+  },
+  {
+   "mint": "83GbLBNNFALy5aNjAxuDQnF1yfzDmQj7ZcU2fVkCLpBS",
+   "day": 2,
+   "credits": 130,
+   "busy": [],
+   "trades": 283,
+   "txs": 846,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 3.474
+  },
+  {
+   "mint": "GZ1TSdegAsWxKuA8954CDSVxkjeUy3Kvgvn3KJzBpump",
+   "day": 2,
+   "credits": 290,
+   "busy": [],
+   "trades": 1149,
+   "txs": 2595,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 6.769
+  },
+  {
+   "mint": "BaBU8t6tN259EchLca81jmn9cGX6W4UMfgwJhWtkNepz",
+   "day": 2,
+   "credits": 1090,
+   "busy": [],
+   "trades": 7593,
+   "txs": 10077,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 28.053
+  },
+  {
+   "mint": "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+   "day": 2,
+   "credits": 910,
+   "busy": [],
+   "trades": 8526,
+   "txs": 8564,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 19.749
+  },
+  {
+   "mint": "8ki1fsyKaYMJ3Jw7XeRQEpqJjssdGJ6u1Ce3WhiLi8ar",
+   "day": 2,
+   "credits": 1970,
+   "busy": [],
+   "trades": 9956,
+   "txs": 13593,
+   "stretches": 41,
+   "approx": 0,
+   "seconds": 49.593
+  },
+  {
+   "mint": "Dw1foDNBcXqEvuKQHgcWvYQzVS4c9B4exUz9PHiGpump",
+   "day": 2,
+   "credits": 230,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "4yNUMgVTynWHa2RTMEA2KjzhNJr37AP3yRqNtSPb9cdv",
+   "day": 2,
+   "credits": 1210,
+   "busy": [],
+   "trades": 9522,
+   "txs": 11084,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 29.002
+  },
+  {
+   "mint": "ATW3yh9si383scZCxP2vhCHqAsP4QHej5VktcNXisSbf",
+   "day": 2,
+   "credits": 410,
+   "busy": [],
+   "trades": 2925,
+   "txs": 3466,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 17.744
+  },
+  {
+   "mint": "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+   "day": 2,
+   "credits": 1980,
+   "busy": [],
+   "trades": 11843,
+   "txs": 18989,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 33.301
+  },
+  {
+   "mint": "FKTx9uZhS5qxSnsMzYwu7RXRmAx58cPsgS5Bjc2fpump",
+   "day": 2,
+   "credits": 4470,
+   "busy": [
+    "A capped at 30000 txs; covered to S+487 s"
+   ],
+   "cached": true
+  },
+  {
+   "mint": "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+   "day": 2,
+   "credits": 1010,
+   "busy": [],
+   "trades": 7128,
+   "txs": 8907,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 24.952
+  },
+  {
+   "mint": "EuiFuPoTF7XCxXQWTEu9r5Bhc3PoRD7fjwTvjqb422rK",
+   "day": 2,
+   "credits": 70,
+   "busy": [],
+   "trades": 96,
+   "txs": 554,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.674
+  },
+  {
+   "mint": "HBEd1URbukUqNE7s4vfHKvxDm4CRikHLRU6FBE4Hpump",
+   "day": 2,
+   "credits": 1370,
+   "busy": [],
+   "trades": 9095,
+   "txs": 12782,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 32.316
+  },
+  {
+   "mint": "GM7s4PENYYLokvoHhzaeCetKvycE8LQKK56iyBPZ7MnM",
+   "day": 2,
+   "credits": 840,
+   "busy": [],
+   "trades": 2175,
+   "txs": 7986,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 11.297
+  },
+  {
+   "mint": "DarJJyTSYj7QDPWTUJnP45EuEuM5RrAQCEFUK9d1pump",
+   "day": 2,
+   "credits": 1250,
+   "busy": [],
+   "trades": 5029,
+   "txs": 12093,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 15.891
+  },
+  {
+   "mint": "8k8BzUcdg6djdx1fXWaAugCeiQfr7iQP82bJp7JL5bdi",
+   "day": 2,
+   "credits": 690,
+   "busy": [],
+   "trades": 5821,
+   "txs": 6205,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 18.345
+  },
+  {
+   "mint": "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+   "day": 2,
+   "credits": 900,
+   "busy": [],
+   "trades": 6296,
+   "txs": 7004,
+   "stretches": 9,
+   "approx": 0,
+   "seconds": 25.129
+  },
+  {
+   "mint": "DDLfkTpoHxWjQkWLNNgErVaoPKGs9LJudMSDyes5PWFH",
+   "day": 2,
+   "credits": 2760,
+   "busy": [],
+   "trades": 20545,
+   "txs": 26220,
+   "stretches": 8,
+   "approx": 0,
+   "seconds": 67.223
+  },
+  {
+   "mint": "7Ezx5iLbHJVZVRb9U1zRvw5DS1Y8JAD1PZpp8wVppump",
+   "day": 2,
+   "credits": 2300,
+   "busy": [],
+   "trades": 8851,
+   "txs": 21761,
+   "stretches": 5,
+   "approx": 0,
+   "seconds": 40.629
+  },
+  {
+   "mint": "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+   "day": 2,
+   "credits": 3640,
+   "busy": [],
+   "trades": 9908,
+   "txs": 33472,
+   "stretches": 14,
+   "approx": 0,
+   "seconds": 65.205
+  },
+  {
+   "mint": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+   "day": 2,
+   "credits": 2790,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "3kLqEBFKHDM9itGypeVAKhSEuVHZiz4t64EQckxEpump",
+   "day": 2,
+   "credits": 880,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "DvYoq2gQxY2ABDzrKgYhCnRh7TgtkKLDVxgF5dTCpump",
+   "day": 2,
+   "credits": 3220,
+   "busy": [
+    "A capped at 30000 txs; covered to S+328 s"
+   ],
+   "trades": 4595,
+   "txs": 31819,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 28.761
+  },
+  {
+   "mint": "GLvYzmAPQn6C8qpUtBDDxew3Ee7vKmKC9GSduTyg3TXv",
+   "day": 3,
+   "credits": 3180,
+   "busy": [],
+   "trades": 58,
+   "txs": 21659,
+   "stretches": 103,
+   "approx": 0,
+   "seconds": 65.095
+  },
+  {
+   "mint": "7Cdd2tJ6GW28iLYNUEEfq1akEcZfgZgcvd9PqUGepump",
+   "day": 3,
+   "credits": 80,
+   "busy": [],
+   "trades": 150,
+   "txs": 450,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.699
+  },
+  {
+   "mint": "3UWLCwcaLWnUiFe9si4K5AyGevRVhLUtErrRHSBApump",
+   "day": 3,
+   "credits": 3560,
+   "busy": [
+    "A capped at 30000 txs; covered to S+589 s"
+   ],
+   "trades": 4498,
+   "txs": 35153,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 32.117
+  },
+  {
+   "mint": "4MXvVZRo7Xon2REJ5YUYHkbJd4SQYcsXhqZzZjLipump",
+   "day": 3,
+   "credits": 1350,
+   "busy": [],
+   "trades": 6151,
+   "txs": 10787,
+   "stretches": 13,
+   "approx": 0,
+   "seconds": 30.507
+  },
+  {
+   "mint": "3b39rac2djbHRCq1HRJ5gJ7cqg6Lj5212tq4ubD1XHdD",
+   "day": 3,
+   "credits": 1500,
+   "busy": [],
+   "trades": 8437,
+   "txs": 13305,
+   "stretches": 6,
+   "approx": 0,
+   "seconds": 36.056
+  },
+  {
+   "mint": "CCbqNpLVPMWHBgTEm2F8YPKZ8GUyaDesA68E7nKsspFq",
+   "day": 3,
+   "credits": 120,
+   "busy": [],
+   "trades": 268,
+   "txs": 560,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 3.846
+  },
+  {
+   "mint": "Con7iN54WYMP6E6agqU9SC37YN9Eao2y5vVhDjHSVxpc",
+   "day": 3,
+   "credits": 70,
+   "busy": [],
+   "trades": 100,
+   "txs": 466,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.508
+  },
+  {
+   "mint": "4jDFbtrsxabp9abbapS9qnEsBHS3oyhWSjJhG55kpump",
+   "day": 3,
+   "credits": 3250,
+   "busy": [
+    "A capped at 30000 txs; covered to S+271 s"
+   ],
+   "trades": 2978,
+   "txs": 31926,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 28.981
+  },
+  {
+   "mint": "ARjzQgzTnX2K4MvBFpwDdgskJfSndXaF7VL2xmqPbVMY",
+   "day": 3,
+   "credits": 700,
+   "busy": [],
+   "trades": 3563,
+   "txs": 5789,
+   "stretches": 5,
+   "approx": 0,
+   "seconds": 20.204
+  },
+  {
+   "mint": "4h9BcfHfj4ef1n8wukvWfmJZYx5T8z2xDPeJcqQkSEnd",
+   "day": 3,
+   "credits": 1160,
+   "busy": [],
+   "trades": 9109,
+   "txs": 10721,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 25.31
+  },
+  {
+   "mint": "6XaRuN13XbBLYD8QmALK724mtqQ64WHsrMc7t6RBpump",
+   "day": 3,
+   "credits": 530,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "HmswxSQqe8vnsFDfhXP1fRgk9Y6JPV6DmRSfo9Jrpump",
+   "day": 3,
+   "credits": 440,
+   "busy": [],
+   "trades": 3402,
+   "txs": 3732,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 11.462
+  },
+  {
+   "mint": "411LXWDzKNkondTS2tnA5h1j57AeuDtSzFAyEvaHpump",
+   "day": 3,
+   "credits": 1700,
+   "busy": [],
+   "trades": 248,
+   "txs": 7505,
+   "stretches": 104,
+   "approx": 0,
+   "seconds": 51.958
+  },
+  {
+   "mint": "3RrPuMA5mhw1jc1PeX6YeKpVyeEhswCk3mEcutFjpump",
+   "day": 3,
+   "credits": 1570,
+   "busy": [],
+   "trades": 3768,
+   "txs": 15167,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 19.831
+  },
+  {
+   "mint": "g1WpBUrEejVMPnjgT1U7P19m7jhEXLobw17dkGspump",
+   "day": 3,
+   "credits": 630,
+   "busy": [],
+   "trades": 4678,
+   "txs": 5316,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 20.853
+  },
+  {
+   "mint": "EXxLSrcNov22pfaNDSSwVsdnwPLXjJtj91NJjJizoVr",
+   "day": 3,
+   "credits": 1110,
+   "busy": [],
+   "trades": 9047,
+   "txs": 9836,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 26.994
+  },
+  {
+   "mint": "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d",
+   "day": 3,
+   "credits": 850,
+   "busy": [],
+   "trades": 8190,
+   "txs": 7759,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 21.427
+  },
+  {
+   "mint": "7kXjSTjQH9JygCN3jFeiLRVs6PuFqjtJ9iCTtTP5pump",
+   "day": 3,
+   "credits": 750,
+   "busy": [],
+   "trades": 5732,
+   "txs": 6951,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 15.135
+  },
+  {
+   "mint": "9rwet8nRxs5EzxCj83SK7G2KHUVjGhi8fq4ogaMEgC8r",
+   "day": 3,
+   "credits": 580,
+   "busy": [],
+   "trades": 5400,
+   "txs": 5474,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 16.422
+  },
+  {
+   "mint": "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump",
+   "day": 3,
+   "credits": 1810,
+   "busy": [],
+   "trades": 10254,
+   "txs": 17306,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 30.253
+  },
+  {
+   "mint": "8tMCq4vGxpy75j833vWkksUhnrWYtNYfMhHhJK1Qpump",
+   "day": 3,
+   "credits": 490,
+   "busy": [],
+   "trades": 2194,
+   "txs": 4358,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 9.316
+  },
+  {
+   "mint": "7VQZKqG6GqttfzFUwwvvbQ6FEQaR7DUXxShCCy4spump",
+   "day": 4,
+   "credits": 4420,
+   "busy": [
+    "A capped at 30000 txs; covered to S+334 s"
+   ],
+   "trades": 4473,
+   "txs": 43457,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 37.236
+  },
+  {
+   "mint": "DsDwxEfECELV7aMUqG5JK6roFhmSaBhNpcFWkx4Mpump",
+   "day": 4,
+   "credits": 90,
+   "busy": [],
+   "trades": 264,
+   "txs": 659,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.676
+  },
+  {
+   "mint": "9ExMkWwRumZ4kXpk68E2RJYbdUVx1dKTxLA6AQb5pump",
+   "day": 4,
+   "credits": 1990,
+   "busy": [],
+   "trades": 8642,
+   "txs": 18667,
+   "stretches": 6,
+   "approx": 0,
+   "seconds": 33.675
+  },
+  {
+   "mint": "8RMbtppnnun2Wqm4nqeYdTB8zHTPBprAQyFAobphpump",
+   "day": 4,
+   "credits": 960,
+   "busy": [],
+   "trades": 2275,
+   "txs": 9328,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 12.798
+  },
+  {
+   "mint": "DMTKgX4W4GJeMoig1McALavSBTLgQSE2EcbZyQ6Wpump",
+   "day": 4,
+   "credits": 3250,
+   "busy": [
+    "A capped at 30000 txs; covered to S+370 s"
+   ],
+   "trades": 5216,
+   "txs": 32110,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 29.621
+  },
+  {
+   "mint": "BBDCDbeXyMAqBtkTQhXe2HvLnruubxWorXs1nq536HyM",
+   "day": 4,
+   "credits": 370,
+   "busy": [],
+   "trades": 2113,
+   "txs": 3286,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 11.188
+  },
+  {
+   "mint": "CcwepnZ7w2kab4y1WZx6NcC25qDXWApZ2tvgm6WBpump",
+   "day": 4,
+   "credits": 680,
+   "busy": [],
+   "trades": 1237,
+   "txs": 6480,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 9.604
+  },
+  {
+   "mint": "G6XCxUKbozgzRLf7VLny2QdX7W1bX4b4ye85PH6kk2k1",
+   "day": 4,
+   "credits": 100,
+   "busy": [],
+   "trades": 129,
+   "txs": 720,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.481
+  },
+  {
+   "mint": "1mdcKCeSEzqcCkW4fryAvjtqBiqTS5S8d43JAApW3P3",
+   "day": 4,
+   "credits": 930,
+   "busy": [],
+   "trades": 7158,
+   "txs": 8346,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 22.7
+  },
+  {
+   "mint": "A4AYKfoECzXuhtxKuG34iEvDYQgBMp6ErsoGsNhLpump",
+   "day": 4,
+   "credits": 3090,
+   "busy": [
+    "A capped at 30000 txs; covered to S+299 s"
+   ],
+   "trades": 3567,
+   "txs": 30544,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 26.111
+  },
+  {
+   "mint": "86LrvCxQaJwKnLUXr3EH9yRkrRbvPtHdZTv1wBLMqSGt",
+   "day": 4,
+   "credits": 1120,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "AWjVb28aY89UUNJ9XeNCUyknBgbCXRy8kmBdxmpipump",
+   "day": 4,
+   "credits": 1130,
+   "busy": [],
+   "trades": 8309,
+   "txs": 10232,
+   "stretches": 6,
+   "approx": 0,
+   "seconds": 27.964
+  },
+  {
+   "mint": "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+   "day": 4,
+   "credits": 680,
+   "busy": [],
+   "trades": 4869,
+   "txs": 6102,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 18.102
+  },
+  {
+   "mint": "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84",
+   "day": 4,
+   "credits": 1330,
+   "busy": [],
+   "trades": 11633,
+   "txs": 12514,
+   "stretches": 3,
+   "approx": 0,
+   "seconds": 29.929
+  },
+  {
+   "mint": "GU3yjJy9ugMWkJAGaiPeN1PwnrH6W3XBdxXXw1LGg2fd",
+   "day": 4,
+   "credits": 880,
+   "busy": [],
+   "trades": 6743,
+   "txs": 7949,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 19.432
+  },
+  {
+   "mint": "5YdaGokuUeXsa7nkjZXbvfoxxpQHUiUW3q9gsrFfpump",
+   "day": 4,
+   "credits": 1200,
+   "busy": [],
+   "trades": 9162,
+   "txs": 11267,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 24.512
+  },
+  {
+   "mint": "U7gVWCsPjTPGM2JB7HPQQay4B9dUu5bSJ4s4MwjpLqV",
+   "day": 4,
+   "credits": 650,
+   "busy": [],
+   "trades": 5289,
+   "txs": 6087,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 17.123
+  },
+  {
+   "mint": "7rBnpL5RwqKp1HFMwwMQHQsdmyeKrJVLzaYGqSNypump",
+   "day": 4,
+   "credits": 1950,
+   "busy": [],
+   "trades": 3876,
+   "txs": 19187,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 55.471
+  },
+  {
+   "mint": "Db2zjK5WWth5tFRc9jhV9WGGLGV2tUcH8w8yRvQbpump",
+   "day": 4,
+   "credits": 220,
+   "busy": [],
+   "trades": 318,
+   "txs": 488,
+   "stretches": 102,
+   "approx": 0,
+   "seconds": 6.336
+  },
+  {
+   "mint": "BNiw3Dd6D5b6bcyimAwQXMMmw8cjy8z2FGZB1K6DdpA",
+   "day": 4,
+   "credits": 1150,
+   "busy": [],
+   "trades": 7943,
+   "txs": 10496,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 28.667
+  },
+  {
+   "mint": "H4a58Ka9aGyaKVH9DUymUTHvBvWNfZik9tkFnXfFeVoh",
+   "day": 4,
+   "credits": 630,
+   "busy": [],
+   "trades": 5657,
+   "txs": 5627,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 16.458
+  },
+  {
+   "mint": "9mCfZnGk4zBqJUSFejLYohq4eL7tQAEsTzU6ynVPouyU",
+   "day": 4,
+   "credits": 620,
+   "busy": [],
+   "trades": 2648,
+   "txs": 5840,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 12.31
+  },
+  {
+   "mint": "69AfuCfRYidxyRSuivN4exSSTSjRsyGXUgUdpqhAkUyS",
+   "day": 4,
+   "credits": 690,
+   "busy": [],
+   "trades": 6349,
+   "txs": 6372,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 17.007
+  },
+  {
+   "mint": "9ydgW9SJ74KJgaLgQrAGgLgLuajMhbnjA4tuUMZQdPUn",
+   "day": 4,
+   "credits": 190,
+   "busy": [],
+   "trades": 1510,
+   "txs": 1163,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 5.912
+  },
+  {
+   "mint": "J9zeTTPACNSKqQA5gWkvFs46HJU7Mikuua9UjhTpump",
+   "day": 4,
+   "credits": 2810,
+   "busy": [],
+   "trades": 8081,
+   "txs": 27670,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 29.999
+  },
+  {
+   "mint": "DYGBkaoqik7AhtRQpM9Vr2etg7zFsBNGHCyM4rgmpump",
+   "day": 4,
+   "credits": 1270,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "5eQCktu499Fh2CXw8NZUUQ82Ktu1h1LwjuNXMgXHpump",
+   "day": 4,
+   "credits": 950,
+   "busy": [],
+   "cached": true
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "model": "old-TP100-SL60",
+ "rule": "days 1-4, tier 95, high cost, 2 s, tiny-trade filter on, all coins, at least 30 trades, highest average trade; tie -> smaller worst drawdown",
+ "designResult": {
+  "model": "old-TP100-SL60",
+  "speed": 2,
+  "variant": "filter",
+  "subset": "all",
+  "cost": "high",
+  "signals": 98,
+  "trades": 98,
+  "skipped": {},
+  "winRate": 0.6530612244897959,
+  "median": 0.8049999999999999,
+  "mean": 0.256442302276727,
+  "worst10": -0.9309371710601022,
+  "ci": [
+   0.10327946915444203,
+   0.4050101380466733
+  ],
+  "totalStakes": 25.131345623119238,
+  "worstDrawdownStakes": -2.7535693408435478,
+  "exits": {
+   "take-profit": 64,
+   "stop": 30,
+   "24 h": 4
+  },
+  "approxExits": 0,
+  "stopFillAvg": 0.1517640343007859
+ },
+ "eligibleModels": 14,
+ "chosenAt": "2026-12-25T01:02:10.907Z"
+}
