@@ -1,0 +1,281 @@
+{
+ "listSha256": "4bb7c4da3b1bb79131c419274a4d16c298fd8b79957cfde42d997f2bf591b922",
+ "note": "sample = 100 most recent successful transactions up to the wallet’s last Study I crash sale",
+ "wallets": [
+  {
+   "wallet": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+   "crashSells": 10,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 2.37,
+    "otherFeePayers": 7,
+    "txsWhereNotSigner": 2,
+    "plainTransferTxs": 8,
+    "transferCounterparties": 58,
+    "tokensHeld": 7
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "7 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+   "crashSells": 8,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 0.52,
+    "otherFeePayers": 2,
+    "txsWhereNotSigner": 0,
+    "plainTransferTxs": 1,
+    "transferCounterparties": 11,
+    "tokensHeld": 2
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "2 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "8rKv465kyP1Mdjo8cEqR7XLrkGzD2Sp6eyCarKcfHNni",
+   "crashSells": 6,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 2.56,
+    "otherFeePayers": 1,
+    "txsWhereNotSigner": 5,
+    "plainTransferTxs": 27,
+    "transferCounterparties": 148,
+    "tokensHeld": 10
+   },
+   "verdict": "acts like a single wallet with its own key",
+   "flags": []
+  },
+  {
+   "wallet": "4o1UGuTzP33drNgU6C3m1eAe6vog5A9p177azt1HJLNJ",
+   "crashSells": 4,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 23.01,
+    "otherFeePayers": 1,
+    "txsWhereNotSigner": 33,
+    "plainTransferTxs": 13,
+    "transferCounterparties": 71,
+    "tokensHeld": 6
+   },
+   "verdict": "acts like a single wallet with its own key",
+   "flags": []
+  },
+  {
+   "wallet": "9V48d8CRXFEbi8taJDQ7XiiD3jm9FFhL6cein2m1eSiQ",
+   "crashSells": 3,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 25.26,
+    "otherFeePayers": 8,
+    "txsWhereNotSigner": 18,
+    "plainTransferTxs": 25,
+    "transferCounterparties": 214,
+    "tokensHeld": 14
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "8 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+   "crashSells": 3,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 7.21,
+    "otherFeePayers": 6,
+    "txsWhereNotSigner": 10,
+    "plainTransferTxs": 18,
+    "transferCounterparties": 103,
+    "tokensHeld": 9
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "6 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "2t2b4tsmidbt4kShmBpxbBcFPkK1tcS96UNMid7EpDti",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 9.1,
+    "otherFeePayers": 2,
+    "txsWhereNotSigner": 4,
+    "plainTransferTxs": 13,
+    "transferCounterparties": 109,
+    "tokensHeld": 6
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "2 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 0.39,
+    "otherFeePayers": 0,
+    "txsWhereNotSigner": 0,
+    "plainTransferTxs": 20,
+    "transferCounterparties": 20,
+    "tokensHeld": 18
+   },
+   "verdict": "acts like a single wallet with its own key",
+   "flags": []
+  },
+  {
+   "wallet": "3s6FgifSKfMdV1WY9Jw7GWyLixVxhwrfBQhfCy6mk8ut",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 93.23,
+    "otherFeePayers": 10,
+    "txsWhereNotSigner": 11,
+    "plainTransferTxs": 28,
+    "transferCounterparties": 128,
+    "tokensHeld": 10
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "10 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "7ZjfXAvTmVADne9Vs5BjmWa7UAbdfw1Q9iLw77nxU55y",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 1.36,
+    "otherFeePayers": 2,
+    "txsWhereNotSigner": 2,
+    "plainTransferTxs": 14,
+    "transferCounterparties": 59,
+    "tokensHeld": 6
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "2 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "8xtp6yrkyqsup2A19u2WKGxzutMseZ32E5gPZJdFAwVD",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 1.55,
+    "otherFeePayers": 1,
+    "txsWhereNotSigner": 3,
+    "plainTransferTxs": 7,
+    "transferCounterparties": 55,
+    "tokensHeld": 3
+   },
+   "verdict": "acts like a single wallet with its own key",
+   "flags": []
+  },
+  {
+   "wallet": "BQjb7yDeXkQ26jA4T7K7uDxwqcdCGkZUtbDtQd2tj3pq",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 11.91,
+    "otherFeePayers": 1,
+    "txsWhereNotSigner": 22,
+    "plainTransferTxs": 8,
+    "transferCounterparties": 51,
+    "tokensHeld": 3
+   },
+   "verdict": "acts like a single wallet with its own key",
+   "flags": []
+  },
+  {
+   "wallet": "C9jazRAUY1etVLBP1VeutePkUsYBFYGUCcKPax8jrjtw",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 1.06,
+    "otherFeePayers": 2,
+    "txsWhereNotSigner": 3,
+    "plainTransferTxs": 8,
+    "transferCounterparties": 56,
+    "tokensHeld": 3
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "2 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "CPpSPDQmNi6y6FkhryrLCvESytLouV25Y46ZGfhMWfNA",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 5.81,
+    "otherFeePayers": 2,
+    "txsWhereNotSigner": 8,
+    "plainTransferTxs": 19,
+    "transferCounterparties": 120,
+    "tokensHeld": 7
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "2 other accounts paid for transactions it signed"
+   ]
+  },
+  {
+   "wallet": "Htv1UGW3W4v7izkVdi6nykq8gRe5WD9cwpoSLUCEoNBe",
+   "crashSells": 2,
+   "ordinaryKey": true,
+   "crashSalesPaidByOther": 0,
+   "sample": {
+    "txs": 100,
+    "hours": 153.98,
+    "otherFeePayers": 21,
+    "txsWhereNotSigner": 22,
+    "plainTransferTxs": 49,
+    "transferCounterparties": 273,
+    "tokensHeld": 19
+   },
+   "verdict": "possibly shared (exchange, shared trading service or bot used by many people): not treated as one person",
+   "flags": [
+    "21 other accounts paid for transactions it signed"
+   ]
+  }
+ ]
+}

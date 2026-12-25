@@ -4,6 +4,7 @@
  *   --mode test   : the committed choice, once, on days 5-8 (previously seen, not a clean test)
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -215,14 +216,14 @@ function part1(rows: Row[], all: Row[]) {
   return { rows: out, repeat: [...sellers].filter(([, m]) => m.length > 1).map(([s, m]) => ({ seller: s, coins: m })), senderIsAnotherSeller: senderSellers.map((x) => ({ mint: x.mint, sender: x.sender })) };
 }
 
-function part1Md(p: ReturnType<typeof part1>) {
+function part1Md(p: ReturnType<typeof part1>, label = 'days 1–4', total = 98) {
   const r = p.rows.filter((x) => x.seller);
   const n = r.length;
   const cnt = (f: (x: any) => boolean) => r.filter(f).length;
   const med = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] : null);
   const L = [
-    `## Part 1: who made the crash sell (days 1–4)`, '',
-    `${p.rows.length} of 98 coins had a single transaction that cut the price by at least half the entry price; ${n} have an identified seller.`, '',
+    `## Part 1: who made the crash sell (${label})`, '',
+    `${p.rows.length} of ${total} coins had a single transaction that cut the price by at least half the entry price; ${n} have an identified seller.`, '',
     '| | Coins |', '|---|---|',
     ...['creator', 'first-minute buy', 'later buy', 'transfer', 'unknown'].map((k) => `| Seller got its tokens mainly by: ${k === 'transfer' ? 'sent from another wallet' : k} | ${cnt((x) => x.how === k)} |`),
     `| Seller held tokens at the signal | ${cnt((x) => x.heldAtS)} |`,
@@ -250,6 +251,43 @@ function part1Md(p: ReturnType<typeof part1>) {
   const d14 = rows.filter((r) => r.coin.half === '1-4');
   const d58 = rows.filter((r) => r.coin.half === '5-8');
   const choiceF = path.join(HERE, 'choice.json');
+  if (mode === 'sellers') {
+    // 25 Dec: days 5-8 crash sellers (same method) and the fixed list of repeat crash wallets (README.md, today 1-3)
+    const listF = path.join(HERE, 'repeat-wallets.json');
+    if (existsSync(listF)) throw new Error('repeat-wallets.json exists: the list is fixed');
+    const p14 = part1(d14, rows), p58 = part1(d58, rows);
+    const s14 = new Map<string, string[]>();
+    for (const x of p14.rows) if (x.seller) s14.set(x.seller, [...(s14.get(x.seller) ?? []), x.mint]);
+    const again = p58.rows.filter((x) => x.seller && s14.has(x.seller));
+    const all = [...p14.rows.map((x) => ({ ...x, half: '1-4' })), ...p58.rows.map((x) => ({ ...x, half: '5-8' }))].filter((x) => x.seller);
+    const by = new Map<string, any[]>();
+    for (const x of all) by.set(x.seller, [...(by.get(x.seller) ?? []), x]);
+    const list = [...by]
+      .filter(([, xs]) => xs.length >= 2)
+      .map(([w, xs]) => ({ wallet: w, crashSells: xs.length, coins: xs.map((x) => ({ mint: x.mint, half: x.half, day: x.day, shareAtSignal: +x.shareAtS.toFixed(6), soldInCrash: +x.sold.toFixed(6), how: x.how })) }))
+      .sort((a, b) => b.crashSells - a.crashSells || (a.wallet < b.wallet ? -1 : 1));
+    const body = JSON.stringify({ definition: 'wallets that made the crash sell (RULES.md Part 1) in 2 or more Study I tier-95 coins, days 1-8; fixed on 25 Dec 2026, never added to', created: '2026-12-25', wallets: list }, null, 1) + '\n';
+    writeFileSync(listF, body);
+    const sha = createHash('sha256').update(body).digest('hex');
+    writeFileSync(path.join(HERE, 'repeat-wallets.sha256'), `${sha}  repeat-wallets.json\n`);
+    writeFileSync(path.join(HERE, 'results-sellers-days5-8.json'), JSON.stringify({ part1: p58, sellersAlsoOnDays1to4: again.map((x) => ({ mint: x.mint, seller: x.seller, days1to4Coins: s14.get(x.seller)!.length })) }, null, 1));
+    const wl = new Set(again.map((x) => x.seller));
+    const L = [
+      '# EXPLORATORY crash sellers, days 5–8 (same method as days 1–4), and the fixed repeat-wallet list', '', `Generated ${new Date().toISOString()}. Rules: RULES.md Part 1; plan: README.md.`, '',
+      ...part1Md(p58, 'days 5–8', d58.length),
+      '## Days 5–8 sellers who had already made a crash sell on days 1–4', '',
+      `${again.length} of ${p58.rows.filter((x) => x.seller).length} days 5–8 crash sales were made by ${wl.size} wallet(s) that had already made a crash sell on days 1–4.`, '',
+      ...(again.length ? ['| Wallet | Days 5–8 crash sells | Days 1–4 crash sells |', '|---|---|---|', ...[...wl].map((w) => `| ${w} | ${again.filter((x) => x.seller === w).length} | ${s14.get(w)!.length} |`), ''] : []),
+      '## Fixed list of repeat crash wallets (2 or more Study I tier-95 coins)', '',
+      `${list.length} wallets, ${list.reduce((s, x) => s + x.crashSells, 0)} crash sells. SHA-256 of repeat-wallets.json: \`${sha}\`.`, '',
+      '| Wallet | Crash sells | Days 1–4 | Days 5–8 | Median share held at the signal |', '|---|---|---|---|---|',
+      ...list.map((x) => { const sh = x.coins.map((c) => c.shareAtSignal).sort((a, b) => a - b); return `| ${x.wallet} | ${x.crashSells} | ${x.coins.filter((c) => c.half === '1-4').length} | ${x.coins.filter((c) => c.half === '5-8').length} | ${pct(sh[Math.floor(sh.length / 2)])} |`; }),
+      '',
+    ];
+    writeFileSync(path.join(HERE, 'results-sellers-days5-8.md'), L.join('\n') + '\n');
+    console.log(`list: ${list.length} wallets; sha256 ${sha}`);
+    return;
+  }
   if (mode === 'check') {
     // data quality only: no outcomes, no rules
     console.log(dataLines(rows).slice(1).join('\n'));

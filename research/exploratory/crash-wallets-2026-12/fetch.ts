@@ -155,7 +155,7 @@ async function main() {
     return;
   }
   if (mode === '--crash') {
-    for (const c of coins.filter((x) => x.half === '1-4')) {
+    for (const c of coins) {
       const f = path.join(CACHE, `${c.mint}.crash.json`);
       if (existsSync(f)) continue;
       const x = findCrash(c.mint);
@@ -180,7 +180,7 @@ async function main() {
       const { owners } = balancesAt(pre.txs, c.S, [c.curve, c.pool]);
       for (const [, o] of [...owners].sort((a, b) => b[1].bal - a[1].bal).slice(0, 5)) for (const acc of o.accounts) want.set(acc, { mint: c.mint, to: c.S, created: c.created });
       const cf = path.join(CACHE, `${c.mint}.crash.json`);
-      if (c.half !== '1-4' || !existsSync(cf)) continue;
+      if (!existsSync(cf)) continue;
       const cr = JSON.parse(readFileSync(cf, 'utf8')).crash;
       if (!cr) continue;
       const seller = sellerOf(cr.tx, [c.curve, c.pool]);

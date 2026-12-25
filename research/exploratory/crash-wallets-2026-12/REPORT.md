@@ -68,6 +68,14 @@ accepted test's −60% stop came before its +100% take-profit.
 - Every cut-off and candidate on days 1–4 is in [results-design.md](results-design.md). None had an early-crash rate
   clearly above the 30.6% base rate.
 
+## Days 5–8 sellers and the fixed repeat-wallet list (added 25 Dec)
+
+On days 5–8, 74 of 103 coins had a one-transaction crash. 11 of those crash sales were made by 8 wallets that had
+already made one on days 1–4. 15 wallets made the crash sell in 2 or more Study I tier-95 coins (52 sales in all).
+They are frozen in [repeat-wallets.json](repeat-wallets.json) with a checksum, for one exploratory check on the Study III
+week. 10 of the 15 are marked "possibly shared" ([shared-check.md](shared-check.md)) and are not treated as one person.
+Details: [results-sellers-days5-8.md](results-sellers-days5-8.md), [README.md](README.md).
+
 ## Data
 
 - **Reused:** prices, entries, outcomes and crash timing from the per-trade test. Those files held no wallets.

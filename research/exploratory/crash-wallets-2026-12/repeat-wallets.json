@@ -1,0 +1,512 @@
+{
+ "definition": "wallets that made the crash sell (RULES.md Part 1) in 2 or more Study I tier-95 coins, days 1-8; fixed on 25 Dec 2026, never added to",
+ "created": "2026-12-25",
+ "wallets": [
+  {
+   "wallet": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+   "crashSells": 10,
+   "coins": [
+    {
+     "mint": "GC8HFFLxDfLRNAA1sbog2Utuw3goMrFdDEWEPVZ2pump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.600993,
+     "soldInCrash": 0.05,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.59902,
+     "soldInCrash": 0.35302,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "5DiCQSVHdXPLUW2DpPKc9pVrX93mxzC4Jxo8Hq7tpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.513392,
+     "soldInCrash": 0.333392,
+     "how": "later buy"
+    },
+    {
+     "mint": "CuYgZaCchdxc7LzXTcXDWArgygehnMrNHVZgaYhSpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.475317,
+     "soldInCrash": 0.035,
+     "how": "later buy"
+    },
+    {
+     "mint": "7Ezx5iLbHJVZVRb9U1zRvw5DS1Y8JAD1PZpp8wVppump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.507396,
+     "soldInCrash": 0.277396,
+     "how": "later buy"
+    },
+    {
+     "mint": "3qhZxuFaTBy2Vn1cKQrpxrkS7QCPt9NBv4MyrRaLpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.465846,
+     "soldInCrash": 0.195846,
+     "how": "later buy"
+    },
+    {
+     "mint": "DsDwxEfECELV7aMUqG5JK6roFhmSaBhNpcFWkx4Mpump",
+     "half": "1-4",
+     "day": 4,
+     "shareAtSignal": 0.415916,
+     "soldInCrash": 0.367916,
+     "how": "later buy"
+    },
+    {
+     "mint": "C2bXBb1GMTBZM5fjtVzo6dQdvJ4mRC7nJthNZzqepump",
+     "half": "5-8",
+     "day": 5,
+     "shareAtSignal": 0.599844,
+     "soldInCrash": 0.327044,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "BAn1HRncVFbNAWqGS6oMoGrSH5mxa2VAN9P5Qz9Epump",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.602295,
+     "soldInCrash": 0.534295,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "D9Y2c9n3o64Qmoj49ohxe17CkegWai9SkL5fwigspump",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.601696,
+     "soldInCrash": 0.517696,
+     "how": "first-minute buy"
+    }
+   ]
+  },
+  {
+   "wallet": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+   "crashSells": 8,
+   "coins": [
+    {
+     "mint": "GhJCiWDowges3xtxkGBADLXLTWYNj5zcQEVxcKkfpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.48632,
+     "soldInCrash": 0.4079,
+     "how": "later buy"
+    },
+    {
+     "mint": "HA4gQMcxspsyRavTtpq8uXgi4DdYta9LXzJCde7Hpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.481957,
+     "soldInCrash": 0.03,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "EWFutp6qWkkuuc1c9NknBYjapp2mTF4dbAmDYheTpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.492242,
+     "soldInCrash": 0.243642,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "JDiBLtZMcD3E1gDe77ExAmdBAyWZS215gKcRY5Cypump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.502496,
+     "soldInCrash": 0.251496,
+     "how": "later buy"
+    },
+    {
+     "mint": "GdJwTybL6TKMm6vxwEHVipAzbsaQDeTkLER4qmHJpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.489371,
+     "soldInCrash": 0.153371,
+     "how": "later buy"
+    },
+    {
+     "mint": "7Cdd2tJ6GW28iLYNUEEfq1akEcZfgZgcvd9PqUGepump",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.520849,
+     "soldInCrash": 0.475249,
+     "how": "later buy"
+    },
+    {
+     "mint": "4MXvVZRo7Xon2REJ5YUYHkbJd4SQYcsXhqZzZjLipump",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.503403,
+     "soldInCrash": 0.142183,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "EcNQLbySJTixvsiohqpxpCkF3Qb6p6m2i85roR6wpump",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.269,
+     "soldInCrash": 0.074,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "8rKv465kyP1Mdjo8cEqR7XLrkGzD2Sp6eyCarKcfHNni",
+   "crashSells": 6,
+   "coins": [
+    {
+     "mint": "ERFC3fArhMcKarkzQk94Qv3kMmbUpyoPmFH1yJ2p4yPE",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.333028,
+     "soldInCrash": 0.333028,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "7g9HmsDkJxZdGALQ7xESYwWZWNNFnXKauyVwbNmpHZSu",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.334702,
+     "soldInCrash": 0.04224,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "7M6wqhapu8yKKKJxWwEqWvuigdtmKdnt2Yyfw9u55hgV",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.332567,
+     "soldInCrash": 0.317836,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "FptSzY4aHUqBSFvCnDiaaiqXX6Xbm9rFo2MM6FPrK8x4",
+     "half": "5-8",
+     "day": 8,
+     "shareAtSignal": 0.330673,
+     "soldInCrash": 0.07146,
+     "how": "later buy"
+    },
+    {
+     "mint": "EwaQyNuS6JvEhcfsmL7CDn6recwgnv7Fjk7sqUA7TrCa",
+     "half": "5-8",
+     "day": 8,
+     "shareAtSignal": 0.289974,
+     "soldInCrash": 0.232676,
+     "how": "later buy"
+    },
+    {
+     "mint": "9KAumc9STacAtzAGRYmxqNPXKJgqZty1YuBZ7u7QaVrV",
+     "half": "5-8",
+     "day": 8,
+     "shareAtSignal": 0.339221,
+     "soldInCrash": 0.045676,
+     "how": "first-minute buy"
+    }
+   ]
+  },
+  {
+   "wallet": "4o1UGuTzP33drNgU6C3m1eAe6vog5A9p177azt1HJLNJ",
+   "crashSells": 4,
+   "coins": [
+    {
+     "mint": "5iCu3Cppw9mweiNdnz36UFDf9YHBL5e1Jy5jZrqxYuPS",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.73411,
+     "soldInCrash": 0.062532,
+     "how": "later buy"
+    },
+    {
+     "mint": "9mCfZnGk4zBqJUSFejLYohq4eL7tQAEsTzU6ynVPouyU",
+     "half": "1-4",
+     "day": 4,
+     "shareAtSignal": 0.693408,
+     "soldInCrash": 0.107157,
+     "how": "later buy"
+    },
+    {
+     "mint": "CXYmvpS7ki7NF5RR4FxL1EFq73UF86T1qkb5jVuCA5AZ",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.333459,
+     "soldInCrash": 0.333459,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "AUpFEzL78jpLgWC4ZVMTa3VqVNeCe3uNZVYp54tLWVVm",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.332794,
+     "soldInCrash": 0.332794,
+     "how": "first-minute buy"
+    }
+   ]
+  },
+  {
+   "wallet": "9V48d8CRXFEbi8taJDQ7XiiD3jm9FFhL6cein2m1eSiQ",
+   "crashSells": 3,
+   "coins": [
+    {
+     "mint": "7kXjSTjQH9JygCN3jFeiLRVs6PuFqjtJ9iCTtTP5pump",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.231881,
+     "soldInCrash": 0.231881,
+     "how": "later buy"
+    },
+    {
+     "mint": "8tMCq4vGxpy75j833vWkksUhnrWYtNYfMhHhJK1Qpump",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.22772,
+     "soldInCrash": 0.22772,
+     "how": "later buy"
+    },
+    {
+     "mint": "2B6vAx3M1mEcejsR3rnvKPfRkqEmAnHXHqXvLCcApump",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.152322,
+     "soldInCrash": 0.152322,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+   "crashSells": 3,
+   "coins": [
+    {
+     "mint": "BaBU8t6tN259EchLca81jmn9cGX6W4UMfgwJhWtkNepz",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.001032,
+     "how": "later buy"
+    },
+    {
+     "mint": "Du9fmwo9Uh9cBYpZvooB6YFvizJCzfZawNAiFbMr9c6C",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.673949,
+     "soldInCrash": 0.062003,
+     "how": "later buy"
+    },
+    {
+     "mint": "9qNHg5jZzRWYYNh8LNTa5iYcfHbwG3adFd6quCT1tR6d",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.620558,
+     "soldInCrash": 0.448407,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "2t2b4tsmidbt4kShmBpxbBcFPkK1tcS96UNMid7EpDti",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "9rwet8nRxs5EzxCj83SK7G2KHUVjGhi8fq4ogaMEgC8r",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0.009972,
+     "soldInCrash": 0.010519,
+     "how": "later buy"
+    },
+    {
+     "mint": "5YyuJQzrTc8tCVdtWikZ94Wa361GfqNwBQvA7stGpoWF",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.011486,
+     "soldInCrash": 0.007994,
+     "how": "first-minute buy"
+    }
+   ]
+  },
+  {
+   "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "AkRkohmmQf5PqW3uB1Y9Tgknq3yw5oXUJ1qMP4QFpump",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.000005,
+     "how": "later buy"
+    },
+    {
+     "mint": "EHUzao8ga8udQ7hn2GWc9szYnnFtBHU7hdJ86KiXbrkH",
+     "half": "5-8",
+     "day": 8,
+     "shareAtSignal": 0,
+     "soldInCrash": 0,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "3s6FgifSKfMdV1WY9Jw7GWyLixVxhwrfBQhfCy6mk8ut",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "3CjihSe1ibj33DHajoA2pHbnH2e49LVbcy5AzaKQEpDp",
+     "half": "1-4",
+     "day": 4,
+     "shareAtSignal": 0.755524,
+     "soldInCrash": 0.545117,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "HhrwMXwXgGaaCDRmfry6EQNpubLqY1t52pyhjFpmZX84",
+     "half": "1-4",
+     "day": 4,
+     "shareAtSignal": 0.729051,
+     "soldInCrash": 0.036297,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "7ZjfXAvTmVADne9Vs5BjmWa7UAbdfw1Q9iLw77nxU55y",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "AfSKExZ36iqupR2TcnHy4jVxeB7yCxgBgJJraaPWCR6Q",
+     "half": "5-8",
+     "day": 5,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.013013,
+     "how": "later buy"
+    },
+    {
+     "mint": "7QEVsYgf2QvYXFao1ZrpRCZF8tW5eNnTRjzJzrEZFgDi",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.014411,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "8xtp6yrkyqsup2A19u2WKGxzutMseZ32E5gPZJdFAwVD",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "Cn49i3rCf4ZFtAXZkSqbXrQX2fmEkNKERX9PhMDKe6iQ",
+     "half": "5-8",
+     "day": 5,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.020054,
+     "how": "later buy"
+    },
+    {
+     "mint": "EN3WyZaQtLT8mhSLDksJYS7RyCBgb4vkhNZQYDrhHDwV",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.026802,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "BQjb7yDeXkQ26jA4T7K7uDxwqcdCGkZUtbDtQd2tj3pq",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "GU3yjJy9ugMWkJAGaiPeN1PwnrH6W3XBdxXXw1LGg2fd",
+     "half": "1-4",
+     "day": 4,
+     "shareAtSignal": 0.452938,
+     "soldInCrash": 0.040553,
+     "how": "later buy"
+    },
+    {
+     "mint": "2Mc7vksU6PdUtNwN4ePtX3p3PmxM9Vw3A2rPQJRtFEdh",
+     "half": "5-8",
+     "day": 5,
+     "shareAtSignal": 0.478435,
+     "soldInCrash": 0.337302,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "C9jazRAUY1etVLBP1VeutePkUsYBFYGUCcKPax8jrjtw",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "2A1HpuLtwfcUM5NJRLFz17J2xa1mxShDa6HPDtp3URSo",
+     "half": "1-4",
+     "day": 2,
+     "shareAtSignal": 0.014317,
+     "soldInCrash": 0.022975,
+     "how": "later buy"
+    },
+    {
+     "mint": "2axkjnJsmEwhJ9RCrF8BWgfW8Wtve4Dbm5z9poLYEmc4",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.010178,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "CPpSPDQmNi6y6FkhryrLCvESytLouV25Y46ZGfhMWfNA",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "4h9BcfHfj4ef1n8wukvWfmJZYx5T8z2xDPeJcqQkSEnd",
+     "half": "1-4",
+     "day": 3,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.018072,
+     "how": "later buy"
+    },
+    {
+     "mint": "BhLrJAtKL9GfWMZcWTzanRzMSQFcmjpzK2ncnWXhRkf8",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0,
+     "soldInCrash": 0.031535,
+     "how": "later buy"
+    }
+   ]
+  },
+  {
+   "wallet": "Htv1UGW3W4v7izkVdi6nykq8gRe5WD9cwpoSLUCEoNBe",
+   "crashSells": 2,
+   "coins": [
+    {
+     "mint": "CYr4JuK5KS8J8MM8KmUPknKNaNuafTLLkKoWkJmNoxqG",
+     "half": "5-8",
+     "day": 5,
+     "shareAtSignal": 0.334393,
+     "soldInCrash": 0.334393,
+     "how": "first-minute buy"
+    },
+    {
+     "mint": "4QATCYou3DqAgMu797pZuKDPtmabH87rykJtpHWChuAN",
+     "half": "5-8",
+     "day": 6,
+     "shareAtSignal": 0.334934,
+     "soldInCrash": 0.334934,
+     "how": "first-minute buy"
+    }
+   ]
+  }
+ ]
+}
