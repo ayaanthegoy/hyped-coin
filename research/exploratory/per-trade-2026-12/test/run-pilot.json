@@ -1,0 +1,83 @@
+{
+ "tag": "pilot",
+ "at": "2026-12-25T00:11:24.649Z",
+ "totalCreditsAfter": 168927,
+ "coins": [
+  {
+   "mint": "5NTbeeaoSBGLV4uNqTnzfXKj1FXD1iK8C9Z2U7D8pump",
+   "day": 1,
+   "credits": 4140,
+   "busy": [],
+   "trades": 1704,
+   "txs": 10674,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 12.46
+  },
+  {
+   "mint": "3PgL2MKKis3ZHqqUyKbXxvA719wEdEEecEuDzd1Apump",
+   "day": 2,
+   "credits": 3630,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "Dw1foDNBcXqEvuKQHgcWvYQzVS4c9B4exUz9PHiGpump",
+   "day": 2,
+   "credits": 230,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "FKTx9uZhS5qxSnsMzYwu7RXRmAx58cPsgS5Bjc2fpump",
+   "day": 2,
+   "credits": 4470,
+   "busy": [
+    "A capped at 30000 txs; covered to S+487 s"
+   ],
+   "cached": true
+  },
+  {
+   "mint": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+   "day": 2,
+   "credits": 2790,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "3kLqEBFKHDM9itGypeVAKhSEuVHZiz4t64EQckxEpump",
+   "day": 2,
+   "credits": 880,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "6XaRuN13XbBLYD8QmALK724mtqQ64WHsrMc7t6RBpump",
+   "day": 3,
+   "credits": 530,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "86LrvCxQaJwKnLUXr3EH9yRkrRbvPtHdZTv1wBLMqSGt",
+   "day": 4,
+   "credits": 1120,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "DYGBkaoqik7AhtRQpM9Vr2etg7zFsBNGHCyM4rgmpump",
+   "day": 4,
+   "credits": 1270,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "5eQCktu499Fh2CXw8NZUUQ82Ktu1h1LwjuNXMgXHpump",
+   "day": 4,
+   "credits": 950,
+   "busy": [],
+   "cached": true
+  }
+ ]
+}

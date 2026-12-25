@@ -439,7 +439,17 @@ if (process.argv[1] && process.argv[1].endsWith('/run.ts')) {
       console.log(`${summary.length}/${pick.length} ${s.mint.slice(0, 6)} cached`);
       continue;
     }
-    const o: any = await runCoin(s, meta.get(s.mint)!);
+    let o: any = null;
+    for (let attempt = 1; attempt <= 4 && !o; attempt++) {
+      try {
+        o = await runCoin(s, meta.get(s.mint)!);
+      } catch (e) {
+        console.log(`${s.mint.slice(0, 6)} attempt ${attempt} failed: ${String((e as Error).message).slice(0, 200)}`);
+        if (String((e as Error).message).includes('credit cap')) throw e;
+        await new Promise((r) => setTimeout(r, 30_000 * attempt));
+      }
+    }
+    if (!o) throw new Error(`coin ${s.mint} failed 4 times; stopping so no coin is dropped (rerun resumes from the cache)`);
     summary.push({ mint: s.mint, day: s.day, credits: o.credits, busy: o.busy, trades: o.tradesFetched, txs: o.txFetched, stretches: o.stretches, approx: o.approxStretches, seconds: o.seconds, error: o.error });
     console.log(`${summary.length}/${pick.length} d${s.day} ${s.mint.slice(0, 6)} credits=${o.credits} txs=${o.txFetched} stretches=${o.stretches} busy=${(o.busy ?? []).length ? 'yes' : 'no'} total=${totalCredits()} left=${creditsLeft()}`);
   }
