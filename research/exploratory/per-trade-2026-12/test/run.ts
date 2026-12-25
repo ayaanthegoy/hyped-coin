@@ -5,6 +5,7 @@
  * Writes one result file per coin to the cache folder (data, not committed) and one compact summary line.
  *
  *   node --env-file=<repo>/.env --max-old-space-size=1800 --import tsx run.ts --coins pilot|days1-4|days5-8 --tag <run>
+ *   Study III check A: PT_SIGNALS=<signals file> PT_CACHE=<own cache> PT_META_DAYS=18-26 ... run.ts --coins study3 --tag study3
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createReadStream } from 'node:fs';
@@ -36,10 +37,15 @@ export interface Sig {
   rs: number;
   path: [number, number][];
 }
-export function loadSignals(): Sig[] {
+export function loadStudy1Signals(): Sig[] {
   const a = JSON.parse(readFileSync(path.join(RS, 'signals-days1-4.json'), 'utf8')).signals;
   const b = JSON.parse(readFileSync(path.join(RS, 'signals-days5-8.json'), 'utf8')).signals;
   return [...a, ...b].filter((s: Sig) => s.tier === 95);
+}
+/** Study I tier-95 signals by default; PT_SIGNALS=<file> (Study III check A) loads that file's tier-95 signals instead. */
+export function loadSignals(): Sig[] {
+  const f = process.env.PT_SIGNALS;
+  return f ? JSON.parse(readFileSync(f, 'utf8')).signals.filter((s: Sig) => s.tier === 95) : loadStudy1Signals();
 }
 /** Pilot: 10 coins from days 1-4, mulberry32(20261225) draw from the 98 sorted by mint. */
 export function pilotMints(sigs: Sig[]): string[] {
@@ -63,7 +69,9 @@ export function pilotMints(sigs: Sig[]): string[] {
 export async function coinMeta(mints: Set<string>): Promise<Map<string, { curve: string | null; gradHint: number | null }>> {
   const meta = new Map<string, { curve: string | null; gradHint: number | null }>();
   for (const m of mints) meta.set(m, { curve: null, gradHint: null });
-  for (let d = 8; d <= 17; d++) {
+  // Recorder files read for the curve address and graduation hint: Study I 8-17 Dec unless PT_META_DAYS (Study III: 18-26).
+  const [m0, m1] = (process.env.PT_META_DAYS ?? '8-17').split('-').map(Number);
+  for (let d = m0; d <= m1; d++) {
     const f = path.join(DATA, `pumpfun-2026-12-${String(d).padStart(2, '0')}.ndjson`);
     if (!existsSync(f)) continue;
     for await (const line of createInterface({ input: createReadStream(f) })) {
@@ -427,7 +435,15 @@ if (process.argv[1] && process.argv[1].endsWith('/run.ts')) {
     const tracked = execSync(`git -C "${REPO}" ls-files -- "${w}"`).toString().trim();
     if (!tracked || st) throw new Error('winner.json must be committed and unchanged before days 5-8');
     pick = sigs.filter((s) => s.day >= 5);
-  } else throw new Error('--coins pilot|days1-4|days5-8');
+  } else if (which === 'study3') {
+    // Study III check A (crash-wallets-2026-12/README.md): every tier-95 signal from PT_SIGNALS, winner unchanged.
+    if (!process.env.PT_SIGNALS || !process.env.PT_CACHE) throw new Error('study3 needs PT_SIGNALS and a separate PT_CACHE');
+    const w = path.join(HERE, 'winner.json');
+    const st = execSync(`git -C "${REPO}" status --porcelain -- "${w}"`).toString().trim();
+    const tracked = execSync(`git -C "${REPO}" ls-files -- "${w}"`).toString().trim();
+    if (!tracked || st) throw new Error('winner.json must be committed and unchanged');
+    pick = sigs;
+  } else throw new Error('--coins pilot|days1-4|days5-8|study3');
   openLedger(tag);
   const meta = await coinMeta(new Set(pick.map((s) => s.mint)));
   const summary: any[] = [];

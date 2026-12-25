@@ -230,11 +230,11 @@ export function sellerOf(tx: CTx, exclude: (string | null)[]) {
 }
 
 /** The crash transaction as defined in the per-trade report (first one after the entry), or null. */
-export function findCrash(mint: string) {
-  const o = JSON.parse(readFileSync(path.join(PT_CACHE, `${mint}.json`), 'utf8'));
+export function findCrash(mint: string, ptCache = PT_CACHE) {
+  const o = JSON.parse(readFileSync(path.join(ptCache, `${mint}.json`), 'utf8'));
   const e = o.crash?.entry;
   if (!e) return null;
-  const tr: number[][] = JSON.parse(readFileSync(path.join(PT_CACHE, `${mint}.trades.json`), 'utf8'));
+  const tr: number[][] = JSON.parse(readFileSync(path.join(ptCache, `${mint}.trades.json`), 'utf8'));
   const cov: [number, number][] = o.coverage;
   const inCov = (a: number, b: number) => cov.some(([x, y]) => x <= a && y >= b);
   const txs: number[][][] = [];

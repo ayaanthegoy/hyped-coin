@@ -22,6 +22,12 @@ export const INCIDENTS: { from: string; to: string; what: string }[] = [
   { from: '2026-12-09T20:16:00Z', to: '2026-12-09T21:09:00Z', what: 'Day 1 snapshot slowdown (DexScreener outage blocked the loop)' },
   { from: '2026-12-15T16:03:00Z', to: '2026-12-15T22:16:00Z', what: 'Recorder stopped: server storage full (Amendment 6)' },
   { from: '2026-12-16T06:36:00Z', to: '2026-12-16T06:58:00Z', what: 'Day 8 snapshot slowdown (logged snapshot-lag, 21 min)' },
+  // Study III restarts (docs/study-protocol.md, Study III incidents 1-4: "handled by the existing incident rule").
+  // Added 26 Dec before any Study III outcome was examined. Start times are the protocol's "about" times, to the minute.
+  { from: '2026-12-18T08:12:00Z', to: '2026-12-18T08:13:24Z', what: 'Study III incident 1: dashboard deploy restart' },
+  { from: '2026-12-18T08:47:00Z', to: '2026-12-18T08:48:05Z', what: 'Study III incident 2: dashboard fix restart' },
+  { from: '2026-12-18T09:15:00Z', to: '2026-12-18T09:16:21Z', what: 'Study III incident 3: Telegram fix restart' },
+  { from: '2026-12-18T23:28:00Z', to: '2026-12-18T23:29:26Z', what: 'Study III incident 4: wording-fix restart' },
 ];
 /** Periods where the activity input was unavailable (Day 3 stall). Used only to qualify activity-based results. */
 export const ACTIVITY_OUTAGES = [

@@ -2,6 +2,7 @@
  * EXPLORATORY: per-trade results for one period (RULES.md sections 6-7). Reads the per-coin cache written by run.ts.
  *   design: --mode design --days 1-4   writes results-days1-4.{json,md} and winner.json (refuses if it exists)
  *   seen:   --mode seen --days 5-8     refuses unless winner.json is committed and unchanged; writes results-days5-8
+ *   study3: --mode study3 (PT_SIGNALS, PT_CACHE)  Study III check A, run once: the locked winner only; writes results-study3
  * Statistics are the same as rule-sets-2026-12/evaluate.ts (win rate, median, average, worst 10% average,
  * bootstrap 95% range of the average with 10,000 resamples and seed 7, equal-stake total and worst drawdown).
  */
@@ -18,8 +19,10 @@ const REPO = path.join(HERE, '../../../..');
 const RS = path.join(HERE, '../../rule-sets-2026-12');
 const arg = (k: string) => process.argv[process.argv.indexOf(k) + 1];
 const mode = arg('--mode');
-const [d0, d1] = arg('--days').split('-').map(Number);
-const label = `days${d0}-${d1}`;
+const S3 = mode === 'study3';
+if (S3 && (!process.env.PT_SIGNALS || !process.env.PT_CACHE)) throw new Error('study3 needs PT_SIGNALS and PT_CACHE');
+const [d0, d1] = S3 ? [1, 99] : arg('--days').split('-').map(Number);
+const label = S3 ? 'study3' : `days${d0}-${d1}`;
 const COSTS = { low: 0.0125, high: 0.05 } as const;
 
 const sigs = loadSignals().filter((s) => s.day >= d0 && s.day <= d1);
@@ -163,7 +166,7 @@ const crash = (() => {
 const pct = (x: number | null, d = 1) => (x !== null && Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${(x * 100).toFixed(d)}%` : '–');
 const minuteFile = path.join(RS, `results-${label}.json`);
 const minute = existsSync(minuteFile) ? JSON.parse(readFileSync(minuteFile, 'utf8')).results.filter((r: any) => r.tier === 95) : [];
-const L: string[] = [`# EXPLORATORY per-trade results, Study I ${label}${d0 >= 5 ? ' (previously seen, not a clean test)' : ''}`, '', `Generated ${new Date().toISOString()}. ${coins.length} tier-95 coins; ${busy.size} flagged busy (a fetch cap was hit). Rules: RULES.md.`, ''];
+const L: string[] = [S3 ? '# EXPLORATORY check A: per-trade result of the locked winner on Study III tier-95 signals (run once)' : `# EXPLORATORY per-trade results, Study I ${label}${d0 >= 5 ? ' (previously seen, not a clean test)' : ''}`, '', `Generated ${new Date().toISOString()}. ${coins.length} tier-95 coins; ${busy.size} flagged busy (a fetch cap was hit). Rules: RULES.md.`, ''];
 const out: any = { label, mode, generatedAt: new Date().toISOString(), coins: coins.length, busy: [...busy], crash, rows };
 
 let winnerName: string;
@@ -195,7 +198,7 @@ for (const speed of SPEEDS)
         L.push(`| ${speed} s | ${variant === 'filter' ? 'on' : 'off'} | ${subset} | ${cost} | ${r.trades} | ${pct(r.winRate, 0)} | ${pct(r.median)} | ${pct(r.mean)} | ${pct(r.ci[0])} to ${pct(r.ci[1])} | ${pct(r.worst10)} | ${r.totalStakes.toFixed(2)} | ${r.worstDrawdownStakes.toFixed(2)} | ${Object.entries(r.exits).map(([k, v]) => `${k} ${v}`).join(', ')} | ${r.approxExits} |`);
       }
 L.push('');
-for (const cost of ['high', 'low'] as const) {
+for (const cost of (S3 ? [] : ['high', 'low']) as ('high' | 'low')[]) {
   L.push(`## All 28 models: minute data vs per-trade data (tier 95, ${cost} cost, filter on, all coins)`, '', '| Model | Minute: trades | Minute: average | Minute: median | 2 s: trades | 2 s: average | 2 s: median | 30 s: trades | 30 s: average | 30 s: median | 2 s no filter: average | 2 s without busy: average |', '|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const m of modelDefs()) {
     const mm = minute.find((r: any) => r.model === m.name && r.cost === cost);
@@ -208,6 +211,7 @@ for (const cost of ['high', 'low'] as const) {
   L.push('');
 }
 L.push('## Crash speed (coins falling to 25% of the old entry price or lower)', '', '```', JSON.stringify(crash, null, 1), '```', '');
+if (S3) out.rows = rows.filter((r) => r.model === winnerName); // check A reports the locked winner only
 writeFileSync(path.join(HERE, `results-${label}.json`), JSON.stringify(out, null, 1));
 writeFileSync(path.join(HERE, `results-${label}.md`), L.join('\n') + '\n');
 console.log(`wrote results-${label}.{json,md}; winner ${winnerName}`);
