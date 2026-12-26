@@ -1,0 +1,697 @@
+{
+ "tag": "study3",
+ "at": "2026-12-26T06:45:21.639Z",
+ "totalCreditsAfter": 559787,
+ "coins": [
+  {
+   "mint": "BDL9ju77UNp27vv3847DAD58RWoe7tkdvs1jCV3npump",
+   "day": 1,
+   "credits": 780,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "3EJH4urQmKUVzWYN5TgM3cqiaa55XQbB9L65G9ji1yGQ",
+   "day": 1,
+   "credits": 1450,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "6rEyPGntS3qRCcGRLQ3TQrfnGBcU9xrrgAFCAMVALhto",
+   "day": 2,
+   "credits": 360,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "9wA97b7LktfCqShh7se24eNchWzbw9JkZ7Fe2sFsg83H",
+   "day": 2,
+   "credits": 630,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "EsoUBBhaCBRFMxF2LgUuy9WU448hFFjteby9S1FVt1ae",
+   "day": 2,
+   "credits": 530,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "BJqKto3Wyw3Kjh7wnDY4nqmpy8sfo8rmdDs5G89fuCkY",
+   "day": 2,
+   "credits": 1120,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "FU4HFuci9atYNNh8x1fEzHUxPFs7aPpWPyYvZAHtGCBo",
+   "day": 2,
+   "credits": 770,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "9JwzMSKRW149wowg5zAQMCr9e4HrK4hgwBBAAkPGpump",
+   "day": 2,
+   "credits": 490,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "FrAYX9cndrW7KRxgJ8DBTrdABGuBwSJJBxRjRjsDpump",
+   "day": 2,
+   "credits": 580,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "9ZzrXMz7M2osTukAkhKyaNKs1iaK4oBDDEfMpoiepump",
+   "day": 2,
+   "credits": 690,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "2kFt4n8oip6kNpAYvADYVsVQamnUYTrzdjk7JxiPpump",
+   "day": 2,
+   "credits": 500,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "CSrSV1NM2KEWMBZPQKdaxVdyMdZQKDSzMCE2WswWpump",
+   "day": 2,
+   "credits": 860,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "AxskiUaciBWFsvbQWu7zPyTiahYgQTSWL5hFtkJmrsy1",
+   "day": 2,
+   "credits": 1030,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "3hFzzQWfvoqKuXmrFkAqwkzhTcsbs8W4djCu1opMLkSf",
+   "day": 3,
+   "credits": 870,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "CUBD9WPRQNaE9jisdnWSBcMutxk3Mu69fCSktZJY2dg5",
+   "day": 3,
+   "credits": 2160,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "BuybwTHGxv25aDKXQRyTL3NX3JuzxYkiJEZSFKJ5pump",
+   "day": 3,
+   "credits": 100,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "EwkPf4TK4WYKsbnUE16jarJefQ9o2WY7ord4pnwbpump",
+   "day": 3,
+   "credits": 4170,
+   "busy": [
+    "A capped at 30000 txs; covered to S+361 s"
+   ],
+   "cached": true
+  },
+  {
+   "mint": "7tW6zvF7QCiMeF8d8rbQEorqzBNjdn3LNpGKHD4TFcRU",
+   "day": 3,
+   "credits": 1080,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "DEPzGY2Le7aYnFZNZt38bfTf9gSAF81PjHDg6aMoNjKM",
+   "day": 3,
+   "credits": 770,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "GfpxSPBFjwVNEHndeQSuxFN2gyBCdPC3ihnPRKHiFN73",
+   "day": 3,
+   "credits": 590,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "FmYQ6h5iLNjghvXwrGVaipZw3UZn5CqbrRuZJCZBvqHb",
+   "day": 3,
+   "credits": 1440,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "9YwDZaPbkQd1sjpC2VrcyVFaGFyb7etuvTXu1hnCaWdm",
+   "day": 3,
+   "credits": 430,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "3UoAiBPrUodVrQzhgjN1pJzHcoHVMdaaRa2nNMJfpump",
+   "day": 3,
+   "credits": 670,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "ALU9Phr3k42vavdKeqBGX8gJu8oXVFmd2Vw7uDCHrsa5",
+   "day": 3,
+   "credits": 1100,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "EC9YNThfS4M8fKobrk1Xr8xR53c3diQkxibRqWUrzdCE",
+   "day": 3,
+   "credits": 810,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "4rc6EoJESDUpesJjBDtd1RCbhB48nXJPQmvq4uFapump",
+   "day": 3,
+   "credits": 550,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "ABwqJA7WkuHxuwf89Eo5RKe2SrPhGh2jfdNkea415VK6",
+   "day": 3,
+   "credits": 1720,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "5ncqxoR3aVAitGw6X5GnXBCyQG4er3kP9G6Tw4GCyhbq",
+   "day": 3,
+   "credits": 780,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "HAZ1u3W9N21yVvt1FhJTLrharbYR4sFM3ZAPM1qz96YB",
+   "day": 3,
+   "credits": 470,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "2iuu7vHWyYCcDnr2vUTgSfnrScMfsgRk8QN4c7um7WoR",
+   "day": 3,
+   "credits": 1060,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "4VNFnAP42rcyjv2bkQ2pAAnbQVVkCh3fNbaAsEpbpump",
+   "day": 3,
+   "credits": 770,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "5WHsZrS1KnmPUoud99bWAyCYkt1AdaMx95aCcgMRpump",
+   "day": 3,
+   "credits": 720,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "3vkx9CKuEWYj3bDvhrexmFFEKwZEDaB83ojpPpc34rQ5",
+   "day": 3,
+   "credits": 170,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "AYFCjB1AfJzCPM7mbH4eCrHBh3PYQGhivXeNRk8DzzfQ",
+   "day": 4,
+   "credits": 600,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "8qkrCji1vQnfRkWKod2h7dJDN2CeYH4M4oKacHrgAUfH",
+   "day": 4,
+   "credits": 400,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "8fDt8CQ4yxizAN5MLnpyd6moexTtMPDUdPEzTFMVNtBe",
+   "day": 4,
+   "credits": 330,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "DRcComdm48pKPjADmMvP25iAWY5bx6AtWMknTbCTSV4K",
+   "day": 4,
+   "credits": 490,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "FuetgmSjG2MPVMLqdDqUfWNSudMtxGKwnUZYDj5cgL51",
+   "day": 4,
+   "credits": 210,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "5W95dNn9HAms12u1oAgTCiqosp3aCT6sSQtMiZz2T6Rz",
+   "day": 4,
+   "credits": 510,
+   "busy": [],
+   "cached": true
+  },
+  {
+   "mint": "J5TKdYuURaxXVKNAWQoJ8d9Bznv3e1pw8F9iTRpj3Sa2",
+   "day": 4,
+   "credits": 70,
+   "busy": [],
+   "trades": 0,
+   "txs": 384,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 4.406
+  },
+  {
+   "mint": "4kmCA2yL9nq3CrGN3kouTZV25ewP97MRiuJXMuowpump",
+   "day": 4,
+   "credits": 900,
+   "busy": [],
+   "trades": 2615,
+   "txs": 8310,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 14.742
+  },
+  {
+   "mint": "74i534HkeJLFesgi9PJef7P28oBFo4ZcLWH7ojrM7LQN",
+   "day": 4,
+   "credits": 390,
+   "busy": [],
+   "trades": 85,
+   "txs": 3630,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 5.754
+  },
+  {
+   "mint": "EF8o4W59a8xGPTPpy5NymPBK7P4vAT3DCnVDVce9MLfp",
+   "day": 5,
+   "credits": 930,
+   "busy": [],
+   "trades": 8894,
+   "txs": 8839,
+   "stretches": 2,
+   "approx": 0,
+   "seconds": 18.754
+  },
+  {
+   "mint": "9hTzh9ZmanJjUnMRKqCZdLMs2w7i3e6WQdFik5NEEptJ",
+   "day": 5,
+   "credits": 970,
+   "busy": [],
+   "trades": 3570,
+   "txs": 6848,
+   "stretches": 12,
+   "approx": 0,
+   "seconds": 19.593
+  },
+  {
+   "mint": "BoiESMTqu5Ph3CzTaHrmtNvjaNVkuDHmaWFZzSXEnDGF",
+   "day": 5,
+   "credits": 670,
+   "busy": [],
+   "trades": 5207,
+   "txs": 6059,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 13.252
+  },
+  {
+   "mint": "3Wx9RvTVkMDNsV3qApxJyrnz5Vm31ZKzjThUhQVanpnX",
+   "day": 5,
+   "credits": 470,
+   "busy": [],
+   "trades": 3725,
+   "txs": 4237,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 10.175
+  },
+  {
+   "mint": "EbqqGZaMnR2eukTHesrPH8mgH6q7KhYFdPiwnDCNpump",
+   "day": 5,
+   "credits": 1580,
+   "busy": [],
+   "trades": 7371,
+   "txs": 11357,
+   "stretches": 20,
+   "approx": 0,
+   "seconds": 35.169
+  },
+  {
+   "mint": "9u5dXNqEVomcU63Z2oaBaKy6foBt3EuSxQjGpaeYpump",
+   "day": 5,
+   "credits": 240,
+   "busy": [],
+   "trades": 1684,
+   "txs": 2140,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 6.787
+  },
+  {
+   "mint": "CJEDVHdUihZhyHazXMNuGmDHrXACjEdtsw9rKrjQpump",
+   "day": 5,
+   "credits": 1750,
+   "busy": [],
+   "trades": 452,
+   "txs": 8812,
+   "stretches": 104,
+   "approx": 0,
+   "seconds": 42.351
+  },
+  {
+   "mint": "8xQ4ZwGLdcwjdaZx2AMWY9mPBzA9NDXfJZLmsGLfpump",
+   "day": 5,
+   "credits": 4960,
+   "busy": [
+    "A capped at 30000 txs; covered to S+210 s",
+    "C cap hit (stretch 10000 / coin 50000 txs)"
+   ],
+   "trades": 6309,
+   "txs": 49401,
+   "stretches": 2,
+   "approx": 1,
+   "seconds": 36.796
+  },
+  {
+   "mint": "TrARG6V3a5NbASPzaADcxxrjFHaDKZycP2ECsQypump",
+   "day": 5,
+   "credits": 330,
+   "busy": [],
+   "trades": 2707,
+   "txs": 3007,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 7.4
+  },
+  {
+   "mint": "BvEeQ3YeTXzn7kzLBhUtw6mcU3noWfZEbT6Qw7Gvpump",
+   "day": 5,
+   "credits": 370,
+   "busy": [],
+   "trades": 2525,
+   "txs": 3405,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 7.3
+  },
+  {
+   "mint": "374JBsRTJNZnwGcvyCwZQx1X1jAWrmaeavUkzYNTpump",
+   "day": 5,
+   "credits": 680,
+   "busy": [],
+   "trades": 5932,
+   "txs": 6493,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 11.618
+  },
+  {
+   "mint": "Dx8is1dEmGLEzfBpw9DmzZtMpStbhYAeAeWc9upsPtbF",
+   "day": 5,
+   "credits": 170,
+   "busy": [],
+   "trades": 93,
+   "txs": 1326,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 3.299
+  },
+  {
+   "mint": "4hB2VMFop8Jp4uYJkhxutc2b8p9WN3FjdWUJUff5KyLS",
+   "day": 5,
+   "credits": 670,
+   "busy": [],
+   "trades": 4590,
+   "txs": 6192,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 12.533
+  },
+  {
+   "mint": "2iJpt66awBL85UKw64DoN6zLpSb9qJNLfXonJaUiSSeA",
+   "day": 5,
+   "credits": 330,
+   "busy": [],
+   "trades": 3116,
+   "txs": 3093,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 7.467
+  },
+  {
+   "mint": "5XrFhJaMHweqdr9iReSyLATzo5oNe2iK1vMVMLVdtwgR",
+   "day": 5,
+   "credits": 230,
+   "busy": [],
+   "trades": 73,
+   "txs": 2073,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 2.813
+  },
+  {
+   "mint": "Epo6nH4pqyQJwY6eZP4divk93VNyLGxFw9smKnzpUdmC",
+   "day": 5,
+   "credits": 1320,
+   "busy": [],
+   "trades": 6540,
+   "txs": 10862,
+   "stretches": 14,
+   "approx": 0,
+   "seconds": 25.968
+  },
+  {
+   "mint": "EKePoCEY1LfQyZPEPpQLaShU2SfhzsnbE2rofV4pump",
+   "day": 5,
+   "credits": 750,
+   "busy": [],
+   "trades": 6515,
+   "txs": 6947,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 15.789
+  },
+  {
+   "mint": "BXxHGnsdWfHgdfjCF3GgbLzMuFNHdN9JPicqDoSMpump",
+   "day": 6,
+   "credits": 1670,
+   "busy": [],
+   "trades": 160,
+   "txs": 9766,
+   "stretches": 58,
+   "approx": 0,
+   "seconds": 58.173
+  },
+  {
+   "mint": "5GGwYhKZjmGGDJWEpbLgtcrcGFtTLsp9ZJHXAJZniRHh",
+   "day": 6,
+   "credits": 1280,
+   "busy": [],
+   "trades": 9064,
+   "txs": 10684,
+   "stretches": 10,
+   "approx": 0,
+   "seconds": 24.823
+  },
+  {
+   "mint": "r5eyUi4wE22dceAndsrYEXGoqLxD87g54KyHJmupump",
+   "day": 6,
+   "credits": 1670,
+   "busy": [],
+   "trades": 12881,
+   "txs": 15612,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 30.084
+  },
+  {
+   "mint": "7bRLMFnPFr6knHUbq9PhUMrXGtbf2nap97h1GUeQpump",
+   "day": 6,
+   "credits": 5740,
+   "busy": [
+    "A capped at 30000 txs; covered to S+102 s",
+    "C cap hit (stretch 10000 / coin 50000 txs)"
+   ],
+   "trades": 4747,
+   "txs": 56811,
+   "stretches": 6,
+   "approx": 2,
+   "seconds": 47.226
+  },
+  {
+   "mint": "Fze8Ysqw3PsUGVu7afXQfxYV8U4B6pW8AtmYfxhQXdFj",
+   "day": 6,
+   "credits": 420,
+   "busy": [],
+   "trades": 88,
+   "txs": 3649,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 6.144
+  },
+  {
+   "mint": "9QnLDoEHLfLGhYnwFGzTzgfAXTFBDyhewM6bieMipump",
+   "day": 6,
+   "credits": 730,
+   "busy": [],
+   "trades": 3092,
+   "txs": 7101,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 8.628
+  },
+  {
+   "mint": "H6Gp2qSKfucxUx9A1uNXnhjXdCnvypYThL17d9Ss7gVG",
+   "day": 6,
+   "credits": 2660,
+   "busy": [],
+   "trades": 20199,
+   "txs": 24615,
+   "stretches": 10,
+   "approx": 0,
+   "seconds": 52.554
+  },
+  {
+   "mint": "Ag6cXJq64AYHSWEdvpD2K6fBe8GQz8PyqK4dys1gZAF7",
+   "day": 6,
+   "credits": 1540,
+   "busy": [],
+   "trades": 7062,
+   "txs": 12943,
+   "stretches": 11,
+   "approx": 0,
+   "seconds": 27.9
+  },
+  {
+   "mint": "9wsX7yCcCU3uVru3gPe3grL5W8CoyBua8nTDj5sipump",
+   "day": 6,
+   "credits": 1020,
+   "busy": [],
+   "trades": 1431,
+   "txs": 9948,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 9.568
+  },
+  {
+   "mint": "3eYiarFFaGEWcScatcGeaMvnmB72Ap6mTaQCZLfjpump",
+   "day": 6,
+   "credits": 2410,
+   "busy": [],
+   "trades": 3992,
+   "txs": 22683,
+   "stretches": 6,
+   "approx": 0,
+   "seconds": 25.372
+  },
+  {
+   "mint": "2WEtdicpkY6diE2cNRR49sP1XY8yg1JDhaJt8fdi4Nho",
+   "day": 7,
+   "credits": 340,
+   "busy": [],
+   "trades": 73,
+   "txs": 3081,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 5.019
+  },
+  {
+   "mint": "S1rYnSFz41AM9JhLNqGAQ6qPKHQUAqNMLnC7Vaypump",
+   "day": 7,
+   "credits": 410,
+   "busy": [],
+   "trades": 3488,
+   "txs": 3886,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 7.772
+  },
+  {
+   "mint": "H7SLAXWvZJEmny5Uj1HR5pAyWB9uVKtRYt6oJqSrpump",
+   "day": 7,
+   "credits": 4130,
+   "busy": [
+    "A capped at 30000 txs; covered to S+764 s"
+   ],
+   "trades": 3262,
+   "txs": 40753,
+   "stretches": 4,
+   "approx": 0,
+   "seconds": 38.333
+  },
+  {
+   "mint": "5srM8GhkmHacE4spwdd6fxeRnn5tHtMrdXd3Wxnf2QFn",
+   "day": 7,
+   "credits": 360,
+   "busy": [],
+   "trades": 86,
+   "txs": 3360,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 4.696
+  },
+  {
+   "mint": "9eQP8aQFc9MR3sYxx5jgxsJoa7JsWzq2DVwKnNYvpump",
+   "day": 7,
+   "credits": 420,
+   "busy": [],
+   "trades": 3573,
+   "txs": 3969,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 8.97
+  },
+  {
+   "mint": "H2e4rXjN1jg8oohx2CjeourTqWn8JEAKmiJwYvHbREZh",
+   "day": 7,
+   "credits": 610,
+   "busy": [],
+   "trades": 3774,
+   "txs": 5593,
+   "stretches": 1,
+   "approx": 0,
+   "seconds": 11.478
+  },
+  {
+   "mint": "88giCB8hVSj5NSVUbFDE7Pcsn4y5xjmbnSgRHv5aW7hy",
+   "day": 7,
+   "credits": 400,
+   "busy": [],
+   "trades": 3325,
+   "txs": 3486,
+   "stretches": 0,
+   "approx": 0,
+   "seconds": 10.654
+  }
+ ]
+}

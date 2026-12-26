@@ -1,0 +1,502 @@
+{
+ "label": "study3",
+ "mode": "study3",
+ "generatedAt": "2026-12-26T06:45:38.767Z",
+ "coins": 76,
+ "busy": [
+  "EwkPf4TK4WYKsbnUE16jarJefQ9o2WY7ord4pnwbpump",
+  "8xQ4ZwGLdcwjdaZx2AMWY9mPBzA9NDXfJZLmsGLfpump",
+  "7bRLMFnPFr6knHUbq9PhUMrXGtbf2nap97h1GUeQpump",
+  "H7SLAXWvZJEmny5Uj1HR5pAyWB9uVKtRYt6oJqSrpump"
+ ],
+ "crash": {
+  "bigLosers": 70,
+  "timeFrom20to75": {
+   "n": 70,
+   "medianSeconds": 0,
+   "p25": 0,
+   "p75": 398,
+   "under60s": 44,
+   "under10s": 41
+  },
+  "fell50ppInOneTransaction": 46,
+  "fell50ppInOneBlock": 58,
+  "sl50Stop2s": {
+   "n": 101,
+   "avgFill": 0.24727643320982826,
+   "medianFill": 0.1234970779504925
+  },
+  "sl50Stop30s": {
+   "n": 100,
+   "avgFill": 0.3106649458999642,
+   "medianFill": 0.08385027567201248
+  }
+ },
+ "rows": [
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "filter",
+   "subset": "all",
+   "cost": "low",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.3466666666666667,
+   "median": -0.7544131905582405,
+   "mean": -0.23873412340087233,
+   "worst10": -0.9699973978802992,
+   "ci": [
+    -0.432345776293241,
+    -0.0466056908272478
+   ],
+   "totalStakes": -17.90505925506542,
+   "worstDrawdownStakes": -18.85537175506542,
+   "exits": {
+    "stop": 48,
+    "take-profit": 24,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.14174896670114792
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "filter",
+   "subset": "all",
+   "cost": "high",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.3333333333333333,
+   "median": -0.7727111983118726,
+   "mean": -0.29545398121509997,
+   "worst10": -0.9722328104721372,
+   "ci": [
+    -0.4746401544415578,
+    -0.11764051758022494
+   ],
+   "totalStakes": -22.1590485911325,
+   "worstDrawdownStakes": -22.9640485911325,
+   "exits": {
+    "stop": 48,
+    "take-profit": 24,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.14174896670114792
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "filter",
+   "subset": "no busy",
+   "cost": "low",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.3380281690140845,
+   "median": -0.7909125654932355,
+   "mean": -0.26066024847380803,
+   "worst10": -0.9699973978802992,
+   "ci": [
+    -0.46357786659248995,
+    -0.05786703690417576
+   ],
+   "totalStakes": -18.50687764164037,
+   "worstDrawdownStakes": -19.457190141640368,
+   "exits": {
+    "stop": 46,
+    "take-profit": 22,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.13228028110966691
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "filter",
+   "subset": "no busy",
+   "cost": "high",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.323943661971831,
+   "median": -0.8064911037155791,
+   "mean": -0.31574645011772406,
+   "worst10": -0.9722328104721372,
+   "ci": [
+    -0.5035452263160105,
+    -0.12806281127359714
+   ],
+   "totalStakes": -22.41799795835841,
+   "worstDrawdownStakes": -23.22299795835841,
+   "exits": {
+    "stop": 46,
+    "take-profit": 22,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.13228028110966691
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "nofilter",
+   "subset": "all",
+   "cost": "low",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.36,
+   "median": -0.7192582946068948,
+   "mean": -0.20540550982401218,
+   "worst10": -0.9699973978802992,
+   "ci": [
+    -0.40127349848917554,
+    -0.013902408111668435
+   ],
+   "totalStakes": -15.40541323680092,
+   "worstDrawdownStakes": -16.35572573680092,
+   "exits": {
+    "stop": 47,
+    "take-profit": 25,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.15675061952572486
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "nofilter",
+   "subset": "all",
+   "cost": "high",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.3466666666666667,
+   "median": -0.7401755984056122,
+   "mean": -0.26460859233191736,
+   "worst10": -0.9722328104721372,
+   "ci": [
+    -0.445882987866284,
+    -0.08737386785018389
+   ],
+   "totalStakes": -19.845644424893802,
+   "worstDrawdownStakes": -20.6506444248938,
+   "exits": {
+    "stop": 47,
+    "take-profit": 25,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.15675061952572486
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "nofilter",
+   "subset": "no busy",
+   "cost": "low",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.352112676056338,
+   "median": -0.7307779525737694,
+   "mean": -0.22545396652642063,
+   "worst10": -0.9699973978802992,
+   "ci": [
+    -0.4271276665703173,
+    -0.025839829580269237
+   ],
+   "totalStakes": -16.007231623375866,
+   "worstDrawdownStakes": -16.957544123375865,
+   "exits": {
+    "stop": 45,
+    "take-profit": 23,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.14773825882441435
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 2,
+   "variant": "nofilter",
+   "subset": "no busy",
+   "cost": "high",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.3380281690140845,
+   "median": -0.7508369578699075,
+   "mean": -0.2831632928467564,
+   "worst10": -0.9722328104721372,
+   "ci": [
+    -0.4698108319356118,
+    -0.09842186438962276
+   ],
+   "totalStakes": -20.104593792119704,
+   "worstDrawdownStakes": -20.909593792119704,
+   "exits": {
+    "stop": 45,
+    "take-profit": 23,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.14773825882441435
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "filter",
+   "subset": "all",
+   "cost": "low",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.36,
+   "median": -0.7805750505736355,
+   "mean": -0.2106798471680873,
+   "worst10": -0.9708744445607613,
+   "ci": [
+    -0.408072711879123,
+    -0.012810374626327519
+   ],
+   "totalStakes": -15.800988537606544,
+   "worstDrawdownStakes": -16.751301037606545,
+   "exits": {
+    "stop": 48,
+    "take-profit": 24,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.1867005389376243
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "filter",
+   "subset": "all",
+   "cost": "high",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.36,
+   "median": -0.7969238090231243,
+   "mean": -0.2694899530913113,
+   "worst10": -0.9730445107807976,
+   "ci": [
+    -0.4521756102890266,
+    -0.08636319882096923
+   ],
+   "totalStakes": -20.21174648184835,
+   "worstDrawdownStakes": -21.01674648184835,
+   "exits": {
+    "stop": 48,
+    "take-profit": 24,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.1867005389376243
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "filter",
+   "subset": "no busy",
+   "cost": "low",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.352112676056338,
+   "median": -0.8261133286935501,
+   "mean": -0.23248241684495646,
+   "worst10": -0.9708744445607613,
+   "ci": [
+    -0.4356850931919263,
+    -0.02782482891062274
+   ],
+   "totalStakes": -16.50625159599191,
+   "worstDrawdownStakes": -17.456564095991908,
+   "exits": {
+    "stop": 46,
+    "take-profit": 22,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.17688018041562437
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "filter",
+   "subset": "no busy",
+   "cost": "high",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.352112676056338,
+   "median": -0.8390691534263652,
+   "mean": -0.28966807237565617,
+   "worst10": -0.9730445107807976,
+   "ci": [
+    -0.47773066788600654,
+    -0.1002589667982307
+   ],
+   "totalStakes": -20.566433138671588,
+   "worstDrawdownStakes": -21.371433138671588,
+   "exits": {
+    "stop": 46,
+    "take-profit": 22,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.17688018041562437
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "nofilter",
+   "subset": "all",
+   "cost": "low",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.37333333333333335,
+   "median": -0.7307779525737694,
+   "mean": -0.1843808590368208,
+   "worst10": -0.9708744445607613,
+   "ci": [
+    -0.3864261694595253,
+    0.013182655325194442
+   ],
+   "totalStakes": -13.828564427761561,
+   "worstDrawdownStakes": -14.778876927761562,
+   "exits": {
+    "stop": 47,
+    "take-profit": 25,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.19115533637024268
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "nofilter",
+   "subset": "all",
+   "cost": "high",
+   "signals": 76,
+   "trades": 75,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.37333333333333335,
+   "median": -0.7508369578699075,
+   "mean": -0.2451504313085528,
+   "worst10": -0.9730445107807976,
+   "ci": [
+    -0.43214189309377,
+    -0.062306839102976685
+   ],
+   "totalStakes": -18.38628234814146,
+   "worstDrawdownStakes": -19.19128234814146,
+   "exits": {
+    "stop": 47,
+    "take-profit": 25,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.19115533637024268
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "nofilter",
+   "subset": "no busy",
+   "cost": "low",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.36619718309859156,
+   "median": -0.7945567913560092,
+   "mean": -0.20470179557953408,
+   "worst10": -0.9708744445607613,
+   "ci": [
+    -0.4089480323412015,
+    -0.00026651430776675276
+   ],
+   "totalStakes": -14.53382748614692,
+   "worstDrawdownStakes": -15.484139986146921,
+   "exits": {
+    "stop": 45,
+    "take-profit": 23,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.18131473865587017
+  },
+  {
+   "model": "old-TP100-SL60",
+   "speed": 30,
+   "variant": "nofilter",
+   "subset": "no busy",
+   "cost": "high",
+   "signals": 72,
+   "trades": 71,
+   "skipped": {
+    "no price": 1
+   },
+   "winRate": 0.36619718309859156,
+   "median": -0.8098638081833535,
+   "mean": -0.2639573099290803,
+   "worst10": -0.9730445107807976,
+   "ci": [
+    -0.4529857129951581,
+    -0.07475394754713373
+   ],
+   "totalStakes": -18.740969004964704,
+   "worstDrawdownStakes": -19.545969004964704,
+   "exits": {
+    "stop": 45,
+    "take-profit": 23,
+    "24 h": 3
+   },
+   "approxExits": 0,
+   "stopFillAvg": 0.18131473865587017
+  }
+ ],
+ "winner": "old-TP100-SL60"
+}

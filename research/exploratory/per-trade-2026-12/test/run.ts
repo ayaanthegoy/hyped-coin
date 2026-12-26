@@ -196,7 +196,7 @@ class CoinStore implements TradeSource {
       // fetch forward: pages of 100 transactions
       const seg = this.segs(cur, until)[0];
       if (!seg) return null;
-      const r = await gtfa(seg.addr, { transactionDetails: 'full', sortOrder: 'asc', limit: 100, filters: { blockTime: { gte: seg.a, lte: seg.b }, status: 'succeeded' } });
+      const r = await gtfa(seg.addr, { transactionDetails: 'full', sortOrder: 'asc', limit: 100, filters: { blockTime: { gte: Math.floor(seg.a), lte: Math.ceil(seg.b) }, status: 'succeeded' } });
       page++;
       this.txFetched += r.data.length;
       this.add(this.dec(r.data));
