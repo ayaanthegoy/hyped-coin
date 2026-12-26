@@ -1,4 +1,29 @@
-# HypedCoin Scanner & Dashboard
+# HypedCoin
+
+**A pump.fun memecoin scanner, and a pre-registered study of whether early hype signals can find coins before they
+pump.**
+
+- **Thesis:** [`thesis/HypedCoin-thesis.pdf`](thesis/HypedCoin-thesis.pdf) (also `.md`)
+- **Findings in plain words:** [`FINDINGS.md`](FINDINGS.md)
+- **Research code and results:** [`research/`](research/), [`data/analysis/`](data/analysis/), [`docs/study-protocol.md`](docs/study-protocol.md)
+- **Data sample to rerun things:** [`data-sample/`](data-sample/)
+
+**Result in one line:** the scanner finds coins about 20 times more likely than average to double within 24 hours, but
+no trading rule built on it made money on new days, so the trading-signal work has ended (see `FINDINGS.md`).
+
+**Branches:** `master` is the deployed version. `terminal-theme`, `redesign`, `dashboard-overhaul`, `live-honesty` and
+`partb-history` hold dashboard and UI work in progress.
+
+**History:** rewritten before publishing so that it carries no personal email address and no Telegram channel names
+(channels are TG1-TG19). Dates and messages are unchanged; [`COMMIT-MAP.md`](COMMIT-MAP.md) maps the original commit
+IDs quoted in the thesis to the new ones. The Nasdaq, QuantConnect and Pine Script work that used to live here now
+has its own repositories (`nasdaq-ml-signal`, `tradingview-strategies`).
+
+> Not financial advice. Memecoins are extremely risky; most new coins go to zero.
+
+---
+
+## HypedCoin Scanner & Dashboard
 
 Real-time discovery of new Solana, Base and Ethereum tokens from X (Twitter) chatter. The scanner:
 

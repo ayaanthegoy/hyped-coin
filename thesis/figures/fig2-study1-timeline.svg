@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" font-family="Cambria, 'Times New Roman', serif" fill="#111">
+  <defs>
+    <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#fff"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#bbb" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="250" fill="#fff"/>
+
+  <g font-size="13.5" fill="#444" font-style="italic">
+    <text x="10" y="40">Day</text>
+    <text x="10" y="63">Date (UTC)</text>
+    <text x="10" y="130">Phase</text>
+  </g>
+
+  <!-- column rules -->
+  <g stroke="#d4d4d4" stroke-width="1">
+    <path d="M130 20 V172 M225 20 V172 M320 20 V172 M415 20 V172 M510 20 V172 M605 20 V172 M700 20 V172 M795 20 V172 M890 20 V172"/>
+  </g>
+
+  <g text-anchor="middle">
+    <g font-size="15" font-weight="bold">
+      <text x="177.5" y="40">1</text><text x="272.5" y="40">2</text><text x="367.5" y="40">3</text><text x="462.5" y="40">4</text>
+      <text x="557.5" y="40">5</text><text x="652.5" y="40">6</text><text x="747.5" y="40">7</text><text x="842.5" y="40">8</text>
+    </g>
+    <g font-size="13.5">
+      <text x="177.5" y="63">9 Dec</text><text x="272.5" y="63">10 Dec</text><text x="367.5" y="63">11 Dec</text><text x="462.5" y="63">12 Dec</text>
+      <text x="557.5" y="63">13 Dec</text><text x="652.5" y="63">14 Dec</text><text x="747.5" y="63">15 Dec</text><text x="842.5" y="63">16 Dec</text>
+    </g>
+  </g>
+
+  <!-- tuning set -->
+  <rect x="135" y="88" width="370" height="76" fill="#fff" stroke="#222" stroke-width="1.2"/>
+  <text x="320" y="120" font-size="15" font-weight="bold" text-anchor="middle">Tuning set</text>
+  <text x="320" y="144" font-size="13.5" font-style="italic" text-anchor="middle">rules may be adjusted</text>
+
+  <!-- held-out set -->
+  <rect x="515" y="88" width="370" height="76" fill="#eeeeee" stroke="#111" stroke-width="1.6"/>
+  <text x="605" y="120" font-size="15" font-weight="bold" text-anchor="middle">Held-out set</text>
+  <text x="605" y="144" font-size="13.5" font-style="italic" text-anchor="middle">analysed once</text>
+  <rect x="707" y="98" width="81" height="56" fill="url(#h)" stroke="#777" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="747.5" y="131" font-size="13.5" text-anchor="middle">outage</text>
+  <text x="842.5" y="131" font-size="13.5" text-anchor="middle">added</text>
+
+  <g font-size="13" fill="#333">
+    <text x="130" y="200">Start: 00:00 UTC, 9 Dec 2026</text>
+    <text x="890" y="200" text-anchor="end">End: 00:00 UTC, 17 Dec; analysed once on 18 Dec</text>
+    <text x="130" y="228">Day 7 was lost to a storage outage; day 8 was recorded in its place under the same rules (Amendment 6).</text>
+  </g>
+</svg>
