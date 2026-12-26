@@ -1,0 +1,35 @@
+{
+ "at": "2026-12-26T10:47:09.179Z",
+ "parts": [
+  {
+   "file": "data.csv.gz",
+   "bytes": 952229,
+   "sha256": "7eb3b834ced4a26088456a77fa51687ae0ab206d712697f53e3aeb4d4d07c868",
+   "rows": 26571
+  }
+ ],
+ "summary": {
+  "createdInWindow": 56851,
+  "restartOrNo24h": 6,
+  "noCheckpoint24h": 6,
+  "impossibleValues": 81,
+  "mayhem": 37571,
+  "keptCoins": 19193,
+  "rows": {
+   "moments": 153544,
+   "noSnapshot": 2,
+   "inactive": 126971,
+   "kept": 26571,
+   "winsInSkipped": 346,
+   "skippedWithResult": 126973
+  },
+  "coinsWithNoRow": 15702,
+  "coinsWithNoRowThatWonAtSomeAge": 40,
+  "coinsInFile": 3491,
+  "rowsInFile": 26571,
+  "winRowsInFile": 1224,
+  "telegramChannels": 19,
+  "smartListSizeAtLastRow": 751
+ },
+ "csvBytes": 3897212
+}
