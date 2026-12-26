@@ -4,11 +4,11 @@
  */
 import fs from 'node:fs';
 import { join } from 'node:path';
-import { loadPumpfun, stateAt, entryAfter, wilson, mean, median, MIN, HOUR, DAY, DIR, start, readNdjson, type Coin, type Row } from '../../../scripts/lib/study1Core.js';
+import { loadPumpfun, stateAt, entryAfter, outcome, wilson, mean, median, MIN, HOUR, DAY, DIR, start, readNdjson, type Coin, type Row } from '../../../scripts/lib/study1Core.js';
 import { featureRows } from '../../../scripts/lib/pfhype1Offline.js';
 import type { PfHype1Features } from '../../../server/research/pfHypeV1.js';
 
-export { stateAt, entryAfter, wilson, mean, median, MIN, HOUR, DAY, DIR, readNdjson, type Coin, type Row };
+export { stateAt, entryAfter, outcome, wilson, mean, median, MIN, HOUR, DAY, DIR, readNdjson, type Coin, type Row };
 export const W0 = Date.parse('2026-12-18T06:00:00Z');
 export const W1 = Date.parse('2026-12-25T06:00:00Z');
 export const SPLIT_AT = Date.parse('2026-12-22T06:00:00Z');
@@ -145,3 +145,73 @@ export function v0Signals(coins: Coin[], N: number): { threshold: number | null;
 export const pct = (x: number, d = 1) => (Number.isFinite(x) ? `${(100 * x).toFixed(d)}%` : '–');
 export const sgn = (x: number, d = 1) => (Number.isFinite(x) ? `${x >= 0 ? '+' : ''}${(100 * x).toFixed(d)}%` : '–');
 export const rng = (r: [number, number], d = 1) => (Number.isFinite(r[0]) ? `${(100 * r[0]).toFixed(d)} to ${(100 * r[1]).toFixed(d)}` : '');
+
+// ---------- trade-feed summary helpers (Parts 3 and 4) ----------
+/** Last row at or before t that carries the trade-feed summary w. */
+export function wRowAt(c: Coin, t: number): Row | null {
+  let r: Row | null = null;
+  for (const x of c.rows) {
+    if (x.t > t) break;
+    if (x.w) r = x;
+  }
+  return r;
+}
+/** Clues 0-8 of DEFINITIONS.md section 7 at time t (same code as part3.ts; Telegram not included). null = missing. */
+export function clueAt(c: Coin, t: number, i: number): number | null {
+  if (i === 4) return c.creatorCoins;
+  if (i === 5) return c.devBuySol;
+  const r = wRowAt(c, t);
+  if (!r) return i === 0 || i === 1 || i === 6 || i === 7 || i === 8 ? 0 : null;
+  if (r.wi) return null;
+  const w = r.w as any;
+  switch (i) {
+    case 0: {
+      const p = wRowAt(c, t - MIN);
+      if (p?.wi) return null;
+      return (w.bSol ?? 0) - ((p?.w as any)?.bSol ?? 0);
+    }
+    case 1:
+      return w.ub ?? null;
+    case 2:
+      return w.ub > 0 ? w.bSol / w.ub : null;
+    case 3:
+      return w.top3 ?? null;
+    case 6:
+      return w.devSold ?? 0;
+    case 7:
+      return w.bots ?? null;
+    case 8:
+      return w.snipe ?? null;
+  }
+  return null;
+}
+/** Recorder-based flow at t: X = SOL bought - sold so far, Y = buyers - sellers so far (null if the summary is partial). */
+function flowAt(c: Coin, t: number): { X: number; Y: number } | null {
+  const r = wRowAt(c, t);
+  if (!r) return { X: 0, Y: 0 };
+  if (r.wi) return null;
+  const w = r.w as any;
+  return { X: (w.bSol ?? 0) - (w.sSol ?? 0), Y: (w.ub ?? 0) - (w.us ?? 0) };
+}
+/** Gr / Hr / Ir of DEFINITIONS.md section 8 at time t. */
+export function flowCond(c: Coin, t: number, kind: 'Gr' | 'Hr' | 'Ir'): boolean {
+  const f0 = flowAt(c, t);
+  const f1 = flowAt(c, t - MIN);
+  if (!f0 || !f1) return false;
+  let g = true;
+  let h = true;
+  if (kind !== 'Hr') {
+    const f2 = flowAt(c, t - 2 * MIN);
+    if (!f2) return false;
+    const nb = f0.X - f1.X;
+    g = nb > 0 && nb >= f1.X - f2.X;
+  }
+  if (kind !== 'Gr') {
+    const f5 = flowAt(c, t - 5 * MIN);
+    const f6 = flowAt(c, t - 6 * MIN);
+    if (!f5 || !f6) return false;
+    const db = f0.Y - f1.Y;
+    h = db > 0 && db >= f5.Y - f6.Y;
+  }
+  return g && h;
+}

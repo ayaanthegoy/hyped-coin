@@ -1,0 +1,2522 @@
+{
+ "at": "2026-12-26T08:27:24.448Z",
+ "coins": 113683,
+ "runners": 6663,
+ "runnersBySplit": {
+  "d14": 3561,
+  "d57": 3102
+ },
+ "runStartAt0or1": 4399,
+ "runStartAfter120": 149,
+ "winnersInRange": 2115,
+ "matchedWinners": {
+  "d14": 1041,
+  "d57": 980
+ },
+ "lookalikes": {
+  "d14": 3020,
+  "d57": 2861
+ },
+ "unmatchedWinners": 94,
+ "tgChannelsPulled": 19,
+ "tests": 40,
+ "clues": [
+  {
+   "clue": "buying speed (SOL bought in the minute before)",
+   "idx": 0,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.6439232409381663,
+    "ci95": [
+     0.6210413311862587,
+     0.6672872340425532
+    ],
+    "ciCorrected": [
+     0.606627471940139,
+     0.6807610993657506
+    ],
+    "medWinner": 0.08919999999999995,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.6820276497695853,
+    "ci95": [
+     0.6568577277379734,
+     0.7072671443193449
+    ],
+    "ciCorrected": [
+     0.6391460905349794,
+     0.7194501018329938
+    ],
+    "medWinner": 0.0988,
+    "medLook": 0
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's launch buy (SOL)",
+   "idx": 5,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.5966958211856171,
+    "ci95": [
+     0.56103515625,
+     0.6282671829622459
+    ],
+    "ciCorrected": [
+     0.5362745098039216,
+     0.6479690522243714
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0593
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.583743842364532,
+    "ci95": [
+     0.5505893909626719,
+     0.6155753968253969
+    ],
+    "ciCorrected": [
+     0.5318627450980392,
+     0.6364082433758587
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0543
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's launch buy (SOL)",
+   "idx": 5,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.5965309200603318,
+    "ci95": [
+     0.5537878787878788,
+     0.64
+    ],
+    "ciCorrected": [
+     0.5298507462686567,
+     0.6774668630338734
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0593
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.5923460898502496,
+    "ci95": [
+     0.5515548281505729,
+     0.6346153846153846
+    ],
+    "ciCorrected": [
+     0.5191986644407346,
+     0.6554828150572831
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0543
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's launch buy (SOL)",
+   "idx": 5,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.5834221748400853,
+    "ci95": [
+     0.5576414595452142,
+     0.6083690987124464
+    ],
+    "ciCorrected": [
+     0.5415114422565194,
+     0.6242055084745762
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0593
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.5632360471070148,
+    "ci95": [
+     0.5385010266940452,
+     0.5881294964028777
+    ],
+    "ciCorrected": [
+     0.5258444216990789,
+     0.6031947261663286
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0543
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's number of coins",
+   "idx": 4,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.4205756929637527,
+    "ci95": [
+     0.3928191489361702,
+     0.4487519915029209
+    ],
+    "ciCorrected": [
+     0.37426744805540757,
+     0.467327262988752
+    ],
+    "medWinner": 195,
+    "medLook": 2986
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.3986175115207373,
+    "ci95": [
+     0.37127440904419323,
+     0.429267042542286
+    ],
+    "ciCorrected": [
+     0.35805626598465473,
+     0.4420918367346939
+    ],
+    "medWinner": 231,
+    "medLook": 709
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "buying speed (SOL bought in the minute before)",
+   "idx": 0,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.5787172011661808,
+    "ci95": [
+     0.5504807692307693,
+     0.6073500967117988
+    ],
+    "ciCorrected": [
+     0.5290068829891839,
+     0.6236559139784946
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.6581280788177339,
+    "ci95": [
+     0.6225393700787402,
+     0.6944167497507477
+    ],
+    "ciCorrected": [
+     0.6029411764705882,
+     0.7189672293942403
+    ],
+    "medWinner": 0.029199999999999893,
+    "medLook": 0
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "biggest 3 buyers' share of SOL bought",
+   "idx": 3,
+   "k": 3,
+   "d14": {
+    "winners": 343,
+    "pairs": 949,
+    "auc": 0.5753424657534246,
+    "ci95": [
+     0.5360501567398119,
+     0.615795090715048
+    ],
+    "ciCorrected": [
+     0.5148619957537155,
+     0.6420212765957447
+    ],
+    "medWinner": 0.9218,
+    "medLook": 0.8895
+   },
+   "d57": {
+    "winners": 348,
+    "pairs": 988,
+    "auc": 0.5941295546558705,
+    "ci95": [
+     0.554989816700611,
+     0.6328282828282829
+    ],
+    "ciCorrected": [
+     0.5421319796954315,
+     0.6528925619834711
+    ],
+    "medWinner": 0.9623,
+    "medLook": 0.9214
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's number of coins",
+   "idx": 4,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.42565597667638483,
+    "ci95": [
+     0.38651794374393794,
+     0.46529814271749753
+    ],
+    "ciCorrected": [
+     0.36268656716417913,
+     0.49123661148977604
+    ],
+    "medWinner": 109,
+    "medLook": 2002
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.36600985221674875,
+    "ci95": [
+     0.3271728271728272,
+     0.404055390702275
+    ],
+    "ciCorrected": [
+     0.3067514677103718,
+     0.4248269040553907
+    ],
+    "medWinner": 118,
+    "medLook": 697
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "buying speed (SOL bought in the minute before)",
+   "idx": 0,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.5731523378582202,
+    "ci95": [
+     0.5385196374622356,
+     0.60882800608828
+    ],
+    "ciCorrected": [
+     0.5212121212121212,
+     0.6257575757575757
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.6239600665557404,
+    "ci95": [
+     0.5854063018242123,
+     0.6632996632996633
+    ],
+    "ciCorrected": [
+     0.5579470198675497,
+     0.6954397394136808
+    ],
+    "medWinner": 0.00990000000000002,
+    "medLook": 0
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's launch buy (SOL)",
+   "idx": 5,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.5702702702702702,
+    "ci95": [
+     0.508130081300813,
+     0.628032345013477
+    ],
+    "ciCorrected": [
+     0.4780821917808219,
+     0.6634877384196185
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0593
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.5867768595041323,
+    "ci95": [
+     0.5145833333333333,
+     0.6549586776859504
+    ],
+    "ciCorrected": [
+     0.4794238683127572,
+     0.6991869918699187
+    ],
+    "medWinner": 0.0593,
+    "medLook": 0.0593
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's number of coins",
+   "idx": 4,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.43288084464555054,
+    "ci95": [
+     0.38106060606060604,
+     0.4799405646359584
+    ],
+    "ciCorrected": [
+     0.35843373493975905,
+     0.5220700152207002
+    ],
+    "medWinner": 73,
+    "medLook": 251
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.348585690515807,
+    "ci95": [
+     0.2991596638655462,
+     0.39932885906040266
+    ],
+    "ciCorrected": [
+     0.2754934210526316,
+     0.42676767676767674
+    ],
+    "medWinner": 92,
+    "medLook": 509
+   },
+   "pass14": false,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "biggest 3 buyers' share of SOL bought",
+   "idx": 3,
+   "k": 5,
+   "d14": {
+    "winners": 223,
+    "pairs": 610,
+    "auc": 0.5663934426229508,
+    "ci95": [
+     0.5154723127035831,
+     0.6179867986798679
+    ],
+    "ciCorrected": [
+     0.4887278582930757,
+     0.650974025974026
+    ],
+    "medWinner": 0.8849,
+    "medLook": 0.8674
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 581,
+    "auc": 0.576592082616179,
+    "ci95": [
+     0.5303292894280762,
+     0.6241319444444444
+    ],
+    "ciCorrected": [
+     0.5026223776223776,
+     0.6514886164623468
+    ],
+    "medWinner": 0.9412,
+    "medLook": 0.908
+   },
+   "pass14": false,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "bot wallets among buyers",
+   "idx": 7,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.43440233236151604,
+    "ci95": [
+     0.39618021547502447,
+     0.47205882352941175
+    ],
+    "ciCorrected": [
+     0.3659244917715392,
+     0.49131274131274133
+    ],
+    "medWinner": 4,
+    "medLook": 5
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.37980295566502464,
+    "ci95": [
+     0.34334975369458126,
+     0.41674925668979185
+    ],
+    "ciCorrected": [
+     0.317468105986261,
+     0.4463582677165354
+    ],
+    "medWinner": 3,
+    "medLook": 4
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "creator's number of coins",
+   "idx": 4,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.43783783783783786,
+    "ci95": [
+     0.37432432432432433,
+     0.5013513513513513
+    ],
+    "ciCorrected": [
+     0.35138888888888886,
+     0.5399449035812672
+    ],
+    "medWinner": 55,
+    "medLook": 130
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.32644628099173556,
+    "ci95": [
+     0.25,
+     0.40408163265306124
+    ],
+    "ciCorrected": [
+     0.21074380165289255,
+     0.4569672131147541
+    ],
+    "medWinner": 82,
+    "medLook": 270
+   },
+   "pass14": false,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "biggest 3 buyers' share of SOL bought",
+   "idx": 3,
+   "k": 1,
+   "d14": {
+    "winners": 629,
+    "pairs": 1746,
+    "auc": 0.556987399770905,
+    "ci95": [
+     0.5279377880184332,
+     0.58654399079931
+    ],
+    "ciCorrected": [
+     0.5105293113261241,
+     0.6124715261958997
+    ],
+    "medWinner": 0.9307,
+    "medLook": 0.9165
+   },
+   "d57": {
+    "winners": 668,
+    "pairs": 1909,
+    "auc": 0.5694080670508119,
+    "ci95": [
+     0.5423907319641916,
+     0.5945378151260504
+    ],
+    "ciCorrected": [
+     0.524294670846395,
+     0.6106405505558496
+    ],
+    "medWinner": 0.9553,
+    "medLook": 0.9378
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "bot wallets among buyers",
+   "idx": 7,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.44482942430703626,
+    "ci95": [
+     0.4158730158730159,
+     0.4758656873032529
+    ],
+    "ciCorrected": [
+     0.40364025695931477,
+     0.49595032397408206
+    ],
+    "medWinner": 4,
+    "medLook": 5
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.402457757296467,
+    "ci95": [
+     0.3753869969040248,
+     0.4297883324728962
+    ],
+    "ciCorrected": [
+     0.36075625958099133,
+     0.44194373401534526
+    ],
+    "medWinner": 4,
+    "medLook": 4
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "average buy size (SOL)",
+   "idx": 2,
+   "k": 1,
+   "d14": {
+    "winners": 627,
+    "pairs": 1724,
+    "auc": 0.552784222737819,
+    "ci95": [
+     0.5238649592549476,
+     0.5803468208092486
+    ],
+    "ciCorrected": [
+     0.5101449275362319,
+     0.5946728430804864
+    ],
+    "medWinner": 0.2492,
+    "medLook": 0.22684
+   },
+   "d57": {
+    "winners": 664,
+    "pairs": 1887,
+    "auc": 0.589825119236884,
+    "ci95": [
+     0.5611052072263549,
+     0.6168521462639109
+    ],
+    "ciCorrected": [
+     0.5477941176470589,
+     0.6359556494192186
+    ],
+    "medWinner": 0.24,
+    "medLook": 0.184375
+   },
+   "pass14": true,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "buyers so far",
+   "idx": 1,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.4543245869776482,
+    "ci95": [
+     0.4147058823529412,
+     0.495618305744888
+    ],
+    "ciCorrected": [
+     0.3907933398628795,
+     0.5131578947368421
+    ],
+    "medWinner": 7,
+    "medLook": 8
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.43054187192118226,
+    "ci95": [
+     0.39179841897233203,
+     0.466765873015873
+    ],
+    "ciCorrected": [
+     0.3623046875,
+     0.49259624876604147
+    ],
+    "medWinner": 5,
+    "medLook": 6
+   },
+   "pass14": false,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "SOL sold by the creator so far",
+   "idx": 6,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.4546908315565032,
+    "ci95": [
+     0.4271330153683095,
+     0.4814716781365802
+    ],
+    "ciCorrected": [
+     0.3989790435249866,
+     0.49838100377765787
+    ],
+    "medWinner": 0.0041,
+    "medLook": 0.0105
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.46569380440348185,
+    "ci95": [
+     0.4365079365079365,
+     0.4933127572016461
+    ],
+    "ciCorrected": [
+     0.41849770056208485,
+     0.509226037929267
+    ],
+    "medWinner": 0.0021,
+    "medLook": 0.0089
+   },
+   "pass14": true,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "biggest 3 buyers' share of SOL bought",
+   "idx": 3,
+   "k": 10,
+   "d14": {
+    "winners": 121,
+    "pairs": 336,
+    "auc": 0.5446428571428571,
+    "ci95": [
+     0.4736070381231672,
+     0.6143695014662757
+    ],
+    "ciCorrected": [
+     0.42877906976744184,
+     0.6573529411764706
+    ],
+    "medWinner": 0.8607,
+    "medLook": 0.854
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 229,
+    "auc": 0.5851528384279476,
+    "ci95": [
+     0.5088105726872246,
+     0.6616379310344828
+    ],
+    "ciCorrected": [
+     0.44190871369294604,
+     0.7035398230088495
+    ],
+    "medWinner": 0.9065,
+    "medLook": 0.8814
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "SOL sold by the creator so far",
+   "idx": 6,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.4555052790346908,
+    "ci95": [
+     0.4094311377245509,
+     0.5015290519877675
+    ],
+    "ciCorrected": [
+     0.3774583963691377,
+     0.5274074074074074
+    ],
+    "medWinner": 0.0093,
+    "medLook": 0.0125
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.46755407653910147,
+    "ci95": [
+     0.4169520547945205,
+     0.5167224080267558
+    ],
+    "ciCorrected": [
+     0.37911184210526316,
+     0.556198347107438
+    ],
+    "medWinner": 0.0029,
+    "medLook": 0.0088
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "buying speed (SOL bought in the minute before)",
+   "idx": 0,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.5418918918918919,
+    "ci95": [
+     0.4986187845303867,
+     0.5837837837837838
+    ],
+    "ciCorrected": [
+     0.47404371584699456,
+     0.6172506738544474
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.6198347107438017,
+    "ci95": [
+     0.5702479338842975,
+     0.6707317073170732
+    ],
+    "ciCorrected": [
+     0.5532786885245902,
+     0.6954732510288066
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "bot wallets among buyers",
+   "idx": 7,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.4594594594594595,
+    "ci95": [
+     0.39210526315789473,
+     0.5269541778975741
+    ],
+    "ciCorrected": [
+     0.35636856368563685,
+     0.5656424581005587
+    ],
+    "medWinner": 6,
+    "medLook": 6
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.39462809917355374,
+    "ci95": [
+     0.3206751054852321,
+     0.46938775510204084
+    ],
+    "ciCorrected": [
+     0.2716049382716049,
+     0.5188284518828452
+    ],
+    "medWinner": 4,
+    "medLook": 5
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "snipers (buys in the first 3 slots)",
+   "idx": 8,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.5378378378378378,
+    "ci95": [
+     0.4837837837837838,
+     0.5915300546448088
+    ],
+    "ciCorrected": [
+     0.44609164420485176,
+     0.6219512195121951
+    ],
+    "medWinner": 1,
+    "medLook": 1
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.4855371900826446,
+    "ci95": [
+     0.4256198347107438,
+     0.5493827160493827
+    ],
+    "ciCorrected": [
+     0.38702928870292885,
+     0.5916666666666667
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": false
+  },
+  {
+   "clue": "SOL sold by the creator so far",
+   "idx": 6,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.46355685131195334,
+    "ci95": [
+     0.42565597667638483,
+     0.5014520813165537
+    ],
+    "ciCorrected": [
+     0.4101068999028183,
+     0.5260869565217391
+    ],
+    "medWinner": 0.0062,
+    "medLook": 0.0098
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.4660098522167488,
+    "ci95": [
+     0.427,
+     0.506385068762279
+    ],
+    "ciCorrected": [
+     0.4059701492537313,
+     0.5352941176470588
+    ],
+    "medWinner": 0.0006,
+    "medLook": 0.0084
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "bot wallets among buyers",
+   "idx": 7,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.4645550527903469,
+    "ci95": [
+     0.41185410334346506,
+     0.5136986301369864
+    ],
+    "ciCorrected": [
+     0.3878012048192771,
+     0.5472136222910217
+    ],
+    "medWinner": 6,
+    "medLook": 6
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.38019966722129783,
+    "ci95": [
+     0.3352941176470588,
+     0.4288107202680067
+    ],
+    "ciCorrected": [
+     0.30101180438448566,
+     0.4546204620462046
+    ],
+    "medWinner": 3,
+    "medLook": 5
+   },
+   "pass14": false,
+   "pass57": true,
+   "sameDirection": true
+  },
+  {
+   "clue": "buyers so far",
+   "idx": 1,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.47121535181236673,
+    "ci95": [
+     0.4429028815368196,
+     0.5015764582238571
+    ],
+    "ciCorrected": [
+     0.4250266808964781,
+     0.5159201295196978
+    ],
+    "medWinner": 7,
+    "medLook": 7
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.4541730670762929,
+    "ci95": [
+     0.4269605330599692,
+     0.4823258196721312
+    ],
+    "ciCorrected": [
+     0.40488431876606684,
+     0.5025536261491318
+    ],
+    "medWinner": 5,
+    "medLook": 6
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "average buy size (SOL)",
+   "idx": 2,
+   "k": 10,
+   "d14": {
+    "winners": 121,
+    "pairs": 332,
+    "auc": 0.47289156626506024,
+    "ci95": [
+     0.404320987654321,
+     0.5438066465256798
+    ],
+    "ciCorrected": [
+     0.37091988130563797,
+     0.5803571428571429
+    ],
+    "medWinner": 0.2868095238095238,
+    "medLook": 0.32931
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 228,
+    "auc": 0.5460526315789473,
+    "ci95": [
+     0.4642857142857143,
+     0.6217948717948718
+    ],
+    "ciCorrected": [
+     0.4269911504424779,
+     0.670995670995671
+    ],
+    "medWinner": 0.24917142857142857,
+    "medLook": 0.2093
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": false
+  },
+  {
+   "clue": "snipers (buys in the first 3 slots)",
+   "idx": 8,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.5256410256410257,
+    "ci95": [
+     0.4873323397913562,
+     0.5656108597285068
+    ],
+    "ciCorrected": [
+     0.46101949025487254,
+     0.5955882352941176
+    ],
+    "medWinner": 1,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.48336106489184694,
+    "ci95": [
+     0.4455611390284757,
+     0.5221088435374149
+    ],
+    "ciCorrected": [
+     0.4300168634064081,
+     0.5493421052631579
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": false
+  },
+  {
+   "clue": "buyers so far",
+   "idx": 1,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.47888386123680243,
+    "ci95": [
+     0.43288084464555054,
+     0.5294117647058824
+    ],
+    "ciCorrected": [
+     0.3981762917933131,
+     0.5770416024653313
+    ],
+    "medWinner": 8,
+    "medLook": 9
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.4584026622296173,
+    "ci95": [
+     0.4102141680395387,
+     0.5132450331125827
+    ],
+    "ciCorrected": [
+     0.3760330578512397,
+     0.5547138047138047
+    ],
+    "medWinner": 6,
+    "medLook": 6
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "average buy size (SOL)",
+   "idx": 2,
+   "k": 3,
+   "d14": {
+    "winners": 343,
+    "pairs": 939,
+    "auc": 0.516506922257721,
+    "ci95": [
+     0.47539267015706804,
+     0.5572755417956656
+    ],
+    "ciCorrected": [
+     0.4413347685683531,
+     0.5746268656716418
+    ],
+    "medWinner": 0.24529375,
+    "medLook": 0.24103928571428573
+   },
+   "d57": {
+    "winners": 346,
+    "pairs": 976,
+    "auc": 0.5645491803278688,
+    "ci95": [
+     0.5261270491803278,
+     0.6049445005045408
+    ],
+    "ciCorrected": [
+     0.4979654120040692,
+     0.630879345603272
+    ],
+    "medWinner": 0.21733333333333335,
+    "medLook": 0.17755238095238096
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "snipers (buys in the first 3 slots)",
+   "idx": 8,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.5140913508260447,
+    "ci95": [
+     0.4849368318756074,
+     0.5452310717797444
+    ],
+    "ciCorrected": [
+     0.46760154738878146,
+     0.5691176470588235
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.46748768472906405,
+    "ci95": [
+     0.4392430278884462,
+     0.49702380952380953
+    ],
+    "ciCorrected": [
+     0.41865079365079366,
+     0.5182625863770978
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": false
+  },
+  {
+   "clue": "snipers (buys in the first 3 slots)",
+   "idx": 8,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.48933901918976547,
+    "ci95": [
+     0.46715131933225634,
+     0.51174586225307
+    ],
+    "ciCorrected": [
+     0.4582664526484751,
+     0.5278223649010166
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.47593445980542753,
+    "ci95": [
+     0.4539641943734015,
+     0.49820971867007674
+    ],
+    "ciCorrected": [
+     0.44220977596741345,
+     0.5097385955920041
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "SOL sold by the creator so far",
+   "idx": 6,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.5081081081081081,
+    "ci95": [
+     0.4452054794520548,
+     0.5714285714285714
+    ],
+    "ciCorrected": [
+     0.4132791327913279,
+     0.6021798365122616
+    ],
+    "medWinner": 0.034,
+    "medLook": 0.0154
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.45867768595041325,
+    "ci95": [
+     0.38125,
+     0.5430327868852459
+    ],
+    "ciCorrected": [
+     0.32991803278688525,
+     0.5860655737704918
+    ],
+    "medWinner": 0.0041,
+    "medLook": 0.0082
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": false
+  },
+  {
+   "clue": "Telegram channels that had called it",
+   "idx": 9,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.49324324324324326,
+    "ci95": [
+     0.4849726775956284,
+     0.5026525198938993
+    ],
+    "ciCorrected": [
+     0.47831978319783197,
+     0.5083333333333333
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.49173553719008267,
+    "ci95": [
+     0.4730290456431535,
+     0.5103305785123967
+    ],
+    "ciCorrected": [
+     0.45643153526970953,
+     0.520746887966805
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "average buy size (SOL)",
+   "idx": 2,
+   "k": 5,
+   "d14": {
+    "winners": 223,
+    "pairs": 603,
+    "auc": 0.5058043117744611,
+    "ci95": [
+     0.4570957095709571,
+     0.5581395348837209
+    ],
+    "ciCorrected": [
+     0.4219269102990033,
+     0.5879396984924623
+    ],
+    "medWinner": 0.2655625,
+    "medLook": 0.2652380952380953
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 579,
+    "auc": 0.5552677029360967,
+    "ci95": [
+     0.5025862068965518,
+     0.606418918918919
+    ],
+    "ciCorrected": [
+     0.46017699115044247,
+     0.6388888888888888
+    ],
+    "medWinner": 0.21295,
+    "medLook": 0.18346
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "buyers so far",
+   "idx": 1,
+   "k": 10,
+   "d14": {
+    "winners": 128,
+    "pairs": 370,
+    "auc": 0.4945945945945946,
+    "ci95": [
+     0.42933333333333334,
+     0.5594594594594594
+    ],
+    "ciCorrected": [
+     0.39622641509433965,
+     0.5997304582210242
+    ],
+    "medWinner": 10,
+    "medLook": 10
+   },
+   "d57": {
+    "winners": 84,
+    "pairs": 242,
+    "auc": 0.493801652892562,
+    "ci95": [
+     0.41358024691358025,
+     0.5679012345679012
+    ],
+    "ciCorrected": [
+     0.36099585062240663,
+     0.6234567901234568
+    ],
+    "medWinner": 7,
+    "medLook": 7
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "Telegram channels that had called it",
+   "idx": 9,
+   "k": 5,
+   "d14": {
+    "winners": 231,
+    "pairs": 663,
+    "auc": 0.497737556561086,
+    "ci95": [
+     0.49151234567901236,
+     0.5053110773899848
+    ],
+    "ciCorrected": [
+     0.48868778280542985,
+     0.5123456790123457
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 207,
+    "pairs": 601,
+    "auc": 0.49584026622296173,
+    "ci95": [
+     0.48823529411764705,
+     0.5033112582781457
+    ],
+    "ciCorrected": [
+     0.4823825503355705,
+     0.508347245409015
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "Telegram channels that had called it",
+   "idx": 9,
+   "k": 3,
+   "d14": {
+    "winners": 357,
+    "pairs": 1029,
+    "auc": 0.49805636540330417,
+    "ci95": [
+     0.49319066147859925,
+     0.503411306042885
+    ],
+    "ciCorrected": [
+     0.489815712900097,
+     0.5069033530571992
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 349,
+    "pairs": 1015,
+    "auc": 0.4970443349753695,
+    "ci95": [
+     0.4921182266009852,
+     0.5019665683382497
+    ],
+    "ciCorrected": [
+     0.48956262425447317,
+     0.5059055118110236
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  },
+  {
+   "clue": "Telegram channels that had called it",
+   "idx": 9,
+   "k": 1,
+   "d14": {
+    "winners": 654,
+    "pairs": 1876,
+    "auc": 0.4989339019189765,
+    "ci95": [
+     0.4965203426124197,
+     0.5018577494692145
+    ],
+    "ciCorrected": [
+     0.49491706795077584,
+     0.5034666666666666
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "d57": {
+    "winners": 670,
+    "pairs": 1953,
+    "auc": 0.4982078853046595,
+    "ci95": [
+     0.495643259866735,
+     0.50076726342711
+    ],
+    "ciCorrected": [
+     0.49410860655737704,
+     0.5025510204081632
+    ],
+    "medWinner": 0,
+    "medLook": 0
+   },
+   "pass14": false,
+   "pass57": false,
+   "sameDirection": true
+  }
+ ],
+ "smartWallets": {
+  "listSha256": "25b2cb4513285c313c42ce74a7f5b3cbdf3a9e1235cf2697581ba9911529a8e5",
+  "wallets": 499,
+  "d14": {
+   "coins": 4673,
+   "medianEarlyBuyers": {
+    "smart": 222,
+    "none": 18
+   },
+   "doubled": {
+    "crude": {
+     "smart": {
+      "k": 273,
+      "n": 776
+     },
+     "none": {
+      "k": 275,
+      "n": 3897
+     }
+    },
+    "mh": {
+     "strataUsed": 227,
+     "rr": 7.234711947212204,
+     "ci": [
+      5.369606934806802,
+      9.747651475166721
+     ],
+     "smartRateMatched": 0.3680851063829787,
+     "noneRateMatched": 0.0430421271670453,
+     "smartCoinsInMatchedStrata": 470
+    }
+   },
+   "v2win": {
+    "crude": {
+     "smart": {
+      "k": 181,
+      "n": 776
+     },
+     "none": {
+      "k": 154,
+      "n": 3897
+     }
+    },
+    "mh": {
+     "strataUsed": 227,
+     "rr": 6.230481602114623,
+     "ci": [
+      4.292499908090283,
+      9.043425003020952
+     ],
+     "smartRateMatched": 0.23191489361702128,
+     "noneRateMatched": 0.03244678492454914,
+     "smartCoinsInMatchedStrata": 470
+    }
+   }
+  },
+  "d57": {
+   "coins": 4376,
+   "medianEarlyBuyers": {
+    "smart": 213,
+    "none": 15
+   },
+   "doubled": {
+    "crude": {
+     "smart": {
+      "k": 148,
+      "n": 643
+     },
+     "none": {
+      "k": 303,
+      "n": 3733
+     }
+    },
+    "mh": {
+     "strataUsed": 177,
+     "rr": 1.4833191432315154,
+     "ci": [
+      1.1188883983829325,
+      1.9664478457877976
+     ],
+     "smartRateMatched": 0.20270270270270271,
+     "noneRateMatched": 0.1309104308760372,
+     "smartCoinsInMatchedStrata": 370
+    }
+   },
+   "v2win": {
+    "crude": {
+     "smart": {
+      "k": 86,
+      "n": 643
+     },
+     "none": {
+      "k": 177,
+      "n": 3733
+     }
+    },
+    "mh": {
+     "strataUsed": 177,
+     "rr": 1.3708993422607914,
+     "ci": [
+      0.9353033312064674,
+      2.009364175135395
+     ],
+     "smartRateMatched": 0.12162162162162163,
+     "noneRateMatched": 0.09150924168998557,
+     "smartCoinsInMatchedStrata": 370
+    }
+   }
+  }
+ },
+ "fivePairs": [
+  {
+   "winner": "H8vCQh",
+   "look": "cRTVAS",
+   "runStartAgeMin": 28,
+   "runStartUtc": "2026-12-19T01:55",
+   "lookAgeMatchedUtc": "2026-12-21T01:59",
+   "W": [
+    {
+     "off": -10,
+     "mcX": 31.347392545896525,
+     "buyers": 7,
+     "solPerMin": 0,
+     "top3": 0.8607,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 1.0099889256750403,
+     "buyers": 11,
+     "solPerMin": 0,
+     "top3": 0.8627,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 1.0000000242123201,
+     "buyers": 11,
+     "solPerMin": 0,
+     "top3": 0.8627,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 1.0000000242123201,
+     "buyers": 11,
+     "solPerMin": 0,
+     "top3": 0.8627,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 1.0000000242123201,
+     "buyers": 11,
+     "solPerMin": 0,
+     "top3": 0.8627,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 0.6648168862410431,
+     "buyers": 15,
+     "solPerMin": 0,
+     "top3": 0.8726,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 0.6648168862410431,
+     "buyers": 15,
+     "solPerMin": 0,
+     "top3": 0.8726,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 0.6648168862410431,
+     "buyers": 15,
+     "solPerMin": 0,
+     "top3": 0.8726,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 0.6648168862410431,
+     "buyers": 15,
+     "solPerMin": 0,
+     "top3": 0.8726,
+     "tg": 0,
+     "partial": false
+    }
+   ],
+   "L": [
+    {
+     "off": -10,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 0.9999999732416209,
+     "buyers": 21,
+     "solPerMin": 0,
+     "top3": 0.5247,
+     "tg": 0,
+     "partial": false
+    }
+   ]
+  },
+  {
+   "winner": "FTmYpj",
+   "look": "7ZiMP3",
+   "runStartAgeMin": 13,
+   "runStartUtc": "2026-12-19T05:07",
+   "lookAgeMatchedUtc": "2026-12-21T04:08",
+   "W": [
+    {
+     "off": -10,
+     "mcX": 2.6278643486144504,
+     "buyers": 9,
+     "solPerMin": 0.5794000000000001,
+     "top3": 0.9811,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 1.0000000198025818,
+     "buyers": 9,
+     "solPerMin": 0,
+     "top3": 0.9825,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 1.0000000198025818,
+     "buyers": 9,
+     "solPerMin": 0,
+     "top3": 0.9825,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 1.0000000198025818,
+     "buyers": 9,
+     "solPerMin": 0,
+     "top3": 0.9825,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 1.0000000198025818,
+     "buyers": 9,
+     "solPerMin": 0,
+     "top3": 0.9825,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 7.48424323981239,
+     "buyers": 10,
+     "solPerMin": 0,
+     "top3": 0.9631,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 7.48424323981239,
+     "buyers": 10,
+     "solPerMin": 0,
+     "top3": 0.9631,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 7.48424323981239,
+     "buyers": 10,
+     "solPerMin": 0,
+     "top3": 0.9631,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 7.48424323981239,
+     "buyers": 10,
+     "solPerMin": 0,
+     "top3": 0.9631,
+     "tg": 0,
+     "partial": false
+    }
+   ],
+   "L": [
+    {
+     "off": -10,
+     "mcX": 1.1469608993174445,
+     "buyers": 8,
+     "solPerMin": 0.11340000000000039,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 0.9999999733367729,
+     "buyers": 8,
+     "solPerMin": 0,
+     "top3": 0.9388,
+     "tg": 0,
+     "partial": false
+    }
+   ]
+  },
+  {
+   "winner": "8Rm5Dh",
+   "look": "8ErTep",
+   "runStartAgeMin": 52,
+   "runStartUtc": "2026-12-19T05:20",
+   "lookAgeMatchedUtc": "2026-12-20T05:21",
+   "W": [
+    {
+     "off": -10,
+     "mcX": 0.9999999667921502,
+     "buyers": 27,
+     "solPerMin": 0,
+     "top3": 0.5209,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 0.9999999667921502,
+     "buyers": 27,
+     "solPerMin": 0,
+     "top3": 0.5209,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 0.9999999667921502,
+     "buyers": 27,
+     "solPerMin": 0,
+     "top3": 0.5209,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 0.9999999667921502,
+     "buyers": 27,
+     "solPerMin": 0,
+     "top3": 0.5209,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 0.9999999667921502,
+     "buyers": 27,
+     "solPerMin": 0,
+     "top3": 0.5209,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 1.119436413150221,
+     "buyers": 30,
+     "solPerMin": 0,
+     "top3": 0.58,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 1.119436413150221,
+     "buyers": 30,
+     "solPerMin": 0,
+     "top3": 0.58,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 1.1005712447547435,
+     "buyers": 30,
+     "solPerMin": 0,
+     "top3": 0.58,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 2.3917614428461222,
+     "buyers": 43,
+     "solPerMin": 0,
+     "top3": 0.4503,
+     "tg": 0,
+     "partial": false
+    }
+   ],
+   "L": [
+    {
+     "off": -10,
+     "mcX": 1.0081521559105484,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 0.9999999513245682,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 0.9999999513245682,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 0.9999999513245682,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 0.9999999513245682,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 0.9991767272990554,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 0.9991767272990554,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 0.8822303225914084,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 0.8803437675329419,
+     "buyers": 497,
+     "solPerMin": 0,
+     "top3": 0.0997,
+     "tg": 0,
+     "partial": false
+    }
+   ]
+  },
+  {
+   "winner": "5MxGEh",
+   "look": "BvoQgZ",
+   "runStartAgeMin": 110,
+   "runStartUtc": "2026-12-19T06:31",
+   "lookAgeMatchedUtc": "2026-12-19T06:33",
+   "W": [
+    {
+     "off": -10,
+     "mcX": 1.0000000034039536,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6084,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 1.0000000034039536,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6084,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 1.0000000034039536,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6084,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 1.0000000034039536,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6084,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 1.0000000034039536,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6084,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 4.7378473858903085,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6237,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 4.7378473858903085,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6237,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 4.7378473858903085,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6237,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 4.7378473858903085,
+     "buyers": 18,
+     "solPerMin": 0,
+     "top3": 0.6237,
+     "tg": 0,
+     "partial": false
+    }
+   ],
+   "L": [
+    {
+     "off": -10,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 0.9999999736491156,
+     "buyers": 4,
+     "solPerMin": 0,
+     "top3": 0.9942,
+     "tg": 0,
+     "partial": false
+    }
+   ]
+  },
+  {
+   "winner": "2kxrMv",
+   "look": "JEJAMc",
+   "runStartAgeMin": 100,
+   "runStartUtc": "2026-12-19T07:42",
+   "lookAgeMatchedUtc": "2026-12-20T07:42",
+   "W": [
+    {
+     "off": -10,
+     "mcX": 1.0000000130981417,
+     "buyers": 2,
+     "solPerMin": 0,
+     "top3": 1,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 1.0000000130981417,
+     "buyers": 2,
+     "solPerMin": 0,
+     "top3": 1,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 1.0000000130981417,
+     "buyers": 2,
+     "solPerMin": 0,
+     "top3": 1,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 1.0000000130981417,
+     "buyers": 2,
+     "solPerMin": 0,
+     "top3": 1,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 1.0000000130981417,
+     "buyers": 2,
+     "solPerMin": 0,
+     "top3": 1,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 2.293075604984061,
+     "buyers": 5,
+     "solPerMin": 0,
+     "top3": 0.9979,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 1.1052791732452993,
+     "buyers": 24,
+     "solPerMin": 0,
+     "top3": 0.8719,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 1.0000000130981417,
+     "buyers": 24,
+     "solPerMin": 0,
+     "top3": 0.8719,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 1.0000000130981417,
+     "buyers": 24,
+     "solPerMin": 0,
+     "top3": 0.8719,
+     "tg": 0,
+     "partial": false
+    }
+   ],
+   "L": [
+    {
+     "off": -10,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -5,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -3,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": -1,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 0,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 5,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 15,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 30,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    },
+    {
+     "off": 60,
+     "mcX": 1.0000000130981417,
+     "buyers": 14,
+     "solPerMin": 0,
+     "top3": 0.8651,
+     "tg": 0,
+     "partial": false
+    }
+   ]
+  }
+ ]
+}
