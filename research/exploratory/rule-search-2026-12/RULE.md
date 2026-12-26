@@ -32,3 +32,27 @@
    count at 0.4x is given too.
 6. **If it fails,** trading-signal work ends. **If it passes,** the locked coins stay closed and the report gives the
    clean-test length D = max(7, ceil(60 / trades per day on days 5-7)) days, at most 14 (PLAN.md).
+
+## Results of steps 2 and 3 (before any days 5-7 row was built)
+- **Step 2:** `final_rule.py` on the days 1-4 file: 77 trades, 27 wins (35.1%), net_low +9.48%, net_high +1.32%. Exact
+  match.
+- **Step 3: neither column uses later information.**
+  - *Code.* The recorder computes each snapshot's buyer summary `w` from its in-memory trade state at the moment it
+    writes the row (`pumpfunCohort.ts`). Trades are added one by one as they arrive on the live feed
+    (`CoinWallets.add` in `pumpTrades.ts`), and the file is only ever appended to.
+    - `buyers_now` = `w.ub`, the different wallets that had bought so far.
+    - `snipers` = `w.snipe`, buys by anyone but the creator in the first trade's slot or the next 2 (about the first
+      second of trading).
+    - `build.ts` takes both from the last snapshot at or before the row moment, and leaves them blank on partial
+      summaries.
+  - *Data, days 1-4* (`check-lookahead.ts` → `check-lookahead.json`, 24,175 coins). There are 36,128 row moments that
+    can be compared with the buyer files, which hold each wallet's first buy with its on-chain time.
+    - At 33,542 (92.8%), `buyers_now` equals the number of wallets in the buyer file up to that snapshot's time.
+    - At 237 (0.7%) it is higher. 189 of those differences go away within 1 s and all but 8 within 2 s, which fits
+      on-chain timestamps running a second or two ahead of the server clock. 7 stay higher even 60 s later, which
+      fits the 3,000-row cap on the buyer file's buffer before a coin passes 10%: those wallets are counted live but
+      never written.
+    - Otherwise it is lower (1st percentile −7), because trades reach the server a moment after their on-chain time.
+    - A count that used later trades would be higher than the file, broadly. It is not.
+  - `snipers` never changed after 80 s on any of the 19,915 coins with a summary. The earliest row moment is 80 s, so
+    every row's value was fixed in the first seconds of trading.

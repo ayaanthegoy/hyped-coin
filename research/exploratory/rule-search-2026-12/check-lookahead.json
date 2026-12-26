@@ -1,0 +1,25 @@
+{
+ "coins": 24175,
+ "rowMoments": 156840,
+ "comparedWithBuyerFiles": 36128,
+ "buyersNowEqualsBuyerFileCountAtSnapshot": 33542,
+ "buyersNowEqualsCountUpTo60sLater": 25428,
+ "buyersNowAboveCountAtSnapshot": 237,
+ "buyersNowAboveCountUpTo60sLater": 7,
+ "buyersNowAboveCountUpToNsLater": {
+  "s1": 48,
+  "s2": 8,
+  "s5": 7,
+  "s10": 7,
+  "s30": 7
+ },
+ "diffBuyersNowMinusCountAtSnapshot": {
+  "p1": -7,
+  "p10": 0,
+  "median": 0,
+  "p90": 0,
+  "p99": 0
+ },
+ "coinsWithSniperSummary": 19915,
+ "sniperCountChangesAfter80s": 0
+}

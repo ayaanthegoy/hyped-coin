@@ -1,9 +1,12 @@
 /**
- * Final rule search: builds the days 1-4 data file defined in PLAN.md (commit 9386a7f).
+ * Final rule search: builds the data file defined in PLAN.md (commit 9386a7f) for days 1-4 (default) or, with
+ * --days 5-7, the days 5-7 test file with identical definitions.
  *   STUDY_KEEP_W=1 RESEARCH_DIR=<dir> node --max-old-space-size=7000 --import tsx research/exploratory/rule-search-2026-12/build.ts
- * Reads pumpfun files dated 18-23 Dec, create events from 17 Dec (relaunch look-back) and buyers files 18-22 Dec.
- * Every coin created at or after 22 Dec 06:00 UTC is dropped right after loading: no days 5-7 or locked data is used.
- * Writes data.csv.gz and columns.md to OUT_DIR (outside the repo), the ID list to OUT_PRIVATE, and manifest.json here.
+ * Days 1-4: reads pumpfun files dated 18-23 Dec, create events from 17 Dec (relaunch look-back) and buyers files
+ * 18-22 Dec; every coin created at or after 22 Dec 06:00 UTC is dropped right after loading.
+ * Days 5-7: pumpfun files 18-26 Dec, create events 17-25 Dec, buyers files 18-25 Dec (days 1-4 feed only the rolling
+ * smart list and the relaunch look-back); coins created at or after 25 Dec 06:00 are dropped. No locked file is read.
+ * Writes data.csv.gz to OUT_DIR (outside the repo), the ID list to OUT_PRIVATE, and manifest(-days5-7).json here.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,12 +18,21 @@ import { featureRows } from '../../../scripts/lib/pfhype1Offline.js';
 import { TIERS, holds } from '../../../server/research/pfHypeV1.js';
 import { isPubkey } from '../../../server/telegram/extract.js';
 import { impersonationHits } from '../../../server/launch/boardEnrich.js';
-import { W0, SPLIT_AT, LOCKED_FROM, COSTS, net, tradeAt, launchMc, hasImpossibleRow } from '../v2-2026-12/lib.js';
+import { W0, W1, SPLIT_AT, LOCKED_FROM, COSTS, net, tradeAt, launchMc, hasImpossibleRow } from '../v2-2026-12/lib.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = '/mnt/c/Users/ayaan/hypedcoin-scanner';
-const OUT_DIR = '/mnt/c/Users/ayaan/hypedcoin-rule-search';
-const OUT_PRIVATE = '/mnt/c/Users/ayaan/hypedcoin-rule-search-private';
+// --days 1-4 (default) or --days 5-7. The mode changes only the creation window, the files read and the output paths.
+const ai = process.argv.indexOf('--days');
+const MODE = ai >= 0 ? process.argv[ai + 1] : '1-4';
+if (MODE !== '1-4' && MODE !== '5-7') throw new Error('--days must be 1-4 or 5-7');
+const WIN_FROM = MODE === '1-4' ? W0 : SPLIT_AT;
+const WIN_TO = MODE === '1-4' ? SPLIT_AT : W1;
+const LAST_DAY = MODE === '1-4' ? '2026-12-22' : '2026-12-25'; // last creation day: create events and buyer files
+const SUFFIX = MODE === '1-4' ? '' : '-days5-7';
+const OUT_DIR = process.env.BUILD_OUT ?? (MODE === '1-4' ? '/mnt/c/Users/ayaan/hypedcoin-rule-search' : '/mnt/c/Users/ayaan/hypedcoin-rule-search/days5-7');
+const OUT_PRIVATE = process.env.BUILD_OUT ?? '/mnt/c/Users/ayaan/hypedcoin-rule-search-private';
+const MANIFEST_DIR = process.env.BUILD_OUT ?? HERE;
 const AGES = [1, 2, 3, 5, 10, 15, 30, 60];
 const OFFSET = 20_000; // row moment = creation + age + 20 s
 const ACTIVITY_SOL = 1;
@@ -40,15 +52,15 @@ const files = (prefix: string, from: string, to: string) =>
 // ---------- coins: created 18 Dec 00:00 to 22 Dec 06:00 (18 Dec 00:00-06:00 only for smart-list learning) ----------
 const day = (t: number) => Math.floor((t - start) / DAY) + 1;
 const dFrom = day(Date.parse('2026-12-18T00:00:00Z'));
-const dTo = day(SPLIT_AT - 1); // 22 Dec; loadPumpfun then reads files up to 23 Dec (24 h follow-up)
-if (start + (dTo + 1) * DAY > Date.parse('2026-12-24T00:00:00Z')) throw new Error('would read files after 23 Dec');
+const dTo = day(WIN_TO - 1); // last creation day; loadPumpfun then reads one more day of files (24 h follow-up)
+if (start + (dTo + 1) * DAY > LOCKED_FROM) throw new Error('would read locked files');
 const loaded = await loadPumpfun(dFrom, dTo);
-for (const [m, c] of loaded) if (c.created >= SPLIT_AT) loaded.delete(m); // days 5-7 coins never kept
+for (const [m, c] of loaded) if (c.created >= WIN_TO) loaded.delete(m); // nothing created after the window is kept
 const allCoins = [...loaded.values()];
-const inWindow = allCoins.filter((c) => c.created >= W0 && c.created < SPLIT_AT);
+const inWindow = allCoins.filter((c) => c.created >= WIN_FROM && c.created < WIN_TO);
 const has24 = (c: Coin) => c.rows.some((r) => r.cp === '24h');
 const excl = {
-  createdDays1to4: inWindow.length,
+  createdInWindow: inWindow.length,
   restartOrNo24h: inWindow.filter((c) => !c.complete).length,
   noCheckpoint24h: inWindow.filter((c) => !has24(c)).length,
   impossibleValues: inWindow.filter((c) => c.complete && hasImpossibleRow(c)).length,
@@ -60,11 +72,11 @@ console.log('exclusions', excl, 'kept coins', coins.length);
 // ---------- create events (17-22 Dec): creator, name, ticker, curve ----------
 interface Cr { mint: string; t: number; creator: string; name: string; sym: string; curve: string }
 const creates = new Map<string, Cr>(); // last create line per address, as the loader
-for (const f of files('pumpfun', '2026-12-17', '2026-12-22'))
+for (const f of files('pumpfun', '2026-12-17', LAST_DAY))
   await readNdjson(f, (r: any) => {
     if (r.ev !== 'create') return;
     const t = Date.parse(r.t);
-    if (t >= SPLIT_AT) return;
+    if (t >= WIN_TO) return;
     creates.set(r.mint, { mint: r.mint, t, creator: r.creator ?? '', name: r.name ?? '', sym: r.symbol ?? '', curve: r.curve ?? '' });
   });
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -86,7 +98,7 @@ const brand = (c: Coin): number | null => {
 // ---------- buyers (first buy per wallet in a coin's first hour; written once the curve passes 10%) ----------
 const keep = new Set(allCoins.map((c) => c.mint));
 const buys = new Map<string, [number, string][]>();
-for (const f of files('buyers', '2026-12-18', '2026-12-22'))
+for (const f of files('buyers', '2026-12-18', LAST_DAY))
   await readNdjson(f, (r: any) => {
     if (keep.has(r.m)) (buys.get(r.m) ?? (buys.set(r.m, []), buys.get(r.m)!)).push([r.t, r.w]);
   });
@@ -106,7 +118,7 @@ for (const ch of channels) {
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (!line) continue;
     const p = JSON.parse(line) as { t: number; addrs: { address: string }[] };
-    if (p.t >= SPLIT_AT + 2 * HOUR) continue;
+    if (p.t >= WIN_TO + 2 * HOUR) continue;
     for (const a of p.addrs ?? []) {
       if (!isPubkey(a.address)) continue;
       const mint = keep.has(a.address) ? a.address : curveToMint.get(a.address);
@@ -325,6 +337,6 @@ if (gz.length <= LIMIT) {
     parts.push({ file: name, bytes: g.length, sha256: createHash('sha256').update(g).digest('hex'), rows: chunk.length });
   }
 }
-fs.writeFileSync(path.join(OUT_PRIVATE, 'id-map.csv'), 'id,mint\n' + coins.filter((c) => coinKept.has(c)).map((c) => `${ids.get(c)},${c.mint}`).join('\n') + '\n');
-fs.writeFileSync(path.join(HERE, 'manifest.json'), JSON.stringify({ at: new Date().toISOString(), parts, summary, csvBytes: Buffer.byteLength(csv) }, null, 1));
+fs.writeFileSync(path.join(OUT_PRIVATE, `id-map${SUFFIX}.csv`), 'id,mint\n' + coins.filter((c) => coinKept.has(c)).map((c) => `${ids.get(c)},${c.mint}`).join('\n') + '\n');
+fs.writeFileSync(path.join(MANIFEST_DIR, `manifest${SUFFIX}.json`), JSON.stringify({ at: new Date().toISOString(), parts, summary, csvBytes: Buffer.byteLength(csv) }, null, 1));
 console.log(JSON.stringify(parts));
