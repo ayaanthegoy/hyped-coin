@@ -44,7 +44,8 @@ With no keys set, the app runs end to end on a built-in **simulator** (fictional
 Requirements: **Node.js 20+**.
 
 ```bash
-cd hypedcoin-scanner
+git clone https://github.com/ayaanthegoy/hyped-coin.git
+cd hyped-coin
 npm install
 cp .env.example .env        # optional: works without any keys (simulator mode)
 npm run dev                 # backend worker + API (:8787) and dashboard (:5173)
