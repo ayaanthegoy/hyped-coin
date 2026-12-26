@@ -1,0 +1,110 @@
+{
+ "at": "2026-12-26T08:32:22.644Z",
+ "rule": "at most 3 candidates with the highest average trade at high cost on days 1-4, at least 30 trades; tie: more trades (DEFINITIONS.md section 8)",
+ "candidates": 80,
+ "versionsTried": {
+  "part1": 6,
+  "part2RealTrade": 6,
+  "part4Pool": 80,
+  "totalDistinct": 86,
+  "note": "Part 1 versions A-F are part of the Part 4 pool; pf-hype-0 comparisons not counted"
+ },
+ "selected": [
+  {
+   "id": "D+average buy size (SOL) >= q80",
+   "base": "D",
+   "flow": null,
+   "clue": {
+    "idx": 2,
+    "name": "average buy size (SOL)",
+    "dir": ">=",
+    "q": 0.8,
+    "cut": 2.110671052631579
+   },
+   "days1to4": {
+    "n": 36,
+    "perDay": 9,
+    "wins": 13,
+    "winRate": 0.3611111111111111,
+    "winCi": [
+     0.2247538679218132,
+     0.5242521960916802
+    ],
+    "avgLow": -0.06198761792880054,
+    "avgLowCi": [
+     -0.3330885676813846,
+     0.20911333182378355
+    ],
+    "avgHigh": -0.13187637897079835,
+    "avgHighCi": [
+     -0.3827783315057969,
+     0.11902557356420018
+    ]
+   }
+  },
+  {
+   "id": "D+biggest 3 buyers' share of SOL bought >= q40",
+   "base": "D",
+   "flow": null,
+   "clue": {
+    "idx": 3,
+    "name": "biggest 3 buyers' share of SOL bought",
+    "dir": ">=",
+    "q": 0.4,
+    "cut": 0.1784
+   },
+   "days1to4": {
+    "n": 108,
+    "perDay": 27,
+    "wins": 32,
+    "winRate": 0.2962962962962963,
+    "winCi": [
+     0.21837679573361612,
+     0.38820966225697046
+    ],
+    "avgLow": -0.07545541190855588,
+    "avgLowCi": [
+     -0.21929390010448768,
+     0.0683830762873759
+    ],
+    "avgHigh": -0.14434072411213256,
+    "avgHighCi": [
+     -0.27746219628321117,
+     -0.011219251941053943
+    ]
+   }
+  },
+  {
+   "id": "D+biggest 3 buyers' share of SOL bought >= q60",
+   "base": "D",
+   "flow": null,
+   "clue": {
+    "idx": 3,
+    "name": "biggest 3 buyers' share of SOL bought",
+    "dir": ">=",
+    "q": 0.6,
+    "cut": 0.6658
+   },
+   "days1to4": {
+    "n": 72,
+    "perDay": 18,
+    "wins": 21,
+    "winRate": 0.2916666666666667,
+    "winCi": [
+     0.19937911717246712,
+     0.4050596077489481
+    ],
+    "avgLow": -0.09177188453580377,
+    "avgLowCi": [
+     -0.26847950123785513,
+     0.0849357321662476
+    ],
+    "avgHigh": -0.1594415005734343,
+    "avgHighCi": [
+     -0.3229831115446005,
+     0.004100110397731893
+    ]
+   }
+  }
+ ]
+}
