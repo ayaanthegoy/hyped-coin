@@ -1,0 +1,1065 @@
+{
+ "at": "2026-12-26T06:54:27.866Z",
+ "listSha256": "4bb7c4da3b1bb79131c419274a4d16c298fd8b79957cfde42d997f2bf591b922",
+ "coins": 76,
+ "tradedCoins": 75,
+ "present": {
+  "coins": 9,
+  "share": 0.11842105263157894,
+  "medianShareAtSignal": 3.9020634999999995e-9
+ },
+ "crashedByListedPresent": 1,
+ "crashedByListedNotPresent": 0,
+ "groups": {
+  "anyListedPresent": {
+   "n": 9,
+   "oneTx": 7,
+   "traded": 9,
+   "early": 5
+  },
+  "noneListedPresent": {
+   "n": 67,
+   "oneTx": 39,
+   "traded": 66,
+   "early": 43
+  },
+  "singleListedPresent": {
+   "n": 9,
+   "oneTx": 7,
+   "traded": 9,
+   "early": 5
+  },
+  "onlyPossiblySharedPresent": {
+   "n": 0,
+   "oneTx": 0,
+   "traded": 0,
+   "early": 0
+  }
+ },
+ "perWallet": [
+  {
+   "wallet": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+   "possiblyShared": true,
+   "presentIn": 1,
+   "crashSells": 1,
+   "crashSellsWhilePresent": 1
+  },
+  {
+   "wallet": "DHLAr4dHHSt5ToQpHKnhgUXjQtLvHGW2uGKsivJXWmBz",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "8rKv465kyP1Mdjo8cEqR7XLrkGzD2Sp6eyCarKcfHNni",
+   "possiblyShared": false,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "4o1UGuTzP33drNgU6C3m1eAe6vog5A9p177azt1HJLNJ",
+   "possiblyShared": false,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "9V48d8CRXFEbi8taJDQ7XiiD3jm9FFhL6cein2m1eSiQ",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "DBAFajGoWru32WxSuKxPVodW1vv9vAUEyJhpPZvdzDck",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "2t2b4tsmidbt4kShmBpxbBcFPkK1tcS96UNMid7EpDti",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+   "possiblyShared": false,
+   "presentIn": 9,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "3s6FgifSKfMdV1WY9Jw7GWyLixVxhwrfBQhfCy6mk8ut",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "7ZjfXAvTmVADne9Vs5BjmWa7UAbdfw1Q9iLw77nxU55y",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "8xtp6yrkyqsup2A19u2WKGxzutMseZ32E5gPZJdFAwVD",
+   "possiblyShared": false,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "BQjb7yDeXkQ26jA4T7K7uDxwqcdCGkZUtbDtQd2tj3pq",
+   "possiblyShared": false,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "C9jazRAUY1etVLBP1VeutePkUsYBFYGUCcKPax8jrjtw",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "CPpSPDQmNi6y6FkhryrLCvESytLouV25Y46ZGfhMWfNA",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  },
+  {
+   "wallet": "Htv1UGW3W4v7izkVdi6nykq8gRe5WD9cwpoSLUCEoNBe",
+   "possiblyShared": true,
+   "presentIn": 0,
+   "crashSells": 0,
+   "crashSellsWhilePresent": 0
+  }
+ ],
+ "rows": [
+  {
+   "mint": "BDL9ju77UNp27vv3847DAD58RWoe7tkdvs1jCV3npump",
+   "day": 1,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "3EJH4urQmKUVzWYN5TgM3cqiaa55XQbB9L65G9ji1yGQ",
+   "day": 1,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "GDqSv8UacqwDHkSUtaNiJ2HYwbGbGSJUEjx7Q7XAsEWn",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "6rEyPGntS3qRCcGRLQ3TQrfnGBcU9xrrgAFCAMVALhto",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "9nYSwKvzmvw5sgeVa6o1MrMBqWadCH4X3S3Us83bhxnG",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "9wA97b7LktfCqShh7se24eNchWzbw9JkZ7Fe2sFsg83H",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "9nYSwKvzmvw5sgeVa6o1MrMBqWadCH4X3S3Us83bhxnG",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "EsoUBBhaCBRFMxF2LgUuy9WU448hFFjteby9S1FVt1ae",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "HGk1JY5LNEfXafBQ7bEYqJbr3ZsMHJbn4DRSxHJZqSew",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "BJqKto3Wyw3Kjh7wnDY4nqmpy8sfo8rmdDs5G89fuCkY",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "57JiG4XuYKfRY8eLETSuTjQZ4naPhty2MRV7uLj7vvEX",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "FU4HFuci9atYNNh8x1fEzHUxPFs7aPpWPyYvZAHtGCBo",
+   "day": 2,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 2.8598e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "9rxLA2N6RMDULSVAqEzyiCVyYudGa35QJX6oCyZweRHK",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "9JwzMSKRW149wowg5zAQMCr9e4HrK4hgwBBAAkPGpump",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "2m4pCHQQ8zUK5g79mHNaKcAQi32pWvkwWVny8Bg4SQhY",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "FrAYX9cndrW7KRxgJ8DBTrdABGuBwSJJBxRjRjsDpump",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "9ZzrXMz7M2osTukAkhKyaNKs1iaK4oBDDEfMpoiepump",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "2kFt4n8oip6kNpAYvADYVsVQamnUYTrzdjk7JxiPpump",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "CpLmtJxB3NYE2J3gtr9XFdAwzUjtSjm7smpNQncMqSen",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "CSrSV1NM2KEWMBZPQKdaxVdyMdZQKDSzMCE2WswWpump",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "AxskiUaciBWFsvbQWu7zPyTiahYgQTSWL5hFtkJmrsy1",
+   "day": 2,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "Gn3EVe951XP4JmXM5dH6AQJxTfar3v8QsQhEjsWU46nw",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "3hFzzQWfvoqKuXmrFkAqwkzhTcsbs8W4djCu1opMLkSf",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "BzCuUZsiWk5Mbu68v9982Va6tq6e74WN8Dt48bPrZz3x",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "CUBD9WPRQNaE9jisdnWSBcMutxk3Mu69fCSktZJY2dg5",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "2sdZqvxEaaSdvjUxpKjGBcnhGNS3r6CvVvzMFaK3Wwqu",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "BuybwTHGxv25aDKXQRyTL3NX3JuzxYkiJEZSFKJ5pump",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "BwWK17cbHxwWBKZkUYvzxLcNQ1YVyaFezduWbtm2de6s",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "EwkPf4TK4WYKsbnUE16jarJefQ9o2WY7ord4pnwbpump",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "7tW6zvF7QCiMeF8d8rbQEorqzBNjdn3LNpGKHD4TFcRU",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "8mYHeijFXb7ZPF5YkbKSJHAkmj4GgPgNkfuAik1ENTEG",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "DEPzGY2Le7aYnFZNZt38bfTf9gSAF81PjHDg6aMoNjKM",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "D9mpVpwEPzNyncjvtcqJZUBhj5bRy4AKAtJQKRtbQ6MQ",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "GfpxSPBFjwVNEHndeQSuxFN2gyBCdPC3ihnPRKHiFN73",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "BzCuUZsiWk5Mbu68v9982Va6tq6e74WN8Dt48bPrZz3x",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "FmYQ6h5iLNjghvXwrGVaipZw3UZn5CqbrRuZJCZBvqHb",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "HvFiUxN3K8gAdnPfrP3XoawLDWcGaMoiHpTpRyAdDD6H",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "9YwDZaPbkQd1sjpC2VrcyVFaGFyb7etuvTXu1hnCaWdm",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "GvE1i5SxCbWyENw6Gcm5oAAWQf2EmimfCQxZoZLN5LCv",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "3UoAiBPrUodVrQzhgjN1pJzHcoHVMdaaRa2nNMJfpump",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "ALU9Phr3k42vavdKeqBGX8gJu8oXVFmd2Vw7uDCHrsa5",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "A1k6VeDjhX8Bag29PPzmWZnVDhPyPi3uUkfUSkRgUysN",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "EC9YNThfS4M8fKobrk1Xr8xR53c3diQkxibRqWUrzdCE",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "4i7sGScbdgeNub1xmEua3XJv4p71NX5JrdBTvwCSRXNH",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "4rc6EoJESDUpesJjBDtd1RCbhB48nXJPQmvq4uFapump",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "ABwqJA7WkuHxuwf89Eo5RKe2SrPhGh2jfdNkea415VK6",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "8mYHeijFXb7ZPF5YkbKSJHAkmj4GgPgNkfuAik1ENTEG",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "5ncqxoR3aVAitGw6X5GnXBCyQG4er3kP9G6Tw4GCyhbq",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "FQtT6GY564wric1BwtRWHogUQ3i4MFgijih2L7SXWGZz",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "HAZ1u3W9N21yVvt1FhJTLrharbYR4sFM3ZAPM1qz96YB",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "2iuu7vHWyYCcDnr2vUTgSfnrScMfsgRk8QN4c7um7WoR",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "7t6Mtr8pp84gpBrCxP5PU1rsn8U8Gk2ujJnirkfCjru6",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "4VNFnAP42rcyjv2bkQ2pAAnbQVVkCh3fNbaAsEpbpump",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "5WHsZrS1KnmPUoud99bWAyCYkt1AdaMx95aCcgMRpump",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "3vkx9CKuEWYj3bDvhrexmFFEKwZEDaB83ojpPpc34rQ5",
+   "day": 3,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "AYFCjB1AfJzCPM7mbH4eCrHBh3PYQGhivXeNRk8DzzfQ",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "8mYHeijFXb7ZPF5YkbKSJHAkmj4GgPgNkfuAik1ENTEG",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "8qkrCji1vQnfRkWKod2h7dJDN2CeYH4M4oKacHrgAUfH",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "8fDt8CQ4yxizAN5MLnpyd6moexTtMPDUdPEzTFMVNtBe",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "GrkPAfLiZMzpXM7mr47pKKEp3UsjpQf6nyrndkZgMeki",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "DRcComdm48pKPjADmMvP25iAWY5bx6AtWMknTbCTSV4K",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "HK89Zrq7YthGRJsqRXc6rf2CcniHCHtK5AfvicieYnKB",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "FuetgmSjG2MPVMLqdDqUfWNSudMtxGKwnUZYDj5cgL51",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "neither",
+   "approx": []
+  },
+  {
+   "mint": "5W95dNn9HAms12u1oAgTCiqosp3aCT6sSQtMiZz2T6Rz",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "J5TKdYuURaxXVKNAWQoJ8d9Bznv3e1pw8F9iTRpj3Sa2",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "no trade",
+   "approx": []
+  },
+  {
+   "mint": "4kmCA2yL9nq3CrGN3kouTZV25ewP97MRiuJXMuowpump",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "74i534HkeJLFesgi9PJef7P28oBFo4ZcLWH7ojrM7LQN",
+   "day": 4,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "EF8o4W59a8xGPTPpy5NymPBK7P4vAT3DCnVDVce9MLfp",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "FKb3x2WNv1CC3wkF3C3KVBVq4D3cz9zF9AzyhkF6mri5",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "9hTzh9ZmanJjUnMRKqCZdLMs2w7i3e6WQdFik5NEEptJ",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "2cn1uCPjP86wonoHhmsN3RCVFYHbRryhZZjSv64E577i",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "BoiESMTqu5Ph3CzTaHrmtNvjaNVkuDHmaWFZzSXEnDGF",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "4Gp95mzJh7b9wgpCdXkL3f4M9mihy9bq4mvEgJHdXjWK",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "3Wx9RvTVkMDNsV3qApxJyrnz5Vm31ZKzjThUhQVanpnX",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "DW3Gw22iyZZfx46dSnMo9GuX2NGHchcjhoGoo7qCWiVB",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "EbqqGZaMnR2eukTHesrPH8mgH6q7KhYFdPiwnDCNpump",
+   "day": 5,
+   "present": [
+    {
+     "wallet": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+     "share": 0.698457711604019,
+     "shared": true
+    },
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 5.528502e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "AqD21n96vWj6AY3yJHzXnaohoi1FyyKkcWVYwBTSwndM",
+   "sellerListed": true,
+   "sellerPresent": true,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "9u5dXNqEVomcU63Z2oaBaKy6foBt3EuSxQjGpaeYpump",
+   "day": 5,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 5.880228e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "CJEDVHdUihZhyHazXMNuGmDHrXACjEdtsw9rKrjQpump",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "neither",
+   "approx": []
+  },
+  {
+   "mint": "8xQ4ZwGLdcwjdaZx2AMWY9mPBzA9NDXfJZLmsGLfpump",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "TrARG6V3a5NbASPzaADcxxrjFHaDKZycP2ECsQypump",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "AGvhwVSAY5TAnAUtcpMBYodsGDe1e1aZBitK7A4dfKMj",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "BvEeQ3YeTXzn7kzLBhUtw6mcU3noWfZEbT6Qw7Gvpump",
+   "day": 5,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 6.65519e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "374JBsRTJNZnwGcvyCwZQx1X1jAWrmaeavUkzYNTpump",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "Dx8is1dEmGLEzfBpw9DmzZtMpStbhYAeAeWc9upsPtbF",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "DAo2MtHayLcmduXcaiaQ3HwhPS7UbKE4is47SR7kRsN9",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "4hB2VMFop8Jp4uYJkhxutc2b8p9WN3FjdWUJUff5KyLS",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "DFbbq3FABphaeyAByGw4DwZVgregLLQgVPc5SR9qKh6g",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "2iJpt66awBL85UKw64DoN6zLpSb9qJNLfXonJaUiSSeA",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "3zjN1xFDoa3bBF92W642deD1UtRMeUBcFvWu9E7uYNGh",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "5XrFhJaMHweqdr9iReSyLATzo5oNe2iK1vMVMLVdtwgR",
+   "day": 5,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 3.770806e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "BL4xB2d6PEb6MREfj2GdXJVfAQC3SHNEFkoTNWMxdmmg",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "Epo6nH4pqyQJwY6eZP4divk93VNyLGxFw9smKnzpUdmC",
+   "day": 5,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 4.033321e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "DepnqMFgSe86eKF6pG9BFUApBDaLTcpE3gRonokAWYLt",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "EKePoCEY1LfQyZPEPpQLaShU2SfhzsnbE2rofV4pump",
+   "day": 5,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "7TYKGJEyabKDG5eoGJmtHau75txdbTWfKCqNLiuGrzMQ",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "BXxHGnsdWfHgdfjCF3GgbLzMuFNHdN9JPicqDoSMpump",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "neither",
+   "approx": []
+  },
+  {
+   "mint": "5GGwYhKZjmGGDJWEpbLgtcrcGFtTLsp9ZJHXAJZniRHh",
+   "day": 6,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 3.736581e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "2uriFDLTD5Nk2fgLp96z3ppfV9nW3DWtdwREwYoYrX5n",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "r5eyUi4wE22dceAndsrYEXGoqLxD87g54KyHJmupump",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "4hkY825KWisMaa2yjXpwwfNjZFPJUuWZXjfjQjy5gNtA",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "7bRLMFnPFr6knHUbq9PhUMrXGtbf2nap97h1GUeQpump",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "Fze8Ysqw3PsUGVu7afXQfxYV8U4B6pW8AtmYfxhQXdFj",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "9QnLDoEHLfLGhYnwFGzTzgfAXTFBDyhewM6bieMipump",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "H6Gp2qSKfucxUx9A1uNXnhjXdCnvypYThL17d9Ss7gVG",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "EkaUxVMFXenU63NBNpY6LVWNXqxboQG9vidRR4iYhnnj",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "Ag6cXJq64AYHSWEdvpD2K6fBe8GQz8PyqK4dys1gZAF7",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "5a2ufaQYfPN8ZMbY317KsbywqvNnnFYeWpH1dj2zGeEK",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "9wsX7yCcCU3uVru3gPe3grL5W8CoyBua8nTDj5sipump",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "J9vRaVrBdxxzPiFSs9Kdt6UZiChYSvp4dheVXWwp2R6m",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "3eYiarFFaGEWcScatcGeaMvnmB72Ap6mTaQCZLfjpump",
+   "day": 6,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "2WEtdicpkY6diE2cNRR49sP1XY8yg1JDhaJt8fdi4Nho",
+   "day": 7,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "S1rYnSFz41AM9JhLNqGAQ6qPKHQUAqNMLnC7Vaypump",
+   "day": 7,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "H7SLAXWvZJEmny5Uj1HR5pAyWB9uVKtRYt6oJqSrpump",
+   "day": 7,
+   "present": [],
+   "oneTxCrash": false,
+   "seller": null,
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": [
+    "mint history capped at 10,000 transactions"
+   ]
+  },
+  {
+   "mint": "5srM8GhkmHacE4spwdd6fxeRnn5tHtMrdXd3Wxnf2QFn",
+   "day": 7,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "FrND91NSMAc4wjTgMQRfxS8TcC6doWCBEahno8B7wKpi",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "9eQP8aQFc9MR3sYxx5jgxsJoa7JsWzq2DVwKnNYvpump",
+   "day": 7,
+   "present": [],
+   "oneTxCrash": true,
+   "seller": "ETwjAyx6niXyc4PzTZjNApPVTcRpFP4mPW3HALzUa7KH",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  },
+  {
+   "mint": "H2e4rXjN1jg8oohx2CjeourTqWn8JEAKmiJwYvHbREZh",
+   "day": 7,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 1.877422e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "59Jyqyv5i3tUv1gKLGebTrJWxttPU5FxKd9GjFhhLuE3",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "winner",
+   "approx": []
+  },
+  {
+   "mint": "88giCB8hVSj5NSVUbFDE7Pcsn4y5xjmbnSgRHv5aW7hy",
+   "day": 7,
+   "present": [
+    {
+     "wallet": "2tP9faWctmsKPD9qFfbEU8LQGZ9E9Dsgx4c5pDbeaY5m",
+     "share": 1.86359e-9,
+     "shared": false
+    }
+   ],
+   "oneTxCrash": true,
+   "seller": "BM3bXNiw4fUAGWbcMaGW7UE5Wfh7x9N78XdkQCVBbsZo",
+   "sellerListed": false,
+   "sellerPresent": false,
+   "outcome": "early",
+   "approx": []
+  }
+ ]
+}

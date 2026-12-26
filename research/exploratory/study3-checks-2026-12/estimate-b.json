@@ -1,0 +1,16 @@
+{
+ "at": "2026-12-26T06:47:59.209Z",
+ "coins": 76,
+ "preTxs": 278396,
+ "capped": 11,
+ "crashCoins": 46,
+ "credits": {
+  "countPass": 3770,
+  "pre": 28180,
+  "crash": 920,
+  "accounts": 3040
+ },
+ "totalWith5pct": 33747,
+ "creditsLeftAtEstimate": 336443,
+ "fits": true
+}
