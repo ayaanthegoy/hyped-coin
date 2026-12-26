@@ -22,8 +22,8 @@ const dayOfStudy = (t: number) => Math.floor((t - start) / DAY) + 1;
 const channels = fs.readFileSync('data/telegram/channels.txt', 'utf8').split(/\r?\n/).map((s) => s.trim().replace(/^@/, '')).filter((s) => s && !s.startsWith('#'));
 const report = JSON.parse(fs.readFileSync('data/telegram/channel-report.json', 'utf8')).channels as { channel: string; group: string }[];
 const groupOf = new Map(report.map((r) => [r.channel.toLowerCase(), r.group.startsWith('feed') ? 'feed' : 'curated']));
-const labels: Record<string, string> = fs.existsSync('data/telegram/channel-labels.json') ? JSON.parse(fs.readFileSync('data/telegram/channel-labels.json', 'utf8')) : {};
-const anon = new Map(Object.entries(labels).map(([code, name]) => [String(name).toLowerCase(), code]));
+const labels: Record<string, string> = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('data/telegram/tg-labels.json', 'utf8')) as Record<string, string>).filter(([k]) => /^TG\d+$/.test(k)));
+const anon = new Map(Object.entries(labels).map(([code, name]) => [String(name).toLowerCase().replace(/^@/, ''), code]));
 
 interface Social {
   mint: string;
