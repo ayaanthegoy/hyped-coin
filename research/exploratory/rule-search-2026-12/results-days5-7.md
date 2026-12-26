@@ -26,7 +26,7 @@ Information only: 1 of 39 trades bought at or below half of the highest market c
   rule was chosen. On days 1-4 it gave 77 trades, 35.1% wins, +9.48% at low cost and +1.32% at high cost.
 - **Days 5-7 are not a clean check.** A's and pf-hype-0's results there had been seen in version 2.
 - **pf-hype-0 at exactly 39.** All 39 coins are from day 5: the highest pf-hype-0 peaks were recorded that day.
-  Threshold 93; 23 coins above it and 1 of the 16 tied coins, taken by which reached 93 first.
+  Threshold 93; 38 coins above it and 1 of the 16 tied coins, taken by which reached 93 first.
 - **Checks.** The rule's 39 trades, recomputed from the raw snapshots, match the file (0 mismatches). The days 5-7
   file's SHA-256 matches `manifest-days5-7.json`.
 - **p-values, one-sided, reported but not deciding.** Win rate vs A 0.23; win rate vs pf-hype-0 0.50; average at low
