@@ -98,6 +98,36 @@ For a runner W whose run starts at age a = S minutes (clock time T = W's creatio
   real-trade data after entry (the first transaction after entry that cuts the price by at least half the entry price
   and contains a sell, as in RULES.md), the number where G held in the 60 s ending the second before that transaction.
 
+## 6a. Part 2a: the best case for an earlier signal (added 26 Dec 2026 at the user's request, before any Part 2 or 2a result was computed)
+**Label: "best case, not a real result".** It only includes coins the minute data already caught, and it misses coins
+that passed the rule for a few seconds and then failed. It cannot be picked as a final rule in Part 4.
+- **Coins:** the A and D coins in the Part 2 fetch (the same random sample; no extra credits).
+- **State at each whole second t,** from the last trade with block time at or before t:
+  - curve trade: the post-trade virtual SOL v, solved from the trade's SOL amount, executed price and side on the
+    constant-product curve with k = 30 SOL x 1,073,000,000 tokens; SOL in curve = v - 30, market cap = v^2 / k x 1e9.
+    Checked against the recorder before this was committed: on 446 snapshots of 60 fetched coins, SOL in curve differed
+    by a median 0.00 SOL (10th-90th percentile -0.01 to +0.02) and market cap by a ratio of 1.000;
+  - pool trade (graduated): market cap = price x 1e9; the curve counts as full;
+  - before the coin's creation: the launch values (SOL in curve = the creator's launch buy, market cap = launch market
+    cap), as in the corrected first-minute calculation.
+- **First second:** the earliest whole second from creation to S + 60 s at which the rule (A or D, with the creator
+  limit) holds, with mr1 = market cap now ÷ 60 s earlier and mr5 = now ÷ 300 s earlier. If the fetched window does not
+  start at launch (signal more than 360 s after creation), checking starts at S - 60 s, the first second with a full
+  5-minute look-back (flagged). If the rule never holds on the trades in that range, the minute signal S is used
+  (flagged "not confirmed on trades").
+- **Entry:** the first buy at or after the first second + 5 s (a bot) or + 60 s (a person); if none within 5 minutes,
+  the first trade. Outcome, costs and fills as in section 6. The minute signal S with the same two entry speeds on the
+  same coins is shown beside it.
+- **Measures** (A and D; days 1-4, days 5-7, all 7 days): seconds earlier than the minute signal (median, share
+  earlier), rise from launch at entry (entry price x 1e9 ÷ launch market cap), win rate, average trade at low and high
+  cost. If the best case loses money at low cost at both speeds, the report says so plainly.
+
+## 6b. Credit ceiling for Part 2 (26 Dec 2026, before any Part 2 result)
+The Part 2 fetch stops when the ledger total would pass **800,000**, leaving at least 100,000 credits for a clean test
+if a rule passes (a clean test of a snapshot rule needs none; the reserve covers real trades for about 80-100 locked
+coins). The fetch was stopped at 108 coins (731,307) and resumed with this ceiling; the coins remain a seeded random
+order, so the coins fetched are a random sample.
+
 ## 7. Part 3: winners vs lookalikes
 - **Winners:** runners whose run starts at age 2 to 120 minutes (runners outside that range are counted, not matched).
   Lookalikes as in section 4.

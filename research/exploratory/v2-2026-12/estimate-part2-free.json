@@ -1,0 +1,23 @@
+{
+ "at": "2026-12-26T08:18:49.784Z",
+ "coins": 304,
+ "inA": 150,
+ "split": {
+  "d14": 183,
+  "d57": 121
+ },
+ "calibration": {
+  "coins": 48,
+  "txPerSolTraded": 79.45787220239269,
+  "ratioP10": 12.156412507597768,
+  "ratioMedian": 115.37734064687032,
+  "ratioP90": 684.6279966322511
+ },
+ "estTx": 6256801,
+ "maxTxOneCoin": 40000,
+ "coinsWithoutWalletRows": 3,
+ "poolLookups": 109,
+ "estimateCredits": 675423,
+ "highCaseCredits": 1222842,
+ "note": "estimate = (full fetch at 10 credits per 100 transactions + 150 per pool lookup) x 1.05; no Helius call made"
+}
