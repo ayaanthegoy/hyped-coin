@@ -1,0 +1,283 @@
+{
+ "at": "2026-12-26T10:05:40.031Z",
+ "population": {
+  "complete": 113683,
+  "mayhem": 70133,
+  "standard": 43550,
+  "artefact": 185,
+  "artefactMayhem": 0
+ },
+ "mcAtHalfCurve": {
+  "standard": {
+   "n": 3599,
+   "p10": 58.8581,
+   "median": 67.2898,
+   "p90": 85.0836
+  },
+  "mayhem": {
+   "n": 1080,
+   "p10": 0.0804,
+   "median": 0.7754,
+   "p90": 15.0585
+  }
+ },
+ "baseRate24h": {
+  "standard": "2.3% (992 of 43550)",
+  "mayhem": "1.0% (721 of 70133)"
+ },
+ "study3": {
+  "live95": {
+   "n": 76,
+   "mayhem": 1
+  },
+  "v0AtLive95Count": {
+   "threshold": 97,
+   "standard": "30.5% (71 of 233)",
+   "mayhem": "n/a",
+   "all": "30.5% (71 of 233)"
+  },
+  "v0AtLive95CountStandardOnly": {
+   "threshold": 97,
+   "standard": "30.5% (71 of 233)",
+   "mayhem": "n/a",
+   "all": "30.5% (71 of 233)"
+  }
+ },
+ "v2": {
+  "part1OldAtA_all7days": {
+   "N": 150,
+   "threshold": 97,
+   "standard": "24.5% (57 of 233)",
+   "mayhem": "n/a",
+   "all": "24.5% (57 of 233)"
+  },
+  "part4_days5to7": [
+   {
+    "asCommitted": {
+     "N": 14,
+     "threshold": 97,
+     "standard": "38.5% (10 of 26)",
+     "mayhem": "n/a",
+     "all": "38.5% (10 of 26)"
+    },
+    "standardCoinsOnly": {
+     "N": 14,
+     "threshold": 97,
+     "standard": "38.5% (10 of 26)",
+     "mayhem": "n/a",
+     "all": "38.5% (10 of 26)"
+    }
+   },
+   {
+    "asCommitted": {
+     "N": 74,
+     "threshold": 90,
+     "standard": "21.1% (94 of 446)",
+     "mayhem": "n/a",
+     "all": "21.1% (94 of 446)"
+    },
+    "standardCoinsOnly": {
+     "N": 74,
+     "threshold": 90,
+     "standard": "21.1% (94 of 446)",
+     "mayhem": "n/a",
+     "all": "21.1% (94 of 446)"
+    }
+   },
+   {
+    "asCommitted": {
+     "N": 47,
+     "threshold": 93,
+     "standard": "25.9% (14 of 54)",
+     "mayhem": "n/a",
+     "all": "25.9% (14 of 54)"
+    },
+    "standardCoinsOnly": {
+     "N": 47,
+     "threshold": 93,
+     "standard": "25.9% (14 of 54)",
+     "mayhem": "n/a",
+     "all": "25.9% (14 of 54)"
+    }
+   }
+  ]
+ },
+ "part3": {
+  "runners": 6663,
+  "runnersMayhem": 2747,
+  "winnersMin2to120": 2115,
+  "winnersMin2to120Mayhem": 1879
+ },
+ "handCheck": [
+  {
+   "mint": "J5TKdYuURaxXVKNAWQoJ8d9Bznv3e1pw8F9iTRpj3Sa2",
+   "created": "2026-12-22T03:05:24.751Z",
+   "mayhem": false,
+   "launchMcSol": 260857.4091,
+   "signal": {
+    "t": "2026-12-22T03:10:33.868Z",
+    "ageSec": 309,
+    "mcSol": 2368052.7424,
+    "solInCurve": 563428.9239,
+    "curvePct": 90.4,
+    "liveScore": 95
+   },
+   "buy": {
+    "t": "2026-12-22T03:11:38.870Z",
+    "mcSol": 3253871.6216
+   },
+   "next24h": {
+    "peakMcSol": 3504604.7666,
+    "peakT": "2026-12-22T03:16:39.136Z",
+    "peakX": 1.0770568646087852,
+    "first2xAt": null,
+    "firstHalfAt": "2026-12-22T03:17:39.232Z",
+    "x1h": 0.08166047834712767,
+    "x6h": 0.08166047834712767,
+    "x24h": 0.08166047834712767,
+    "doubledIn24h": false
+   },
+   "v2Trade1h": {
+    "win": false,
+    "stop": true,
+    "exitX": 0.26854081073743613
+   }
+  },
+  {
+   "mint": "9QnLDoEHLfLGhYnwFGzTzgfAXTFBDyhewM6bieMipump",
+   "created": "2026-12-23T20:16:36.007Z",
+   "mayhem": false,
+   "launchMcSol": 28.4768,
+   "signal": {
+    "t": "2026-12-23T20:18:46.106Z",
+    "ageSec": 130,
+    "mcSol": 580.4722,
+    "solInCurve": 80.5618,
+    "curvePct": 100,
+    "liveScore": 95
+   },
+   "buy": {
+    "t": "2026-12-23T20:19:46.114Z",
+    "mcSol": 251.6358
+   },
+   "next24h": {
+    "peakMcSol": 282.6307,
+    "peakT": "2026-12-23T20:20:46.119Z",
+    "peakX": 1.1231736501721934,
+    "first2xAt": null,
+    "firstHalfAt": "2026-12-23T20:27:51.148Z",
+    "x1h": 0.10468184574690882,
+    "x6h": 0.09090717616491771,
+    "x24h": 0.08964940600661751,
+    "doubledIn24h": false
+   },
+   "v2Trade1h": {
+    "win": false,
+    "stop": true,
+    "exitX": 0.1791048809430137
+   }
+  },
+  {
+   "mint": "EF8o4W59a8xGPTPpy5NymPBK7P4vAT3DCnVDVce9MLfp",
+   "created": "2026-12-22T06:09:19.157Z",
+   "mayhem": false,
+   "launchMcSol": 68.5654,
+   "signal": {
+    "t": "2026-12-22T06:11:33.383Z",
+    "ageSec": 134,
+    "mcSol": 537.2795,
+    "solInCurve": 73.6188,
+    "curvePct": 100,
+    "liveScore": 95
+   },
+   "buy": {
+    "t": "2026-12-22T06:12:33.385Z",
+    "mcSol": 542.6253
+   },
+   "next24h": {
+    "peakMcSol": 1151.6933,
+    "peakT": "2026-12-22T06:26:38.597Z",
+    "peakX": 2.1224467417940147,
+    "first2xAt": "2026-12-22T06:25:38.595Z",
+    "firstHalfAt": "2026-12-22T06:36:38.655Z",
+    "x1h": 0.036453515897618485,
+    "x6h": 0.034843749452891336,
+    "x24h": 0.03387162375215457,
+    "doubledIn24h": true
+   },
+   "v2Trade1h": {
+    "win": true,
+    "stop": false,
+    "exitX": 2
+   }
+  },
+  {
+   "mint": "TrARG6V3a5NbASPzaADcxxrjFHaDKZycP2ECsQypump",
+   "created": "2026-12-22T20:11:11.245Z",
+   "mayhem": false,
+   "launchMcSol": 77.5105,
+   "signal": {
+    "t": "2026-12-22T20:13:21.844Z",
+    "ageSec": 131,
+    "mcSol": 726.4746,
+    "solInCurve": 74.2448,
+    "curvePct": 100,
+    "liveScore": 95
+   },
+   "buy": {
+    "t": "2026-12-22T20:14:21.844Z",
+    "mcSol": 726.4746
+   },
+   "next24h": {
+    "peakMcSol": 874.9698,
+    "peakT": "2026-12-22T20:17:26.866Z",
+    "peakX": 1.2044052193978976,
+    "first2xAt": null,
+    "firstHalfAt": "2026-12-22T20:21:26.878Z",
+    "x1h": 0.027213614901333096,
+    "x6h": 0.027539710266539258,
+    "x24h": 0.025784934531778537,
+    "doubledIn24h": false
+   },
+   "v2Trade1h": {
+    "win": false,
+    "stop": true,
+    "exitX": 0.02751121649676396
+   }
+  },
+  {
+   "mint": "7tW6zvF7QCiMeF8d8rbQEorqzBNjdn3LNpGKHD4TFcRU",
+   "created": "2026-12-20T15:32:51.552Z",
+   "mayhem": false,
+   "launchMcSol": 27.9758,
+   "signal": {
+    "t": "2026-12-21T00:48:09.444Z",
+    "ageSec": 33318,
+    "mcSol": 349.8287,
+    "solInCurve": 76.1178,
+    "curvePct": 97,
+    "liveScore": 95
+   },
+   "buy": {
+    "t": "2026-12-21T00:53:19.465Z",
+    "mcSol": 350.4204
+   },
+   "next24h": {
+    "peakMcSol": 1058.6642,
+    "peakT": "2026-12-21T01:19:08.502Z",
+    "peakX": 3.0211260531635715,
+    "first2xAt": "2026-12-21T01:09:08.470Z",
+    "firstHalfAt": "2026-12-21T01:54:08.954Z",
+    "x1h": 2.688372309374683,
+    "x6h": 0.05393350387134996,
+    "x24h": 0.05437782731827257,
+    "doubledIn24h": true
+   },
+   "v2Trade1h": {
+    "win": true,
+    "stop": false,
+    "exitX": 2
+   }
+  }
+ ]
+}

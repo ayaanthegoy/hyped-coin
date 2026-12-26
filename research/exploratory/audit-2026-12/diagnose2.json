@@ -1,0 +1,23 @@
+{
+ "days1to4": {
+  "stdSmart": "35.2% (272 of 773)",
+  "stdNone": "8.8% (194 of 2193)",
+  "mhSmart": "33.3% (1 of 3)",
+  "mhNone": "4.8% (81 of 1704)"
+ },
+ "days5to7": {
+  "stdSmart": "23.2% (148 of 639)",
+  "stdNone": "12.4% (221 of 1781)",
+  "mhSmart": "0.0% (0 of 4)",
+  "mhNone": "4.2% (82 of 1952)"
+ },
+ "mayhemLive95": [
+  {
+   "mint": "BuybwT",
+   "ageSec": 123,
+   "mc": 2630.9042,
+   "rs": 123.8965,
+   "bp": 47.6
+  }
+ ]
+}
