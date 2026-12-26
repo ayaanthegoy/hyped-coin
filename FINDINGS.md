@@ -23,7 +23,7 @@ turns its focus to safety and legitimacy.
 | **Data check** | Launch values from the feed | Wrong for 431 of 433 new coins; corrected throughout. |
 | **Study III** (18-25 Dec, 113,683 fresh coins) | Pre-registered forward test of pf-hype-1 | Top tier: 31.6% of 76 signals doubled, against a 1.5% base rate, but the same as pf-hype-0 at the same count (30.5%). The revision added nothing measurable. |
 | **Version 2** (26 Dec) | Design study: can any rule trade profitably, even firing earlier? | No rule made money, even on the days it was designed on. Verdict: the trading signal stops. |
-| **Audit** (26 Dec) | Checking all the work | Study III was reproduced exactly by an independent script. It found that 62% of coins ("mayhem" coins) have unusable recorded prices, that most of version 2 Part 3's winners were mayhem coins, and that the listed-wallet effect is smaller among standard coins (23.2% against 12.4%). |
+| **Audit** (26 Dec) | Checking all the work | Study III was reproduced exactly by an independent script. It found that 62% of coins ("mayhem" coins) have unusable recorded prices, that 89% of version 2 Part 3's winners were mayhem coins, and that among standard coins, coins with a listed wallet doubled 23.2% of the time against 12.4% without: a smaller gap than the published 23.0% against 8.1%, which mixed coin types. |
 | **Final rule search** (26-27 Dec) | One last rule, found on days 1-4 (about 60,000 simple rules and 5 models tried) and tested once on days 5-7 | **Failed.** Days 1-4: 77 trades, 35.1% wins, +9.5% per trade. Days 5-7: 39 trades, 28.2% wins, **-10.5% per trade** at low cost, the same win rate as pf-hype-0 (28.2%). Trading-signal work ended; the locked coins were never opened. |
 
 ## Why a good finder still loses money
