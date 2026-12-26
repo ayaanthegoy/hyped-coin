@@ -1,0 +1,14 @@
+{
+ "at": "2026-12-26T08:59:10.054Z",
+ "coins": 304,
+ "fetched": 165,
+ "fetchedInA": 84,
+ "fetchedBySplit": {
+  "d14": 99,
+  "d57": 66
+ },
+ "stopped": "budget: 64510 used, the next coin could need 4400",
+ "creditsThisRun": 64510,
+ "totalCreditsAfter": 795817,
+ "sample": "random sample: coins fetched in a seeded split-stratified random order until the budget"
+}

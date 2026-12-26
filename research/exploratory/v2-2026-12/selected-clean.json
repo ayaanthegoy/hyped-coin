@@ -1,0 +1,110 @@
+{
+ "at": "2026-12-26T09:07:46.722Z",
+ "rule": "at most 3 candidates with the highest average trade at high cost on days 1-4, at least 30 trades; tie: more trades (DEFINITIONS.md section 8)",
+ "candidates": 80,
+ "versionsTried": {
+  "part1": 6,
+  "part2RealTrade": 6,
+  "part4Pool": 80,
+  "totalDistinct": 86,
+  "note": "Part 1 versions A-F are part of the Part 4 pool; pf-hype-0 comparisons not counted"
+ },
+ "selected": [
+  {
+   "id": "D+bot wallets among buyers <= q20",
+   "base": "D",
+   "flow": null,
+   "clue": {
+    "idx": 7,
+    "name": "bot wallets among buyers",
+    "dir": "<=",
+    "q": 0.2,
+    "cut": 4
+   },
+   "days1to4": {
+    "n": 39,
+    "perDay": 9.75,
+    "wins": 11,
+    "winRate": 0.28205128205128205,
+    "winCi": [
+     0.16543325013943294,
+     0.43775617322477384
+    ],
+    "avgLow": -0.05906923744290633,
+    "avgLowCi": [
+     -0.2910927689854377,
+     0.17295429409962498
+    ],
+    "avgHigh": -0.1291754391075513,
+    "avgHighCi": [
+     -0.3439115259829977,
+     0.08556064776789504
+    ]
+   }
+  },
+  {
+   "id": "D+biggest 3 buyers' share of SOL bought >= q40",
+   "base": "D",
+   "flow": null,
+   "clue": {
+    "idx": 3,
+    "name": "biggest 3 buyers' share of SOL bought",
+    "dir": ">=",
+    "q": 0.4,
+    "cut": 0.1784
+   },
+   "days1to4": {
+    "n": 104,
+    "perDay": 26,
+    "wins": 32,
+    "winRate": 0.3076923076923077,
+    "winCi": [
+     0.22716329878931368,
+     0.4019223230857327
+    ],
+    "avgLow": -0.0774020142896542,
+    "avgLowCi": [
+     -0.22678683380846104,
+     0.07198280522915267
+    ],
+    "avgHigh": -0.14614229042413765,
+    "avgHighCi": [
+     -0.2843968517990181,
+     -0.007887729049257247
+    ]
+   }
+  },
+  {
+   "id": "D+bot wallets among buyers <= q40",
+   "base": "D",
+   "flow": null,
+   "clue": {
+    "idx": 7,
+    "name": "bot wallets among buyers",
+    "dir": "<=",
+    "q": 0.4,
+    "cut": 8
+   },
+   "days1to4": {
+    "n": 72,
+    "perDay": 18,
+    "wins": 21,
+    "winRate": 0.2916666666666667,
+    "winCi": [
+     0.19937911717246712,
+     0.4050596077489481
+    ],
+    "avgLow": -0.0826115248732167,
+    "avgLowCi": [
+     -0.25857464725781104,
+     0.09335159751137763
+    ],
+    "avgHigh": -0.1509636544892966,
+    "avgHighCi": [
+     -0.3138162413973909,
+     0.011888932418797682
+    ]
+   }
+  }
+ ]
+}
