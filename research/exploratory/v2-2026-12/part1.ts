@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadDesign, splitOf, SPLIT_DAYS, RULES, featsOf, signalIndex, tradeAt, highBefore, mcAt, launchMc, summarise, v0Signals, median, MIN, pct, sgn, rng, type Coin, type Trade } from './lib.js';
+import { TAG, loadDesign, splitOf, SPLIT_DAYS, RULES, featsOf, signalIndex, tradeAt, highBefore, mcAt, launchMc, summarise, v0Signals, median, MIN, pct, sgn, rng, type Coin, type Trade } from './lib.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const coins = await loadDesign();
@@ -93,8 +93,8 @@ const liveHigh = { k: liveTr.filter(({ c, t }) => highBefore(c, t.entryT)).lengt
 // signals for later parts
 const sigOut: Record<string, { mint: string; split: number; created: number; t: number }[]> = {};
 for (const k of keys) sigOut[k] = [...sig[k]].map(([c, t]) => ({ mint: c.mint, split: splitOf(c), created: c.created, t }));
-fs.writeFileSync(path.join(HERE, 'signals-part1.json'), JSON.stringify(sigOut));
-fs.writeFileSync(path.join(HERE, 'results-part1.json'), JSON.stringify({ at: new Date().toISOString(), coins: { all: coins.length, d14: bySplit['1'].length, d57: bySplit['2'].length }, best, liveTier95HighBeforeEntry: liveHigh, rows: rowsOut.map((r) => ({ ...r })) }, null, 1));
+fs.writeFileSync(path.join(HERE, `signals-part1${TAG}.json`), JSON.stringify(sigOut));
+fs.writeFileSync(path.join(HERE, `results-part1${TAG}.json`), JSON.stringify({ at: new Date().toISOString(), coins: { all: coins.length, d14: bySplit['1'].length, d57: bySplit['2'].length }, best, liveTier95HighBeforeEntry: liveHigh, rows: rowsOut.map((r) => ({ ...r })) }, null, 1));
 
 const L: string[] = ['# Version 2, Part 1: are the filters too late? (exploratory)', ''];
 L.push(`Study III week, complete coins: ${coins.length} (days 1-4: ${bySplit['1'].length}; days 5-7: ${bySplit['2'].length}). Corrected first-minute calculation for every pf-hype-1 version. Win = 2x before falling 60%, within 1 hour, buying 60 s after the signal (snapshot data). Trade: sell at 2x, at the first snapshot at or below -60%, or at 1 h; cost 1.25% (low) or 5% (high) per side. Days 5-7 have been partly seen before (Study III results), so they are not a clean check.`, '');
@@ -112,5 +112,5 @@ for (const sp of ['days 1-4', 'days 5-7', 'all 7 days']) {
   L.push('');
 }
 L.push(`**Best version for Part 2** (highest average trade at high cost on days 1-4, at least 30 trades): **${best}**${best === 'A' ? ' (Part 2 runs on A alone)' : ''}.`);
-fs.writeFileSync(path.join(HERE, 'results-part1.md'), L.join('\n') + '\n');
+fs.writeFileSync(path.join(HERE, `results-part1${TAG}.md`), L.join('\n') + '\n');
 console.log(L.join('\n'));

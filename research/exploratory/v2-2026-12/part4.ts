@@ -9,17 +9,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadDesign, splitOf, RULES, featsOf, signalIndex, tradeAt, summarise, v0Signals, clueAt, flowCond, wilson, MIN, pct, sgn, rng, type Coin, type Trade } from './lib.js';
+import { TAG, loadDesign, splitOf, RULES, featsOf, signalIndex, tradeAt, summarise, v0Signals, clueAt, flowCond, wilson, MIN, pct, sgn, rng, type Coin, type Trade } from './lib.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODE = process.argv[2];
 if (MODE !== '--select' && MODE !== '--check') throw new Error('--select or --check');
-const SEL = path.join(HERE, 'selected.json');
+const SEL = path.join(HERE, `selected${TAG}.json`);
 if (MODE === '--check') {
   execSync(`git ls-files --error-unmatch "${SEL}"`, { stdio: 'ignore', cwd: HERE });
   execSync(`git diff --quiet HEAD -- "${SEL}"`, { cwd: HERE });
 }
-const P3 = JSON.parse(fs.readFileSync(path.join(HERE, 'results-part3.json'), 'utf8'));
+const P3 = JSON.parse(fs.readFileSync(path.join(HERE, `results-part3${TAG}.json`), 'utf8'));
 const CLUE_NAMES: string[] = [];
 for (const x of P3.clues) CLUE_NAMES[x.idx] = x.clue; // by clue index (P3.clues is in rank order)
 const all = await loadDesign();
@@ -73,7 +73,7 @@ if (MODE === '--select') {
     const s = Math.abs(x.d14.auc - 0.5);
     if (!passing.has(x.idx) || s > passing.get(x.idx)!.strength) passing.set(x.idx, { dir: x.d14.auc > 0.5 ? '>=' : '<=', strength: s });
   }
-  const best = (JSON.parse(fs.readFileSync(path.join(HERE, 'results-part1.json'), 'utf8')).best as string) ?? 'A';
+  const best = (JSON.parse(fs.readFileSync(path.join(HERE, `results-part1${TAG}.json`), 'utf8')).best as string) ?? 'A';
   for (const b of [...new Set(['A', best])])
     for (const [idx, p] of [...passing].sort((x, y) => x[0] - y[0])) {
       const vals = coins.map((c) => baseIdx.get(c)![b]).map((i, j) => (i >= 0 ? clueAt(coins[j], coins[j].rows[i].t, idx) : null)).filter((v): v is number => v !== null).sort((x, y) => x - y);
@@ -98,10 +98,10 @@ if (MODE === '--select') {
     selected: selected.map((r) => ({ id: r.id, base: r.base, flow: r.flow ?? null, clue: r.clue ?? null, days1to4: r.summ })),
   };
   fs.writeFileSync(SEL, JSON.stringify(sel, null, 1));
-  fs.writeFileSync(path.join(HERE, 'candidates-days1-4.json'), JSON.stringify(rows.map((r) => ({ id: r.id, summ: r.summ })), null, 1));
+  fs.writeFileSync(path.join(HERE, `candidates-days1-4${TAG}.json`), JSON.stringify(rows.map((r) => ({ id: r.id, summ: r.summ })), null, 1));
   const L = ['# Version 2, Part 4: candidates on days 1-4 (exploratory)', '', `${cands.length} candidates evaluated on days 1-4 only (${coins.length} coins). Selected (highest average trade at high cost, at least 30 trades): ${selected.map((r) => `**${r.id}**`).join(', ') || 'none'}.`, '', '| Candidate | Trades | Per day | Win rate | 95% range | Avg trade, low | Avg trade, high | 95% range (high) |', '|---|---|---|---|---|---|---|---|'];
   for (const r of [...rows].sort((x, y) => y.summ.avgHigh - x.summ.avgHigh)) L.push(`| ${r.id}${selected.includes(r) ? ' (selected)' : r.summ.n < 30 ? ' (under 30)' : ''} | ${r.summ.n} | ${r.summ.perDay.toFixed(1)} | ${pct(r.summ.winRate)} | ${rng(r.summ.winCi)} | ${sgn(r.summ.avgLow)} | ${sgn(r.summ.avgHigh)} | ${rng(r.summ.avgHighCi)} |`);
-  fs.writeFileSync(path.join(HERE, 'candidates-days1-4.md'), L.join('\n') + '\n');
+  fs.writeFileSync(path.join(HERE, `candidates-days1-4${TAG}.md`), L.join('\n') + '\n');
   console.log(JSON.stringify(sel, null, 1));
   process.exit(0);
 }
@@ -165,12 +165,12 @@ const anyPass = results.some((x: any) => x.passes);
 const v0A = summarise(tradesOf(v0Signals(coins, aTr.length).sigs), DAYS);
 const ref = { A: aS, v0AtA: v0A, cleanTestAvsV0: daysFor(aS.winRate, v0A.winRate, aS.perDay), cleanTestV0vsA: daysFor(v0A.winRate, aS.winRate, v0A.perDay) };
 const out = { at: new Date().toISOString(), coins: coins.length, selected: sel.selected.map((s: any) => s.id), results, anyPass, reference: ref };
-fs.writeFileSync(path.join(HERE, 'results-part4.json'), JSON.stringify(out, null, 1));
+fs.writeFileSync(path.join(HERE, `results-part4${TAG}.json`), JSON.stringify(out, null, 1));
 const L = ['# Version 2, Part 4: the selected rules on days 5-7 (exploratory; days 5-7 partly seen before)', ''];
 L.push(`Every complete coin created on days 5-7 (${coins.length}). Rules fixed on days 1-4 and committed before this run (selected.json). Decision rule: a rule goes on to the clean test only if its win rate beats both A and pf-hype-0 (same number of picks) on days 5-7 **and** its average trade at low cost is above zero.`, '');
 L.push('| Rule | Trades | Per day | Win rate | 95% range | Avg trade, low | 95% range (low) | Avg trade, high | A: win rate | pf-hype-0 (same picks): win rate | vs A (p) | vs pf-hype-0 (p) | Beats A | Beats pf-hype-0 | Low cost > 0 | **Passes** |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const r of results) L.push(`| ${r.id} | ${r.days5to7.n} | ${r.days5to7.perDay.toFixed(1)} | ${pct(r.days5to7.winRate)} | ${rng(r.days5to7.winCi)} | ${sgn(r.days5to7.avgLow)} | ${rng(r.days5to7.avgLowCi)} | ${sgn(r.days5to7.avgHigh)} | ${pct(r.A.winRate)} (n ${r.A.n}) | ${pct(r.v0.winRate)} (n ${r.v0.n}) | ${r.tests.vsA.p.toFixed(2)} | ${r.tests.vsV0.p.toFixed(2)} | ${r.beatsA ? 'yes' : 'no'} | ${r.beatsV0 ? 'yes' : 'no'} | ${r.positiveAtLowCost ? 'yes' : 'no'} | **${r.passes ? 'YES' : 'no'}** |`);
 L.push('', anyPass ? `**At least one rule passes the screening gate** (strict reading with non-overlapping ranges: ${results.filter((r: any) => r.strictAlsoPasses).map((r: any) => r.id).join(', ') || 'none'}).` : '**No rule passes.** Under the decision rule fixed in advance, the trading signal should stop, and Section 4.6 of the protocol applies.');
-fs.writeFileSync(path.join(HERE, 'results-part4.md'), L.join('\n') + '\n');
+fs.writeFileSync(path.join(HERE, `results-part4${TAG}.md`), L.join('\n') + '\n');
 console.log(L.join('\n'));
 console.log(JSON.stringify({ reference: ref, cleanTests: results.map((r: any) => ({ id: r.id, ...r.cleanTest })) }, null, 1));

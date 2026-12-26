@@ -128,6 +128,19 @@ if a rule passes (a clean test of a snapshot rule needs none; the reserve covers
 coins). The fetch was stopped at 108 coins (731,307) and resumed with this ceiling; the coins remain a seeded random
 order, so the coins fetched are a random sample.
 
+## 6c. Data-quality finding and sensitivity check (added 26 Dec 2026 after the primary Part 4 check)
+**Found while running Part 2:** for some coins the recorder's "curve" address is not the coin's bonding curve (one
+address held Create transactions of several coins), so their snapshots read another account and show impossible values
+(SOL in curve up to 10.7 billion, market cap up to 3.1e10 SOL; a curve graduates at about 85 SOL). 256 coins in the
+18-26 Dec files have such a row; 13 of the 150 tier-95 signals (11 on days 1-4, 2 on days 5-7) and 1 of the 76 live
+Study III tier-95 signals are among them. Their trades cannot be fetched (8 coins of the Part 2 sample).
+- **The primary results stay as committed** (Parts 1, 3, 4 with these coins included; Part 2 and 2a leave out coins
+  with no decodable trade).
+- **Sensitivity check, labelled post hoc:** Parts 1, 3 and 4 re-run with V2_EXCLUDE_BAD=1, which drops every coin
+  with a row where SOL in curve > 200 or market cap > 1e6 SOL. Part 4 re-selects on days 1-4 under the same rule and
+  commits selected-clean.json before its days 5-7 check. Outputs carry the suffix -clean. Its versions are counted
+  in the total tried. If the decision differs from the primary result, the report says so and gives both.
+
 ## 7. Part 3: winners vs lookalikes
 - **Winners:** runners whose run starts at age 2 to 120 minutes (runners outside that range are counted, not matched).
   Lookalikes as in section 4.

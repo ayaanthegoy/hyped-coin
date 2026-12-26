@@ -43,8 +43,15 @@ export async function loadDesign(): Promise<Coin[]> {
   // loadPumpfun reads day files [start+(dFrom-1) days, start+(dTo+1) days): must end at or before the locked date
   if (start + (dTo + 1) * DAY > LOCKED_FROM) throw new Error('window would read locked files');
   const m = await loadPumpfun(dFrom, dTo);
-  return [...m.values()].filter((c) => c.complete && c.created >= W0 && c.created < W1);
+  const coins = [...m.values()].filter((c) => c.complete && c.created >= W0 && c.created < W1);
+  return EXCLUDE_BAD ? coins.filter((c) => !hasImpossibleRow(c)) : coins;
 }
+/** Sensitivity check (added after the artefacts were found): V2_EXCLUDE_BAD=1 drops coins whose recorded curve
+ *  account was not their bonding curve, seen as impossible snapshot values (SOL in curve > 200 or market cap > 1e6 SOL;
+ *  a pump.fun curve graduates at about 85 SOL). Outputs then carry the suffix -clean. */
+export const EXCLUDE_BAD = process.env.V2_EXCLUDE_BAD === '1';
+export const TAG = EXCLUDE_BAD ? '-clean' : '';
+export const hasImpossibleRow = (c: Coin) => c.rows.some((r) => r.rs > 200 || r.mc > 1e6);
 
 export type F = PfHype1Features;
 const cc = (f: F) => f.creatorCoins <= 22;

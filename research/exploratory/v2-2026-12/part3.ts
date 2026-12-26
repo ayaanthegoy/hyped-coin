@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { loadDesign, splitOf, tradeAt, stateAt, outcome, launchMc, dayFiles, readNdjson, wilson, MIN, DAY, pct, type Coin, type Row } from './lib.js';
+import { TAG, loadDesign, splitOf, tradeAt, stateAt, outcome, launchMc, dayFiles, readNdjson, wilson, MIN, DAY, pct, type Coin, type Row } from './lib.js';
 import { isPubkey } from '../../../server/telegram/extract.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -383,7 +383,7 @@ const out = {
   smartWallets: { listSha256: listSha, wallets: smart.size, ...smartRes },
   fivePairs: five,
 };
-fs.writeFileSync(path.join(HERE, 'results-part3.json'), JSON.stringify(out, null, 1));
+fs.writeFileSync(path.join(HERE, `results-part3${TAG}.json`), JSON.stringify(out, null, 1));
 
 // ---------- report ----------
 const f3 = (x: number) => (Number.isFinite(x) ? x.toFixed(3) : '–');
@@ -424,5 +424,5 @@ for (const p of five) {
   }
   L.push('');
 }
-fs.writeFileSync(path.join(HERE, 'results-part3.md'), L.join('\n') + '\n');
+fs.writeFileSync(path.join(HERE, `results-part3${TAG}.md`), L.join('\n') + '\n');
 console.log(L.join('\n'));
