@@ -14,8 +14,8 @@ no trading rule built on it made money on new days, so the trading-signal work h
 **Branches:** `master` is the deployed version. `terminal-theme`, `redesign`, `dashboard-overhaul`, `live-honesty` and
 `partb-history` hold dashboard and UI work in progress.
 
-**History:** rewritten before publishing so that it carries no personal email address and no Telegram channel names
-(channels are TG1-TG19). Dates and messages are unchanged; [`COMMIT-MAP.md`](COMMIT-MAP.md) maps the original commit
+**History:** rewritten before publishing so that it carries no personal email address and no Telegram channel names or
+channel IDs (channels are TG1-TG19). Commit dates are unchanged; [`COMMIT-MAP.md`](COMMIT-MAP.md) maps the original commit
 IDs quoted in the thesis to the new ones. The Nasdaq, QuantConnect and Pine Script work that used to live here now
 has its own repositories (`nasdaq-ml-signal`, `tradingview-strategies`).
 
